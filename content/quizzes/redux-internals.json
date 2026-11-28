@@ -1,0 +1,124 @@
+{
+ "questions": [
+  {
+   "t": "The store",
+   "v": [
+    {
+     "q": "Which three functions does a Redux store expose?",
+     "o": ["getState, dispatch, subscribe", "get, set, watch", "read, write, notify", "state, reducer, listener"],
+     "w": "getState reads, dispatch changes, subscribe adds a listener."
+    },
+    {
+     "q": "In what order does `dispatch` work?",
+     "o": ["Run the reducer, save the state, call the listeners", "Call the listeners, then run the reducer", "Save the action, then call the server", "Run the listeners and the reducer at the same time"],
+     "w": "The reducer gives the next state first. Listeners are called after it is saved, and they read it with getState."
+    }
+   ]
+  },
+  {
+   "t": "Reducers",
+   "v": [
+    {
+     "q": "What should a reducer return for an action it does not know?",
+     "o": ["The same state object", "A copy of the state", "undefined", "null"],
+     "w": "Returning the same object means nothing changed, so references stay stable and nothing renders again."
+    },
+    {
+     "q": "Why must a reducer not call `Date.now()` or an API?",
+     "o": ["Replaying actions would give different states", "JavaScript forbids it", "It would be too slow", "Reducers run in a worker"],
+     "w": "Time travel and DevTools replay actions, which only works if reducers are pure."
+    }
+   ]
+  },
+  {
+   "t": "combineReducers",
+   "v": [
+    {
+     "q": "What does each slice reducer receive from `combineReducers`?",
+     "o": ["Only its own part of the state", "The whole state", "A copy of every slice", "Only the action"],
+     "w": "A slice reducer sees state[key] and the action."
+    },
+    {
+     "q": "If no slice changes, what does the combined reducer return?",
+     "o": ["The previous root state object", "A new empty object", "A deep copy", "undefined"],
+     "w": "Returning the old object keeps every reference stable."
+    }
+   ]
+  },
+  {
+   "t": "Reference equality",
+   "v": [
+    {
+     "q": "Why does mutating state and returning it fail in Redux?",
+     "o": ["The reference is the same, so no change is seen", "JavaScript blocks it", "The store throws a type error", "Reducers cannot return objects"],
+     "w": "Redux and React compare references. A mutated object keeps its reference."
+    },
+    {
+     "q": "What is structural sharing?",
+     "o": ["Copying only the changed path and reusing the rest", "Sharing the store between tabs", "Sharing reducers between slices", "Copying the whole state each time"],
+     "w": "Unchanged branches keep the same reference as in the old state."
+    }
+   ]
+  },
+  {
+   "t": "Middleware",
+   "v": [
+    {
+     "q": "What is the shape of a Redux middleware?",
+     "o": ["store => next => action => ...", "(state, action) => state", "action => store => next => ...", "next => store => ..."],
+     "w": "Three nested functions: the store API, the next layer, then the action."
+    },
+    {
+     "q": "What happens if a middleware never calls `next(action)`?",
+     "o": ["The action is stopped and the reducer never sees it", "The reducer runs twice", "The store throws", "The action goes to the next store"],
+     "w": "Not calling next stops the action. That is how thunk handles functions."
+    }
+   ]
+  },
+  {
+   "t": "Thunk",
+   "v": [
+    {
+     "q": "How does the thunk middleware recognise a thunk?",
+     "o": ["typeof action is \"function\"", "action.type is \"thunk\"", "action has a promise", "action is an array"],
+     "w": "A function is called with dispatch and getState. Plain objects go to next."
+    },
+    {
+     "q": "Why does Redux need thunk or similar middleware for async work?",
+     "o": ["Reducers are pure and cannot do side effects", "Reducers are too slow", "dispatch is always async", "The store has no network access"],
+     "w": "Side effects go in middleware, and results come back as plain actions."
+    }
+   ]
+  },
+  {
+   "t": "React-Redux",
+   "v": [
+    {
+     "q": "Which React hook does `useSelector` build on?",
+     "o": ["useSyncExternalStore", "useReducer", "useLayoutEffect", "useDeferredValue"],
+     "w": "It subscribes to the store and compares the selected value."
+    },
+    {
+     "q": "Why does `useSelector(s => s.items.filter(f))` render after every dispatch?",
+     "o": ["filter returns a new array every time", "filter is asynchronous", "The Provider re-renders", "Selectors always run twice"],
+     "w": "Object.is sees a new reference each time. Memoise the selector."
+    }
+   ]
+  },
+  {
+   "t": "Immer",
+   "v": [
+    {
+     "q": "What is a draft in Immer?",
+     "o": ["A Proxy that records your edits", "A deep copy of the state", "A frozen snapshot", "A reducer"],
+     "w": "Edits go to the draft. Immer then copies only what changed."
+    },
+    {
+     "q": "Which of these is NOT allowed in an Immer reducer?",
+     "o": ["Changing the draft and also returning a new value", "Pushing to a draft array", "Returning nothing after changing the draft", "Returning a new value without changing the draft"],
+     "w": "Change the draft, or return a value, but never both."
+    }
+   ]
+  }
+ ]
+}

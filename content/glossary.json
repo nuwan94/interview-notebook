@@ -1599,5 +1599,13 @@
   {"term":"declarative","short":"A style where you describe the end result you want, and the tool works out the steps. SQL, Kubernetes manifests and Terraform work this way.","in":["terraform"]},
   {"term":"policy as code","short":"Rules such as \"no public buckets\" written as code and checked automatically, for example on a Terraform plan with OPA, Sentinel or Checkov.","in":["terraform"]},
   {"term":"Terraform provider","aliases":["provider plugin"],"short":"A plugin that lets Terraform talk to one service, such as AWS, Kubernetes or Datadog, and defines that service's resource types.","in":["terraform"]},
-  {"term":"Terraform module","short":"A folder of Terraform files used as one reusable unit, with inputs (variables) and outputs, like a function.","in":["terraform"]}
+  {"term":"Terraform module","short":"A folder of Terraform files used as one reusable unit, with inputs (variables) and outputs, like a function.","in":["terraform"]},
+  {"term":"middleware","short":"A function that sits between dispatch and the reducer in Redux. It can log, delay, change or stop an action.","more":"Its shape is store => next => action => ... . Calling next(action) passes the action to the next layer.","in":["redux-internals","react-redux"]},
+  {"term":"reducer","short":"A pure function (state, action) => newState. It returns a new object when something changed and the same object when nothing did.","in":["redux-internals","react-redux","react-hooks"]},
+  {"term":"action","short":"In Redux, a plain object with a type that says what happened, such as { type: \"deposited\", amount: 100 }.","in":["redux-internals","react-redux"]},
+  {"term":"store","short":"In Redux, the object that holds the state and offers getState, dispatch and subscribe.","in":["redux-internals","react-redux"]},
+  {"term":"memoization","aliases":["memoisation","memoize"],"short":"Remembering the last result of a function for its last inputs, so the work is skipped when the inputs are the same.","in":["redux-internals","react-performance"]},
+  {"term":"structural sharing","short":"Building a new state by copying only the changed path and reusing every unchanged branch from the old state.","more":"It keeps updates cheap and keeps reference checks accurate.","in":["redux-internals","react-redux"]},
+  {"term":"currying","short":"Writing a function that returns a function, so the arguments are given one at a time, as in store => next => action.","in":["redux-internals"]},
+  {"term":"Proxy","short":"A JavaScript object that can notice and change every read and write on another object. Immer uses it for drafts.","in":["redux-internals"]}
 ]

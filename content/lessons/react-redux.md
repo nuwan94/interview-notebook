@@ -21,7 +21,7 @@ Redux appears in most React interviews at companies with large front ends. Expec
 - What is RTK Query?
 - When would you not use Redux at all?
 
-This lesson builds on [React hooks](lesson:react-hooks#reducer) (`useReducer` is Redux in small) and on [TypeScript](lesson:ts-essentials#generics). The examples are TypeScript and use banking data. Play the four scenes: the data flow, async thunks, selectors and re-renders, and RTK Query.
+To see how Redux is built inside, read [Redux internals](lesson:redux-internals). This lesson builds on [React hooks](lesson:react-hooks#reducer) (`useReducer` is Redux in small) and on [TypeScript](lesson:ts-essentials#generics). The examples are TypeScript and use banking data. Play the four scenes: the data flow, async thunks, selectors and re-renders, and RTK Query.
 
 ```demo
 name: redux-walk
