@@ -1608,5 +1608,8 @@
   {"term":"structural sharing","short":"Building a new state by copying only the changed path and reusing every unchanged branch from the old state.","more":"It keeps updates cheap and keeps reference checks accurate.","in":["redux-internals","react-redux"]},
   {"term":"currying","short":"Writing a function that returns a function, so the arguments are given one at a time, as in store => next => action.","in":["redux-internals"]},
   {"term":"Proxy","short":"A JavaScript object that can notice and change every read and write on another object. Immer uses it for drafts.","in":["redux-internals"]},
-  {"term":"Provider","short":"The component that offers a context value to everything inside it. In React 19 you write the context itself, <ThemeContext value={...}>.","in":["react-context","redux-internals","react-redux"]}
+  {"term":"Provider","short":"The component that offers a context value to everything inside it. In React 19 you write the context itself, <ThemeContext value={...}>.","in":["react-context","redux-internals","react-redux"]},
+  {"term":"useFormStatus","short":"Hook from react-dom that lets a component inside a form read whether that form is submitting. It must be a child of the form.","in":["react-19"]},
+  {"term":"use","aliases":["use API"],"short":"React 19 API that reads a promise or a context during render. A promise suspends the component, and the call may sit inside a condition or loop.","in":["react-19","react-context"]},
+  {"term":"Server Action","aliases":["use server"],"short":"An async function marked with use server that a client can call from a form. It runs on the server and is a public endpoint, so check the user and the input.","in":["react-19"]}
 ]

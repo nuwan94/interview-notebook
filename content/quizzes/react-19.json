@@ -1,0 +1,124 @@
+{
+ "questions": [
+  {
+   "t": "Actions",
+   "v": [
+    {
+     "q": "What does <form action={fn}> do in React 19?",
+     "o": ["Calls fn with the FormData and runs it as a transition", "Sends the form to a URL named fn", "Calls fn on every keystroke", "Disables the form after one submit"],
+     "w": "The action is a function. React passes the FormData and tracks the pending state."
+    },
+    {
+     "q": "What happens to uncontrolled fields after a successful form Action?",
+     "o": ["React resets them", "They keep the old values", "They are removed from the page", "They become read-only"],
+     "w": "React resets the uncontrolled fields of the form after the action succeeds."
+    }
+   ]
+  },
+  {
+   "t": "useActionState",
+   "v": [
+    {
+     "q": "What does useActionState return?",
+     "o": ["State, a wrapped action and a pending flag", "Only a pending flag", "A promise and a cache", "The FormData and the form element"],
+     "w": "You pass the wrapped action to the form and read the state and isPending."
+    },
+    {
+     "q": "What does an action given to useActionState receive first?",
+     "o": ["The previous state", "The FormData", "The form element", "An error object"],
+     "w": "The previous state comes first, and the FormData second."
+    }
+   ]
+  },
+  {
+   "t": "useFormStatus",
+   "v": [
+    {
+     "q": "Where must useFormStatus be called to see the form?",
+     "o": ["In a component rendered inside the form", "In the component that renders the form", "Anywhere on the page", "Only in a Server Component"],
+     "w": "It reads the nearest parent form, so call it in a child such as the submit button."
+    },
+    {
+     "q": "Which package exports useFormStatus?",
+     "o": ["react-dom", "react", "react-router", "react-query"],
+     "w": "useFormStatus comes from react-dom, not react."
+    }
+   ]
+  },
+  {
+   "t": "useOptimistic",
+   "v": [
+    {
+     "q": "What happens to an optimistic value when the Action ends?",
+     "o": ["React drops it and shows the real state", "It becomes the real state", "It stays until the next render", "It is saved to storage"],
+     "w": "The optimistic copy lives only while the Action runs."
+    },
+    {
+     "q": "A request fails after an optimistic update. What does the user see?",
+     "o": ["The temporary item disappears", "The item stays forever", "The page reloads", "An empty list"],
+     "w": "The real state never changed, so the screen goes back by itself. Show an error too."
+    }
+   ]
+  },
+  {
+   "t": "The use API",
+   "v": [
+    {
+     "q": "What does use(promise) do?",
+     "o": ["Suspends the component until the promise resolves", "Starts a new request every render", "Runs the promise in a worker", "Caches the promise forever"],
+     "w": "The nearest Suspense boundary shows its fallback while it waits."
+    },
+    {
+     "q": "Why should a client component not create the promise it passes to use?",
+     "o": ["A new promise each render makes it suspend again", "Promises cannot be created in components", "use only accepts strings", "It breaks the rules of hooks"],
+     "w": "The promise must be the same object between renders."
+    }
+   ]
+  },
+  {
+   "t": "use and hooks",
+   "v": [
+    {
+     "q": "Where may use(Context) be called that useContext cannot?",
+     "o": ["Inside an if or after an early return", "Outside a component", "Inside a try/catch", "In an event handler"],
+     "w": "use is not a normal hook. It still must run during render."
+    },
+    {
+     "q": "Which is true about use?",
+     "o": ["It must not be called inside try/catch", "It works only in class components", "It needs a Provider for promises", "It replaces useState"],
+     "w": "Call it while rendering, and not inside try/catch."
+    }
+   ]
+  },
+  {
+   "t": "Refs and context",
+   "v": [
+    {
+     "q": "How does a function component get a ref in React 19?",
+     "o": ["As an ordinary prop named ref", "Only through forwardRef", "Through useRef inside the child", "Through context"],
+     "w": "forwardRef still works but is no longer needed."
+    },
+    {
+     "q": "How can you write a Provider in React 19?",
+     "o": ["<ThemeContext value={theme}>", "<ThemeContext.Consumer>", "<Provider context={ThemeContext}>", "<ThemeContext.Value>"],
+     "w": "The context object itself is the Provider. The .Provider form is planned to be deprecated."
+    }
+   ]
+  },
+  {
+   "t": "Server and compiler",
+   "v": [
+    {
+     "q": "What is the main security point about a Server Action?",
+     "o": ["It is a public endpoint, so validate the input", "It is private by default", "It runs only for signed-in users", "It cannot receive input"],
+     "w": "Anyone can call it with a request, so check the user and the input."
+    },
+    {
+     "q": "What does the React Compiler do?",
+     "o": ["Adds memoisation at build time", "Compiles JSX to HTML on the server", "Removes all hooks", "Makes components async"],
+     "w": "It needs components that follow the rules of React, so manual useMemo is needed less."
+    }
+   ]
+  }
+ ]
+}

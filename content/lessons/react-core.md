@@ -228,6 +228,8 @@ function Transfer() {
 
 ## What is new in React 19 {#react19}
 
+This is a short list. [React 19 features](lesson:react-19) explains each one with examples.
+
 - **Actions.** Async functions used in transitions and forms. `<form action={fn}>` calls the function with the `FormData`, and React tracks the pending state.
   - **`useActionState`** gives the result and the pending flag.
   - **`useFormStatus`** lets a child button know the form is submitting.

@@ -49,6 +49,7 @@ import { FULLSTACK_SCENES } from './fullstackScenes.js';
 import { TERRAFORM_SCENES } from './terraformScenes.js';
 import { REDUX_INTERNALS_SCENES } from './reduxInternalsScenes.js';
 import { REACT_CONTEXT_SCENES } from './reactContextScenes.js';
+import { REACT19_SCENES } from './react19Scenes.js';
 import { PROMISE_SCENES } from './promiseScenes.js';
 import { STREAM_SCENES } from './streamScenes.js';
 import { MIDDLEWARE_SCENES } from './middlewareScenes.js';
@@ -345,6 +346,7 @@ export const NodeWalk = () => <Walk scenes={NODE_SCENES} ariaLabel="Node.js runt
 export const ExpressWalk = () => <Walk scenes={EXPRESS_SCENES} ariaLabel="Express and REST walk-through" />;
 export const FullstackWalk = () => <Walk scenes={FULLSTACK_SCENES} ariaLabel="Full-stack integration walk-through" />;
 export const TerraformWalk = () => <Walk scenes={TERRAFORM_SCENES} ariaLabel="Terraform walk-through" />;
+export const React19Walk = () => <Walk scenes={REACT19_SCENES} ariaLabel="React 19 walk-through" />;
 export const ReactContextWalk = () => <Walk scenes={REACT_CONTEXT_SCENES} ariaLabel="React context walk-through" />;
 export const ReduxInternalsWalk = () => <Walk scenes={REDUX_INTERNALS_SCENES} ariaLabel="Redux internals walk-through" />;
 export const PromiseWalk = () => <Walk scenes={PROMISE_SCENES} ariaLabel="Promises in depth walk-through" />;
