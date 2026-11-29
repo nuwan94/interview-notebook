@@ -1,93 +1,166 @@
-// Frame data for the distributed scheduler walk-through (box-and-arrow player with icons).
-// box.tone: ok | bad | warn | new | none.
+// Frame data for the distributed scheduler walk-through.
+// Every scene is drawn by SchedTableStage: the instances on the left, the shared rows they coordinate through on
+// the right (statements sent, the lock row, the lease, the task table) and arrows to the row each instance writes.
+// tone: ok | bad | warn | new | none.
 
-const b = (id, title, lines = [], tone, badge) => ({ id, title, lines, tone, badge });
-const d = (from, to, label, tone) => ({ from, to, label, tone });
+import { SchedTableStage } from './SchedTableStage.jsx';
+
+const n = (id, title, lines = [], tone, badge, dim) => ({ id, title, lines, tone, badge, dim });
+const a = (from, to, tone, label) => ({ from, to, tone, label });
+const row = (id, cells, tone) => ({ id, cells, tone });
+
+const sent = (rows) => ({ id: 'sent', title: 'statements_sent', cols: [{ h: 'customer', w: 100 }, { h: 'day', w: 112 }, { h: 'sent_by', w: 100 }], rows });
+const shedlock = (rows) => ({ id: 'lock', title: 'shedlock', cols: [{ h: 'name', w: 140 }, { h: 'locked_by', w: 82 }, { h: 'lock_until', w: 90 }], rows });
+const lease = (rows) => ({ id: 'lease', title: 'lease (coordination store)', cols: [{ h: 'holder', w: 90 }, { h: 'token', w: 90 }, { h: 'expires in', w: 132 }], rows });
+const taskDb = (rows) => ({ id: 'db', title: 'task database', cols: [{ h: 'highest token seen', w: 170 }, { h: 'last writer', w: 142 }], rows });
+const tasks = (rows) => ({
+  id: 'task',
+  title: 'task',
+  cols: [{ h: 'id', w: 40 }, { h: 'due', w: 56 }, { h: 'status', w: 80 }, { h: 'owner', w: 46 }, { h: 'lease', w: 52 }, { h: 'tries', w: 38 }],
+  rows,
+});
 
 export const SCHEDULER_SCENES = [
   {
     id: 'duplicate',
     label: 'Duplicate runs and a lock',
-    title: 'Every instance has @Scheduled, so the job runs once per instance unless something coordinates them',
+    title: 'Every instance has its own @Scheduled timer, so the job runs once per instance unless a lock stops it',
+    stage: SchedTableStage,
     frames: [
       {
-        note: 'The service runs as three instances behind a load balancer. Each one contains the same @Scheduled(cron = "0 0 2 * * *") method that sends the daily statement run. At 02:00 each instance has its own timer and does not know about the others.',
-        boxes: [b('a', 'Scheduler instance A', ['timer: 02:00'], 'new'), b('b', 'Scheduler instance B', ['timer: 02:00'], 'new'), b('c', 'Scheduler instance C', ['timer: 02:00'], 'new')],
-        deps: [],
+        clock: '02:00:00',
+        line: '@Scheduled(cron = "0 0 2 * * *")',
+        nodes: [n('A', 'Instance A', ['own timer: 02:00'], 'new'), n('B', 'Instance B', ['own timer: 02:00'], 'new'), n('C', 'Instance C', ['own timer: 02:00'], 'new')],
+        tables: [sent([])],
+        arrows: [],
+        note: 'The service runs as three instances. Each one has the same @Scheduled method, which sends the daily statements at 02:00. Each instance has its own timer and does not know about the others.',
       },
       {
-        note: 'All three fire at the same time and run the job. The statements are generated and sent three times. Scaling out the service made the scheduled work wrong. The fix is to let only one instance run each tick.',
-        boxes: [b('a', 'Scheduler instance A', ['runs the job'], 'bad', 'run 1'), b('b', 'Scheduler instance B', ['runs the job'], 'bad', 'run 2'), b('c', 'Scheduler instance C', ['runs the job'], 'bad', 'run 3')],
-        deps: [],
+        clock: '02:00:01',
+        line: 'generateDailyStatements()',
+        result: { text: 'customer 42 gets 3 statements', tone: 'bad' },
+        nodes: [n('A', 'Instance A', ['runs the job'], 'bad', 'run 1'), n('B', 'Instance B', ['runs the job'], 'bad', 'run 2'), n('C', 'Instance C', ['runs the job'], 'bad', 'run 3')],
+        tables: [sent([row('s1', ['42', '2026-11-23', 'A'], 'bad'), row('s2', ['42', '2026-11-23', 'B'], 'bad'), row('s3', ['42', '2026-11-23', 'C'], 'bad')])],
+        arrows: [a('A', 's1', 'bad', 'sends'), a('B', 's2', 'bad', 'sends'), a('C', 's3', 'bad', 'sends')],
+        note: 'All three timers fire at the same time, and all three instances run the job. Every customer gets the same statement three times. Scaling out made the scheduled work wrong. The fix is to let only one instance run each tick.',
       },
       {
-        note: 'With a distributed lock (for example ShedLock) each instance first tries to take a named lock in a shared store with one atomic statement: update the lock row only if lock_until is in the past. The database guarantees that exactly one of them succeeds.',
-        boxes: [b('a', 'Scheduler instance A', ['lock acquired until 02:05'], 'ok', 'winner'), b('b', 'Scheduler instance B', ['lock held by A: skip'], 'warn', 'skipped'), b('c', 'Scheduler instance C', ['lock held by A: skip'], 'warn', 'skipped'), b('l', 'Lock table', ['name: daily-statements', 'locked_by: A', 'lock_until: 02:05'], 'new')],
-        deps: [d('Scheduler instance A', 'Lock table', 'UPDATE ... WHERE lock_until < now()  (1 row)', 'ok'), d('Scheduler instance B', 'Lock table', 'same UPDATE (0 rows)', 'bad')],
+        clock: '02:00:00',
+        line: 'UPDATE shedlock ... WHERE name = ? AND lock_until <= now()',
+        result: { text: 'only A may run', tone: 'ok' },
+        nodes: [n('A', 'Instance A', ['lock taken until 02:05'], 'ok', 'winner'), n('B', 'Instance B', ['lock is held: skip'], 'warn', 'skipped'), n('C', 'Instance C', ['lock is held: skip'], 'warn', 'skipped')],
+        tables: [shedlock([row('l1', ['daily-statements', 'A', '02:05'], 'new')]), sent([])],
+        arrows: [a('A', 'l1', 'ok', '1 row'), a('B', 'l1', 'bad', '0 rows'), a('C', 'l1', 'bad', '0 rows')],
+        note: 'Now the method also has a distributed lock, such as ShedLock. Each instance first runs one atomic UPDATE on the lock row: "take it only if lock_until is in the past". The database lets exactly one UPDATE change the row. A changed one row and won. B and C changed zero rows, so they skip this tick.',
       },
       {
-        note: 'Only A runs the job. lockAtMostFor protects against a crash (the lock expires by itself), and lockAtLeastFor stops a fast job from being run again by an instance with a slightly early clock. The job itself should still be idempotent.',
-        boxes: [b('a', 'Scheduler instance A', ['job done in 40 s', 'releases or lets the lock expire'], 'ok', 'ran once'), b('l', 'Lock table', ['lock_until: 02:01 (lockAtLeastFor)'], 'ok')],
-        deps: [d('Scheduler instance A', 'Lock table', 'unlock', 'ok')],
+        clock: '02:00:40',
+        line: '@SchedulerLock(lockAtMostFor = "30m", lockAtLeastFor = "1m")',
+        result: { text: 'one statement per customer', tone: 'ok' },
+        nodes: [n('A', 'Instance A', ['job done in 40 s'], 'ok', 'ran once'), n('B', 'Instance B', ['skipped this tick'], 'none', null, true), n('C', 'Instance C', ['skipped this tick'], 'none', null, true)],
+        tables: [shedlock([row('l1', ['daily-statements', 'A', '02:01'], 'ok')]), sent([row('s1', ['42', '2026-11-23', 'A'], 'ok')])],
+        arrows: [a('A', 'l1', 'ok', 'unlock'), a('A', 's1', 'ok', 'sends')],
+        note: 'Only A runs the job. If A crashes, the lock expires by itself after lockAtMostFor. Here the job finished early, but lockAtLeastFor keeps the lock until 02:01, so an instance with a slightly early clock cannot run the same tick again. The job should still be idempotent: running it twice must do no harm.',
       },
     ],
   },
   {
     id: 'failover',
     label: 'Leader failover and fencing',
-    title: 'Leader election with a lease: failover without two leaders',
+    title: 'A leader holds a lease, and a fencing token stops an old leader that wakes up too late',
+    stage: SchedTableStage,
     frames: [
       {
-        note: 'Instead of locking each run, the instances elect one leader that does all scheduling. The leader holds a lease in a coordination store (etcd, ZooKeeper, Consul or a Kubernetes Lease) and must renew it every few seconds. The others stand by.',
-        boxes: [b('a', 'Scheduler instance A', ['leader', 'renews the lease every 5 s'], 'ok', 'leader'), b('b', 'Scheduler instance B', ['standby'], 'none'), b('c', 'Scheduler instance C', ['standby'], 'none'), b('s', 'Coordination store', ['lease: A', 'fencing token 33', 'ttl 15 s'], 'new')],
-        deps: [d('Scheduler instance A', 'Coordination store', 'renew lease', 'ok')],
+        clock: '10:00:00',
+        line: 'lease time to live = 15 s',
+        nodes: [n('A', 'Instance A', ['leader', 'renews every 5 s'], 'ok', 'leader'), n('B', 'Instance B', ['standby'], 'none'), n('C', 'Instance C', ['standby'], 'none')],
+        tables: [lease([row('ls', ['A', '33', '15 s'], 'new')]), taskDb([row('db', ['33', 'A'], 'none')])],
+        arrows: [a('A', 'ls', 'ok', 'renew')],
+        note: 'Instead of locking each run, the instances elect one leader that does all the scheduling. The leader holds a lease in a coordination store, such as etcd, ZooKeeper, Consul or a Kubernetes Lease. It must renew the lease every few seconds. Each lease comes with a fencing token, here 33. The others stand by.',
       },
       {
-        note: 'A freezes (a long garbage collection pause, a network partition or a crash) and stops renewing. Nobody can tell the difference between "dead" and "slow", so the others wait for the lease to expire.',
-        boxes: [b('a', 'Scheduler instance A', ['frozen, no renewals'], 'bad', 'paused'), b('s', 'Coordination store', ['lease: A', 'ttl running out: 3 s left'], 'warn')],
-        deps: [d('Scheduler instance A', 'Coordination store', 'no renewal arrives', 'bad')],
+        clock: '10:00:12',
+        line: 'no renewal for 12 s',
+        result: { text: 'dead or just slow? nobody can tell', tone: 'warn' },
+        nodes: [n('A', 'Instance A', ['frozen: GC pause', 'no renewals'], 'bad', 'paused'), n('B', 'Instance B', ['standby, waiting'], 'none'), n('C', 'Instance C', ['standby, waiting'], 'none')],
+        tables: [lease([row('ls', ['A', '33', '3 s left'], 'warn')]), taskDb([row('db', ['33', 'A'], 'none')])],
+        arrows: [],
+        note: 'A freezes. The cause could be a long garbage collection pause, a network partition or a crash. A stops renewing. The others cannot tell "dead" from "slow", so they wait for the lease to expire.',
       },
       {
-        note: 'The lease expires. B acquires it and receives a higher fencing token, 34. B is the new leader and starts scheduling. Failover took about one TTL.',
-        boxes: [b('b', 'Scheduler instance B', ['new leader', 'fencing token 34'], 'ok', 'leader'), b('c', 'Scheduler instance C', ['standby'], 'none'), b('s', 'Coordination store', ['lease: B', 'fencing token 34'], 'new')],
-        deps: [d('Scheduler instance B', 'Coordination store', 'acquire expired lease', 'ok')],
+        clock: '10:00:15',
+        line: 'lease expired: B acquires it',
+        result: { text: 'failover took about one TTL', tone: 'ok' },
+        nodes: [n('A', 'Instance A', ['still frozen'], 'bad', 'paused'), n('B', 'Instance B', ['new leader', 'fencing token 34'], 'ok', 'leader'), n('C', 'Instance C', ['standby'], 'none')],
+        tables: [lease([row('ls', ['B', '34', '15 s'], 'new')]), taskDb([row('db', ['34', 'B'], 'ok')])],
+        arrows: [a('B', 'ls', 'ok', 'acquire'), a('B', 'db', 'ok', 'token 34')],
+        note: 'The lease expires. B takes it and receives a higher fencing token, 34. B is the new leader and starts scheduling. Its writes carry token 34, so the task database now remembers 34 as the highest token it has seen.',
       },
       {
-        note: 'A wakes up, still believing it is the leader, and tries to start a task. Its writes carry the old token 33, and the resource rejects any token lower than the highest it has seen. A fencing token makes the old leader harmless, which a lease alone cannot guarantee.',
-        boxes: [b('a', 'Scheduler instance A', ['thinks it is leader', 'sends token 33'], 'bad', 'stale'), b('d', 'Task database', ['highest token seen: 34', 'rejects 33'], 'ok', 'fenced')],
-        deps: [d('Scheduler instance A', 'Task database', 'write with token 33', 'bad')],
+        clock: '10:00:20',
+        line: 'UPDATE ... WHERE last_token <= 33',
+        result: { text: 'rejected: 33 is older than 34', tone: 'ok' },
+        nodes: [n('A', 'Instance A', ['wakes up', 'thinks it is leader'], 'bad', 'stale'), n('B', 'Instance B', ['leader', 'fencing token 34'], 'ok', 'leader'), n('C', 'Instance C', ['standby'], 'none')],
+        tables: [lease([row('ls', ['B', '34', '10 s'], 'none')]), taskDb([row('db', ['34', 'B'], 'ok')])],
+        arrows: [a('A', 'db', 'bad', 'token 33')],
+        note: 'A wakes up. It still believes it is the leader and tries to write. Its write carries the old token 33, and the database rejects any token lower than the highest it has seen. A lease alone cannot stop this old leader, but the fencing token makes it harmless.',
       },
     ],
   },
   {
     id: 'claim',
     label: 'Workers claim tasks',
-    title: 'Database-backed task queue: workers claim due tasks safely and recover from crashes',
+    title: 'Tasks are rows: workers claim due rows with SKIP LOCKED, and a lease lets them recover from a crash',
+    stage: SchedTableStage,
     frames: [
       {
-        note: 'Tasks are rows in a table with a due time. Several workers poll the table. The scheduling state lives in the database, so any worker can run any task and there is no leader to fail.',
-        boxes: [b('t', 'Task table', ['T1 due 02:00 NEW', 'T2 due 02:00 NEW', 'T3 due 02:05 NEW'], 'new'), b('w1', 'Worker 1', ['polling'], 'ok'), b('w2', 'Worker 2', ['polling'], 'ok')],
-        deps: [d('Worker 1', 'Task table', 'poll', 'ok'), d('Worker 2', 'Task table', 'poll', 'ok')],
+        clock: '02:00:00',
+        line: 'tasks wait in the table until they are due',
+        nodesTitle: 'Workers',
+        nodes: [n('w1', 'Worker 1', ['polls every second'], 'ok'), n('w2', 'Worker 2', ['polls every second'], 'ok')],
+        tables: [tasks([row('t1', ['T1', '02:00', 'NEW', '-', '-', '0']), row('t2', ['T2', '02:00', 'NEW', '-', '-', '0']), row('t3', ['T3', '02:05', 'NEW', '-', '-', '0'])])],
+        arrows: [],
+        note: 'Each task is a row in a table, with a due time. Several workers poll the table. The scheduling state lives in the database, so any worker can run any task, and there is no leader that can fail.',
       },
       {
-        note: 'Each worker runs SELECT ... WHERE due <= now() ... FOR UPDATE SKIP LOCKED LIMIT 1 and marks the row RUNNING with a lease (locked_until). SKIP LOCKED means a worker ignores rows another worker has locked, so they never block or double-claim.',
-        boxes: [b('w1', 'Worker 1', ['claimed T1', 'locked_until 02:05'], 'ok', 'T1'), b('w2', 'Worker 2', ['claimed T2 (skipped locked T1)', 'locked_until 02:05'], 'ok', 'T2'), b('t', 'Task table', ['T1 RUNNING by W1', 'T2 RUNNING by W2', 'T3 NEW'], 'new')],
-        deps: [d('Worker 1', 'Task table', 'claim: FOR UPDATE SKIP LOCKED', 'ok'), d('Worker 2', 'Task table', 'claim: skips the locked row', 'ok')],
+        clock: '02:00:01',
+        line: 'SELECT ... WHERE due <= now() FOR UPDATE SKIP LOCKED LIMIT 1',
+        result: { text: 'no waiting, no double claim', tone: 'ok' },
+        nodesTitle: 'Workers',
+        nodes: [n('w1', 'Worker 1', ['claimed T1'], 'ok', 'T1'), n('w2', 'Worker 2', ['T1 is locked: skip it', 'claimed T2'], 'ok', 'T2')],
+        tables: [tasks([row('t1', ['T1', '02:00', 'RUNNING', 'W1', '02:05', '1'], 'new'), row('t2', ['T2', '02:00', 'RUNNING', 'W2', '02:05', '1'], 'new'), row('t3', ['T3', '02:05', 'NEW', '-', '-', '0'])])],
+        arrows: [a('w1', 't1', 'ok', 'claim'), a('w2', 't2', 'ok', 'claim')],
+        note: 'Each worker runs the claim query. It locks the row it takes and marks it RUNNING with a lease (the "lease" column, locked_until in SQL). SKIP LOCKED means a worker ignores rows that another worker has locked. So Worker 2 skips T1 and takes T2. The workers never wait for each other and never claim the same row.',
       },
       {
-        note: 'Worker 2 crashes halfway through T2. Nothing tells the table, so T2 stays RUNNING, but its lease will run out.',
-        boxes: [b('w2', 'Worker 2', ['crashed'], 'bad', 'dead'), b('t', 'Task table', ['T2 RUNNING by W2', 'locked_until 02:05'], 'warn')],
-        deps: [],
+        clock: '02:03:00',
+        line: 'Worker 2 crashes',
+        result: { text: 'T2 still says RUNNING', tone: 'warn' },
+        nodesTitle: 'Workers',
+        nodes: [n('w1', 'Worker 1', ['working on T1'], 'ok'), n('w2', 'Worker 2', ['crashed halfway', 'through T2'], 'bad', 'dead')],
+        tables: [tasks([row('t1', ['T1', '02:00', 'RUNNING', 'W1', '02:05', '1']), row('t2', ['T2', '02:00', 'RUNNING', 'W2', '02:05', '1'], 'warn'), row('t3', ['T3', '02:05', 'NEW', '-', '-', '0'])])],
+        arrows: [],
+        note: 'Worker 2 crashes halfway through T2. Nothing tells the table, so T2 still says RUNNING. But its lease runs out at 02:05.',
       },
       {
-        note: 'After 02:05 the lease has expired. Worker 1 polls again, sees T2 RUNNING with an expired lease and reclaims it. The task runs a second time from the start, so tasks are delivered at least once and must be idempotent (keyed by task id and scheduled time).',
-        boxes: [b('w1', 'Worker 1', ['reclaims T2 (lease expired)', 'runs it again'], 'ok', 'recovery'), b('t', 'Task table', ['T1 DONE', 'T2 RUNNING by W1', 'attempts: 2'], 'new')],
-        deps: [d('Worker 1', 'Task table', 'reclaim expired lease', 'ok')],
+        clock: '02:06:00',
+        line: "... OR (status = 'RUNNING' AND locked_until < now())",
+        result: { text: 'T2 runs again: at least once', tone: 'warn' },
+        nodesTitle: 'Workers',
+        nodes: [n('w1', 'Worker 1', ['T1 done', 'T2 lease expired', 'reclaims T2'], 'ok', 'recovery'), n('w2', 'Worker 2', ['down'], 'none', null, true)],
+        tables: [tasks([row('t1', ['T1', '02:00', 'DONE', 'W1', '-', '1'], 'ok'), row('t2', ['T2', '02:00', 'RUNNING', 'W1', '02:11', '2'], 'new'), row('t3', ['T3', '02:05', 'NEW', '-', '-', '0'])])],
+        arrows: [a('w1', 't2', 'ok', 'reclaim')],
+        note: 'After 02:05 the lease on T2 has expired. Worker 1 polls again, finds T2 RUNNING with an expired lease, and reclaims it. T2 runs a second time from the start, so tries is now 2. Tasks run at least once, so they must be idempotent, for example keyed by task id and scheduled time.',
       },
       {
-        note: 'Workers also retry failed tasks with backoff and move tasks that fail too often to a dead state for a person to inspect. Adding workers adds throughput, because the database hands out different rows to each.',
-        boxes: [b('t', 'Task table', ['T1 DONE', 'T2 DONE', 'T3 DONE at 02:05'], 'ok', 'all done'), b('w1', 'Worker 1', ['idle'], 'none'), b('w2', 'Worker 2', ['restarted, idle'], 'none')],
-        deps: [],
+        clock: '02:12:00',
+        line: 'retry with backoff, then a dead state',
+        result: { text: 'more workers, more throughput', tone: 'ok' },
+        nodesTitle: 'Workers',
+        nodes: [n('w1', 'Worker 1', ['idle'], 'none'), n('w2', 'Worker 2', ['restarted, idle'], 'none')],
+        tables: [tasks([row('t1', ['T1', '02:00', 'DONE', 'W1', '-', '1'], 'ok'), row('t2', ['T2', '02:00', 'DONE', 'W1', '-', '2'], 'ok'), row('t3', ['T3', '02:05', 'DONE', 'W2', '-', '1'], 'ok')])],
+        arrows: [],
+        note: 'All tasks are done. Workers also retry failed tasks with backoff, and move a task that fails too often to a dead state for a person to inspect. Adding workers adds throughput, because the database hands a different row to each worker.',
       },
     ],
   },

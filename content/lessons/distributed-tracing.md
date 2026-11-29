@@ -6,27 +6,47 @@ summary: How to follow one request across many services: the trace and span mode
 tags: [Tracing, OpenTelemetry, Micrometer, Spring Boot, Microservices, Observability, Sampling]
 order: 42
 topic: Microservices / Observability
-updated: 2026-11-27
+updated: 2026-11-24
 subnav: true
 ---
 
-A customer says "the transfer took 8 seconds". The request went through a gateway, the payments service, the ledger, a fraud check, a database and a Kafka topic. The metrics show a slow p99 somewhere and the logs of each service look fine. **Distributed tracing** answers the question the other two cannot: *where did the time go, in this one request, across all services?* Interviews ask: *what is a trace and a span, how does the context travel between services, what is OpenTelemetry, how do you sample, why is my trace broken, and how do you find the slow hop?* This lesson goes deeper than the tracing section of [observability in Spring Boot](lesson:spring-observability#tracing) and connects to [microservice communication](lesson:microservice-communication), [messaging](lesson:messaging) and [logging](lesson:java-logging#mdc).
+A customer says "the transfer took 8 seconds". The request went through a gateway, the payments service, the ledger, a fraud check, a database and a Kafka topic. The metrics show a slow p99 (the time within which 99 percent of requests finish) somewhere. The logs of each service look fine.
 
-> **One sentence to remember:** *A trace is the tree of timed spans one request created in every service it touched; it only works if each service receives the trace context from its caller and passes it on (the W3C `traceparent` header, or a message header), and if you keep enough traces, including the slow and failed ones.*
+**Distributed tracing** answers the question that metrics and logs cannot: *where did the time go, in this one request, across all the services?*
+
+Interviews ask:
+
+- What is a trace, and what is a span?
+- How does the context travel between services?
+- What is OpenTelemetry?
+- How do you sample?
+- Why is my trace broken?
+- How do you find the slow hop?
+
+This lesson goes deeper than the tracing section of [observability in Spring Boot](lesson:spring-observability#tracing). It connects to [microservice communication](lesson:microservice-communication), [messaging](lesson:messaging) and [logging](lesson:java-logging#mdc).
+
+> **One sentence to remember:** *A trace only works if every service passes the trace context on to the next one.*
 
 ## The three signals {#signals}
 
-| Signal | Answers | Weakness alone |
+| Signal | What it answers | Weakness on its own |
 | --- | --- | --- |
-| **Metrics** | *is something wrong, and how bad?* (rates, errors, percentiles) | no detail about one request |
-| **Logs** | *what happened here, and why?* | one service at a time, hard to join |
-| **Traces** | *where did this request spend its time, and which hop failed?* | sampled, no aggregate view |
+| **Metrics** | *Is something wrong, and how bad is it?* They count rates and errors and measure percentiles. | They give no detail about one request. |
+| **Logs** | *What happened here, and why?* | They show one service at a time and are hard to join. |
+| **Traces** | *Where did this request spend its time, and which hop failed?* | They are sampled, so there is no total view. |
 
-They work as one chain: an **alert** on a metric, then an **example trace** from that period (an *exemplar*), then the **slow span**, then the **logs of that span** through the shared trace ID.
+The three work as one chain:
+
+1. An **alert** fires on a metric.
+2. You open an **example trace** from that period, called an *exemplar*.
+3. In the trace you find the **slow span**.
+4. You read the **logs of that span**, found through the shared trace ID.
 
 ## The trace and span model {#model}
 
-A **trace** is everything that happened because of one request. It is a tree of **spans**: a span is one timed operation (an incoming HTTP request, an outgoing call, a database query, a method you chose to time).
+A **trace** is everything that happened because of one request. It is a tree of **spans**.
+
+A **span** is one timed operation. Examples are an incoming HTTP request, an outgoing call, a database query, or a method you chose to time.
 
 ```text
 trace 0af7651916cd43dd8448eb211c80319c                       total 1 200 ms
@@ -39,27 +59,27 @@ ledger         SELECT balance (JDBC)                         |=|
 ledger         INSERT entry (JDBC)                             |=====================|
 ```
 
-Every span carries:
+Every span carries these fields:
 
 | Field | Meaning |
 | --- | --- |
-| `traceId` | shared by all spans of the trace (16 bytes, 32 hex characters) |
-| `spanId`, `parentSpanId` | this span (8 bytes) and the span that caused it; the root has no parent |
-| **name** | the operation, with **low cardinality**: `POST /transfers` or `GET /accounts/{id}`, never `/accounts/12345` |
-| **kind** | `SERVER` (handling a request), `CLIENT` (making one), `PRODUCER` / `CONSUMER` (a message), `INTERNAL` |
-| start and end time | gives the duration |
-| **status** | `UNSET`, `OK` or `ERROR` |
-| **attributes** | key-values: `http.request.method`, `http.response.status_code`, `db.system`, `account.type` |
-| **events** | timestamped notes inside the span, such as an exception with its stack trace |
-| **links** | references to spans in other traces, for batch or fan-in cases |
+| `traceId` | It is shared by all spans of the trace. It is 16 bytes, written as 32 hex characters. |
+| `spanId`, `parentSpanId` | The id of this span (8 bytes) and of the span that caused it. The root span has no parent. |
+| **name** | The operation. It must have **low cardinality** (few distinct values): `POST /transfers` or `GET /accounts/{id}`, never `/accounts/12345`. |
+| **kind** | `SERVER` (handling a request), `CLIENT` (making one), `PRODUCER` / `CONSUMER` (a message) or `INTERNAL`. |
+| start and end time | Together they give the duration. |
+| **status** | `UNSET`, `OK` or `ERROR`. |
+| **attributes** | Key-value pairs, such as `http.request.method`, `http.response.status_code`, `db.system` and `account.type`. |
+| **events** | Notes with a timestamp inside the span, such as an exception with its stack trace. |
+| **links** | References to spans in other traces. They are used for batches, where many requests feed into one. |
 
-A call between services makes **two spans**: a `CLIENT` span in the caller and a `SERVER` span in the callee. The gap between them is **network and queueing time**, which a metric inside either service never shows.
+A call between two services makes **two spans**: a `CLIENT` span in the caller and a `SERVER` span in the service being called. The gap between them is **network and queueing time**. A metric inside either service never shows that gap.
 
 Try it in the lab: [Anatomy of one trace](lab:trace-anatomy).
 
 ## Context propagation {#propagation}
 
-For the spans of different services to join one trace, each service must learn the **trace context** from its caller. It travels with the request:
+For the spans of different services to join one trace, each service must learn the **trace context** from its caller. The context travels with the request:
 
 ```text
 traceparent: 00-0af7651916cd43dd8448eb211c80319c-b7ad6b7169203331-01
@@ -69,29 +89,40 @@ tracestate:  vendor=specific-data         (optional, vendor extras)
 baggage:     tenant=retail,channel=app     (optional, user-defined key-values)
 ```
 
-- **W3C Trace Context** (`traceparent`, `tracestate`) is the standard. Older systems use **B3** headers (Zipkin). The tracing library on each side reads and writes them: it is the **instrumented HTTP client** that adds the header and the **server instrumentation** that reads it.
-- The **sampled flag** in `traceparent` carries the head-sampling decision downstream, so a trace is kept or dropped as a whole.
-- **Baggage** propagates your own key-values to every service in the trace. It is useful (a tenant or a channel on every span), but it is sent in **headers to every callee, including third parties**: never put secrets or personal data in it.
-- **Inside a process** the current span is held in a context (a `ThreadLocal` in classic Java). That context must also cross **thread boundaries**: executors, `@Async`, `CompletableFuture` and reactive pipelines need context propagation, the same problem as the [MDC](lesson:java-logging#mdc).
-- **Messaging:** a producer writes the context into **message headers** (Kafka record headers, RabbitMQ properties) and the consumer reads it. A consumer span then continues the trace, or, for a batch, **links** to the producer spans.
+- **W3C Trace Context** (`traceparent`, `tracestate`) is the standard. Older systems use **B3** headers, from Zipkin. The tracing library on each side reads and writes the headers. The **instrumented HTTP client** adds the header, and the **server instrumentation** reads it.
+- The **sampled flag** in `traceparent` carries the head-sampling decision downstream. So a trace is kept or dropped as a whole.
+- **Baggage** carries your own key-value pairs to every service in the trace. It is useful, for example to put a tenant or a channel on every span. But it is sent in **headers to every service you call, including third parties**. So never put secrets or personal data in it.
+- **Inside a process**, the current span is held in a context. In classic Java this is a `ThreadLocal`. The context must also cross **thread boundaries**. Executors, `@Async`, `CompletableFuture` and reactive pipelines all need context propagation. This is the same problem as with the [MDC](lesson:java-logging#mdc).
+- **Messaging.** A producer writes the context into the **message headers** (Kafka record headers or RabbitMQ properties), and the consumer reads it. The consumer span then continues the trace. For a batch, it **links** to the producer spans instead.
 
-A trace **breaks** (the downstream spans appear as a separate trace, or as orphans) wherever the context is not passed on: a legacy service, a gateway that drops unknown headers, a hand-built HTTP client, a queue message without headers, or a thread pool that did not copy the context.
+A trace **breaks** wherever the context is not passed on. The downstream spans then show up as a separate trace, or as orphans with no parent. Common places:
+
+- a legacy service,
+- a gateway that drops headers it does not know,
+- an HTTP client you built by hand,
+- a queue message without headers,
+- a thread pool that did not copy the context.
 
 Try it in the lab: [Where a trace breaks](lab:trace-propagation).
 
 ## OpenTelemetry {#otel}
 
-**OpenTelemetry** (OTel) is the vendor-neutral standard for traces, metrics and logs: **APIs** and **SDKs** in each language, a wire protocol (**OTLP**, over gRPC on port 4317 or HTTP on 4318), **semantic conventions** (agreed attribute names so every tool understands `http.request.method`), and the **Collector**.
+**OpenTelemetry** (OTel) is the vendor-neutral standard for traces, metrics and logs. It provides:
+
+- **APIs** and **SDKs** in each language,
+- a wire protocol, **OTLP**, over gRPC on port 4317 or HTTP on port 4318,
+- **semantic conventions**, which are agreed attribute names, so every tool understands `http.request.method`,
+- the **Collector**.
 
 | Piece | Role |
 | --- | --- |
-| **API** | what code calls to create spans (no-op without an SDK) |
-| **SDK** | samples, batches and exports spans |
-| **Instrumentation** | libraries that create spans for you: HTTP servers and clients, JDBC, Kafka, gRPC |
-| **Java agent** | `-javaagent:opentelemetry-javaagent.jar`: **zero-code** instrumentation of hundreds of libraries at class-load time |
-| **Exporter (OTLP)** | sends spans to a Collector or a backend |
-| **Resource** | who produced the data: `service.name`, `service.version`, `deployment.environment`; **`service.name` is essential** |
-| **Collector** | a separate process that **receives, processes and exports** telemetry |
+| **API** | What your code calls to create spans. Without an SDK it does nothing. |
+| **SDK** | It samples, batches and exports spans. |
+| **Instrumentation** | Libraries that create spans for you, for HTTP servers and clients, JDBC, Kafka and gRPC. |
+| **Java agent** | `-javaagent:opentelemetry-javaagent.jar`. It instruments hundreds of libraries when their classes load, with **zero code** changes. |
+| **Exporter (OTLP)** | It sends spans to a Collector or a backend. |
+| **Resource** | It says who produced the data: `service.name`, `service.version`, `deployment.environment`. **`service.name` is essential.** |
+| **Collector** | A separate process that **receives, processes and exports** telemetry. |
 
 ```mermaid
 flowchart LR
@@ -102,13 +133,22 @@ flowchart LR
   P --> M[(Metrics store)]
 ```
 
-The **Collector** pipeline is `receivers → processors → exporters`. Running it keeps the application simple (it sends OTLP to one place), moves **batching, retries, sampling and routing** out of the code, lets you change the backend without redeploying services, and can **remove sensitive attributes**. It runs as a sidecar or DaemonSet (an *agent*) or as a central *gateway*, often both.
+The **Collector** pipeline is `receivers → processors → exporters`. Running one has several benefits:
+
+- The application stays simple, because it sends OTLP to one place.
+- **Batching, retries, sampling and routing** move out of your code.
+- You can change the backend without redeploying services.
+- It can **remove sensitive attributes**.
+
+It runs next to each service or node, as a sidecar or a DaemonSet (an *agent*), or as a central *gateway*. Often both are used.
 
 Try it in the lab: [From SDK to backend through the Collector](lab:trace-collector-pipeline).
 
 ## Tracing in Spring Boot {#spring}
 
-Spring Boot 3 uses **Micrometer Observation and Micrometer Tracing** (the successor of Spring Cloud Sleuth, which ended with Boot 2). One **observation** produces a timer, a span and a log context together, and a **bridge** connects Micrometer Tracing to a tracer such as OpenTelemetry (or Brave).
+Spring Boot 3 uses **Micrometer Observation and Micrometer Tracing**. They replace Spring Cloud Sleuth, which ended with Boot 2.
+
+One **observation** produces a timer, a span and a log context together. A **bridge** connects Micrometer Tracing to a tracer such as OpenTelemetry (or Brave).
 
 ```xml
 <dependency><groupId>org.springframework.boot</groupId><artifactId>spring-boot-starter-actuator</artifactId></dependency>
@@ -132,9 +172,16 @@ logging:
     correlation: "[${spring.application.name:},%X{traceId:-},%X{spanId:-}] "
 ```
 
-What is traced automatically: incoming **Spring MVC and WebFlux** requests, and outgoing calls made with a client **created from Spring's auto-configured builder** (`RestClient.Builder`, `RestTemplateBuilder`, `WebClient.Builder`). A client built with `new RestTemplate()` or a raw `HttpClient` is **not** instrumented, so the context is not sent: the most common cause of broken traces. Add `spring.kafka.template.observation-enabled=true` and `spring.kafka.listener.observation-enabled=true` for Kafka, and a datasource observation library for JDBC. The trace ID and span ID go into the **MDC**, so every log line carries them.
+What is traced automatically:
 
-A custom span for a unit of work that matters:
+- incoming **Spring MVC and WebFlux** requests,
+- outgoing calls made with a client **created from Spring's auto-configured builder** (`RestClient.Builder`, `RestTemplateBuilder`, `WebClient.Builder`).
+
+A client built with `new RestTemplate()`, or a raw `HttpClient`, is **not** instrumented. So it does not send the context. This is the most common cause of broken traces.
+
+For Kafka, add `spring.kafka.template.observation-enabled=true` and `spring.kafka.listener.observation-enabled=true`. For JDBC, add a datasource observation library. The trace ID and span ID go into the **MDC**, so every log line carries them.
+
+A custom span for a piece of work that matters:
 
 ```java
 @Service
@@ -159,19 +206,29 @@ class TransferService {
 }
 ```
 
-**Java agent or Micrometer?** The OTel **agent** needs no code or dependency changes and covers many libraries, which suits quick coverage and legacy services; **Micrometer Tracing** is native to Spring, integrates with Actuator and Boot configuration, and makes the same observation a metric and a span. Do not run both on one service: you get duplicate spans.
+**Java agent or Micrometer?**
+
+- The OTel **agent** needs no code or dependency changes and covers many libraries. It suits quick coverage and legacy services.
+- **Micrometer Tracing** is native to Spring. It works with Actuator and Boot configuration, and it turns the same observation into both a metric and a span.
+
+Do not run both on one service, or you get duplicate spans.
 
 ## Sampling {#sampling}
 
-Tracing every request costs CPU, network and storage, so you keep a **sample**.
+Tracing every request costs CPU, network and storage. So you keep only a **sample**.
 
-| Strategy | Decided | Pros | Cons |
+| Strategy | When it decides | Pros | Cons |
 | --- | --- | --- | --- |
-| **Head-based** | at the **start** of the trace, by the first service (a ratio such as 10 percent), then carried in the sampled flag | cheap, simple, no buffering | **cannot know** the trace will be slow or fail, so **rare problems are dropped** |
-| **Tail-based** | at the **end**, in the Collector, after seeing the whole trace | keeps **all errors and slow traces** plus a baseline | needs **buffering** (memory), all spans of a trace in **one** Collector instance, and more operations |
-| **Always on / always off** | – | complete / free | too costly / blind |
+| **Head-based** | At the **start** of the trace. The first service decides, for example with a 10 percent ratio, and the sampled flag carries the decision. | It is cheap and simple, and needs no buffering. | It **cannot know** whether the trace will be slow or fail, so **rare problems are dropped**. |
+| **Tail-based** | At the **end**, in the Collector, after it has seen the whole trace. | It keeps **all errors and slow traces**, plus a baseline. | It needs **buffering** (memory), all spans of a trace must reach **one** Collector instance, and it is more work to run. |
+| **Always on / always off** | Not applicable. | Always on is complete. Always off is free. | Always on costs too much. Always off leaves you blind. |
 
-A typical setup: services use **parent-based** head sampling (they respect the incoming sampled flag) at a modest ratio, or sample everything and let the Collector's **`tail_sampling` processor** keep 100 percent of errors, 100 percent of traces over a latency threshold, and 5 percent of the rest. Tail sampling requires a **load-balancing layer keyed by trace ID** so that every span of a trace reaches the same Collector.
+A typical setup has two options:
+
+- Services use **parent-based** head sampling, which means they respect the incoming sampled flag, at a modest ratio.
+- Or services sample everything, and the Collector's **`tail_sampling` processor** keeps 100 percent of errors, 100 percent of traces slower than a threshold, and 5 percent of the rest.
+
+Tail sampling needs a **load-balancing layer keyed by trace ID**, so that every span of a trace reaches the same Collector.
 
 ```yaml
 processors:
@@ -188,149 +245,231 @@ Try it in the lab: [Head sampling loses the failure](lab:trace-sampling).
 
 ## Reading a trace {#reading}
 
-Open the **waterfall** (a Gantt view of the spans) and read it in this order:
+Open the **waterfall**, a timeline view of the spans. Read it in this order:
 
-1. **The widest span** on the critical path: where the time is.
-2. **Gaps** between a `CLIENT` span and its child `SERVER` span: network, queueing or a saturated thread pool, not the callee's code.
-3. **Sequential calls that could be parallel**: spans placed one after another with nothing between them.
-4. **Many small identical spans** (dozens of `SELECT ... WHERE id = ?`): an **N+1 query** problem, visible only in a trace.
-5. **Repeated spans for one call**: retries (and a retry storm) are visible as stacked attempts.
-6. **Red (error) spans** and the exception event: which hop failed first.
+1. **The widest span** on the critical path. That is where the time goes.
+2. **Gaps** between a `CLIENT` span and its child `SERVER` span. They mean network delay, queueing or a full thread pool, not slow code in the called service.
+3. **Calls in sequence that could run in parallel.** These are spans placed one after another with nothing in between.
+4. **Many small identical spans**, such as dozens of `SELECT ... WHERE id = ?`. This is an **N+1 query** problem: one query for a list, then one more query per item. Only a trace shows it.
+5. **Repeated spans for one call.** Retries, and retry storms, show up as stacked attempts.
+6. **Red (error) spans** and their exception events. They show which hop failed first.
 
-A **service map** built from the spans shows who calls whom and where errors and latency concentrate. The Collector can also derive **RED metrics** (rate, errors, duration) from spans (a span-metrics connector), so one instrumentation feeds both views.
+A **service map** built from the spans shows who calls whom, and where errors and latency gather. The Collector can also calculate **RED metrics** (rate, errors, duration) from the spans, with a span-metrics connector. So one instrumentation feeds both views.
 
-**Tie the signals together:** the trace ID is in every log line (grep it, or click from the span to the logs in Grafana), metrics carry **exemplars** (a sample trace ID attached to a histogram bucket, so a latency spike links to a real trace), and you return the trace ID in the **error response and a response header** so a customer or a support ticket can quote it.
+**Tie the signals together** in three ways:
+
+- The trace ID is in every log line. You can search for it, or click from the span to its logs in Grafana.
+- Metrics carry **exemplars**. An exemplar is a sample trace ID attached to a histogram bucket, so a latency spike links to a real trace.
+- Return the trace ID in the **error response and in a response header**. Then a customer or a support ticket can quote it.
 
 ## Backends {#backends}
 
 | Backend | Notes |
 | --- | --- |
-| **Jaeger** | open source, a common default for traces, own storage (Elasticsearch, Cassandra) |
-| **Grafana Tempo** | open source, stores traces in **object storage** (cheap at scale), integrates with Loki logs and Prometheus metrics |
-| **Zipkin** | the original open-source tracer, simple, B3 propagation |
-| **AWS X-Ray** | managed, integrates with the AWS services ([AWS service map](lesson:aws-service-map)); OTel data can be exported to it with the ADOT Collector |
-| **Datadog, Honeycomb, Dynatrace** | commercial platforms with their own agents and OTLP ingest |
+| **Jaeger** | It is open source and a common default for traces. It uses its own storage (Elasticsearch or Cassandra). |
+| **Grafana Tempo** | It is open source and stores traces in **object storage**, which is cheap at scale. It works with Loki logs and Prometheus metrics. |
+| **Zipkin** | It is the original open-source tracer. It is simple and uses B3 propagation. |
+| **AWS X-Ray** | It is managed and works with the AWS services ([AWS service map](lesson:aws-service-map)). OTel data can be exported to it with the ADOT Collector. |
+| **Datadog, Honeycomb, Dynatrace** | They are commercial platforms with their own agents, and they accept OTLP. |
 
-Because the application speaks **OTLP** to a Collector, the backend is a **configuration choice**, not a rewrite.
+Because the application speaks **OTLP** to a Collector, choosing a backend is a **configuration change**, not a rewrite.
 
 ## Privacy, cost and safety {#safety}
 
-- **Never put secrets or personal data in span attributes or baggage**: no passwords, tokens, full card numbers, full request bodies. Use identifiers. Spans are copied to a third-party store and readable by many people. The same [rules as logging](lesson:java-logging#policy) apply.
-- **Sanitise database statements:** record the SQL with parameters as placeholders, never the values.
-- **Keep names low cardinality:** `GET /accounts/{id}`, not the real URL. High-cardinality names explode storage and break grouping.
-- **Control volume:** sample, limit span attributes and events, and do not instrument every method (a trace of 5 000 spans is unreadable and expensive).
-- **Batch exports** asynchronously so the exporter never blocks a request, and set queue and timeout limits.
+- **Never put secrets or personal data in span attributes or baggage.** That means no passwords, tokens, full card numbers or full request bodies. Use identifiers instead. Spans are copied to a third-party store, and many people can read them. The same [rules as logging](lesson:java-logging#policy) apply.
+- **Clean database statements.** Record the SQL with placeholders for the parameters, never the values.
+- **Keep names low cardinality.** Use `GET /accounts/{id}`, not the real URL. Names with many distinct values blow up storage and break grouping.
+- **Control the volume.** Sample, limit span attributes and events, and do not instrument every method. A trace of 5 000 spans is unreadable and expensive.
+- **Export in batches**, asynchronously, so the exporter never blocks a request. Set queue and timeout limits.
 
 ## Failure modes {#failures}
 
 | Symptom | Likely cause | Fix |
 | --- | --- | --- |
-| The trace stops at one service; the rest is a separate trace | the context was not forwarded (a client built with `new`, a gateway stripping `traceparent`, a legacy hop) | use instrumented builders, allow the headers, add manual propagation |
-| Consumer spans are not linked to the producer | Kafka observation not enabled, or headers dropped by a mirror or a transformer | enable observation, keep the headers, use span links for batches |
-| Spans overlap or appear before their parent | **clock skew** between hosts | run NTP/chrony on every node; judge cross-host gaps carefully |
-| Context vanishes inside a service | work moved to a thread pool or reactive chain without propagation | context-propagating executors, Reactor automatic context propagation |
-| Every service shows as `unknown_service` | `service.name` not set | `spring.application.name` or `OTEL_SERVICE_NAME` |
-| You never find the failing request | head sampling at 1 percent dropped it | tail sampling, or always sample errors |
-| Duplicate spans | both the Java agent and Micrometer Tracing active | choose one |
-| Storage bill explodes | 100 percent sampling, huge attributes, per-method spans | sample, trim, instrument boundaries only |
+| The trace stops at one service, and the rest is a separate trace. | The context was not forwarded. A client was built with `new`, a gateway stripped `traceparent`, or a legacy hop dropped it. | Use instrumented builders, allow the headers, and add manual propagation. |
+| Consumer spans are not linked to the producer. | Kafka observation is not enabled, or a mirror or transformer dropped the headers. | Enable observation, keep the headers, and use span links for batches. |
+| Spans overlap, or appear before their parent. | **Clock skew** between hosts: their clocks disagree. | Run NTP or chrony on every node, and judge gaps between hosts with care. |
+| The context vanishes inside a service. | Work moved to a thread pool or a reactive chain without propagation. | Use context-propagating executors and Reactor's automatic context propagation. |
+| Every service shows as `unknown_service`. | `service.name` is not set. | Set `spring.application.name` or `OTEL_SERVICE_NAME`. |
+| You never find the failing request. | Head sampling at 1 percent dropped it. | Use tail sampling, or always sample errors. |
+| Duplicate spans. | Both the Java agent and Micrometer Tracing are active. | Choose one. |
+| The storage bill explodes. | 100 percent sampling, huge attributes, or a span per method. | Sample, trim attributes, and instrument only the boundaries. |
 
 ## A routine for a bank team {#routine}
 
-1. **One standard (OpenTelemetry) and one Collector tier**; the backend can change.
-2. **`service.name`, version and environment on every service**.
-3. **Propagation tested** end to end, including queues, scheduled jobs and thread pools; a pipeline test that fails if the trace breaks.
-4. **Instrument boundaries** (inbound, outbound, database, messaging) and a few business spans, not every method.
-5. **Tail sampling** that keeps all errors and slow traces plus a small baseline.
-6. **Trace ID in every log line and returned to the caller**; exemplars on latency histograms.
-7. **No personal data or secrets in attributes or baggage**; sanitised SQL; attribute limits.
-8. **Time sync (NTP)** on all hosts, and a dashboard of dropped spans and exporter failures.
+1. Use **one standard (OpenTelemetry) and one Collector tier**. The backend can then change.
+2. Set **`service.name`, version and environment on every service**.
+3. **Test propagation** end to end, including queues, scheduled jobs and thread pools. Add a pipeline test that fails if the trace breaks.
+4. **Instrument the boundaries** (inbound, outbound, database, messaging) and a few business spans, not every method.
+5. Use **tail sampling** that keeps all errors and slow traces, plus a small baseline.
+6. Put the **trace ID in every log line and return it to the caller**. Add exemplars to latency histograms.
+7. Allow **no personal data or secrets in attributes or baggage**. Clean the SQL and limit attributes.
+8. Keep **time in sync (NTP)** on all hosts, and keep a dashboard of dropped spans and exporter failures.
 
 ## Cheat sheet {#cheatsheet}
 
 | Need | Use |
 | --- | --- |
-| Header that carries the context | `traceparent: 00-<traceId>-<spanId>-<flags>` |
-| Zero-code instrumentation | OpenTelemetry Java agent (`-javaagent`) |
-| Spring Boot 3 tracing | `micrometer-tracing-bridge-otel` + `opentelemetry-exporter-otlp` |
+| The header that carries the context | `traceparent: 00-<traceId>-<spanId>-<flags>` |
+| Instrumentation with no code | The OpenTelemetry Java agent (`-javaagent`) |
+| Tracing in Spring Boot 3 | `micrometer-tracing-bridge-otel` + `opentelemetry-exporter-otlp` |
 | Where to send it | `management.otlp.tracing.endpoint` (OTLP HTTP 4318, gRPC 4317) |
 | Sampling ratio | `management.tracing.sampling.probability` |
-| Keep errors and slow traces | Collector `tail_sampling` processor |
-| Instrumented HTTP client | built from `RestClient.Builder`, `RestTemplateBuilder`, `WebClient.Builder` |
+| Keep errors and slow traces | The Collector `tail_sampling` processor |
+| An instrumented HTTP client | Build it from `RestClient.Builder`, `RestTemplateBuilder` or `WebClient.Builder` |
 | Kafka spans | `spring.kafka.template.observation-enabled`, `...listener.observation-enabled` |
-| Custom span | `@Observed` or `Tracer.nextSpan()` |
+| A custom span | `@Observed` or `Tracer.nextSpan()` |
 | Join logs and traces | `traceId` in the MDC, `%X{traceId}` |
-| Service identity | `service.name` resource attribute |
-| Lost context across threads | context-propagating executor, Reactor context |
+| Service identity | The `service.name` resource attribute |
+| Context lost across threads | A context-propagating executor, or the Reactor context |
 
 ## Interview questions {#questions}
 
 ### [basic] What is distributed tracing and what problem does it solve? {#what-q}
 
-It follows one request across all the services, queues and databases it touches and records each step as a timed span, so you can see where the time went and which hop failed. Metrics show that something is slow and logs show what one service did, but only a trace connects the whole path of a single request.
+Distributed tracing follows one request across all the services, queues and databases it touches. It records each step as a timed span. So you can see where the time went and which hop failed.
+
+Metrics show that something is slow, and logs show what one service did. Only a trace connects the whole path of a single request.
 
 ### [basic] What are a trace, a span, a trace ID and a span ID? {#terms-q}
 
-A trace is the whole journey of one request, a tree of spans. A span is one timed operation with a name, start and end, status and attributes. The trace ID is shared by all spans of the trace; each span has its own span ID and points to its parent's.
+- A **trace** is the whole journey of one request. It is a tree of spans.
+- A **span** is one timed operation. It has a name, a start and an end, a status and attributes.
+- The **trace ID** is shared by all spans of the trace.
+- The **span ID** is each span's own id. Each span also points to its parent's span ID.
 
 ### [basic] What are the span kinds? {#kinds-q}
 
-`SERVER` (handling an incoming request), `CLIENT` (making an outgoing call), `PRODUCER` and `CONSUMER` (sending and receiving a message) and `INTERNAL` (work inside a process). A call between services produces a client span and a server span, and the gap between them is network and queueing time.
+There are five:
+
+- `SERVER`: handling an incoming request.
+- `CLIENT`: making an outgoing call.
+- `PRODUCER`: sending a message.
+- `CONSUMER`: receiving a message.
+- `INTERNAL`: work inside a process.
+
+A call between services produces a client span and a server span. The gap between them is network and queueing time.
 
 ### [basic] How does the trace context travel from one service to another? {#propagate-q}
 
-In the W3C `traceparent` header (`version-traceId-parentSpanId-flags`) on HTTP calls, and in message headers for brokers. The caller's instrumented client writes it, the callee's server instrumentation reads it and creates its span as a child, and the sampled flag carries the sampling decision with it.
+In a header. On HTTP calls it is the W3C `traceparent` header (`version-traceId-parentSpanId-flags`). With message brokers it is a message header.
+
+1. The caller's instrumented client writes the header.
+2. The receiving service's server instrumentation reads it, and creates its own span as a child.
+3. The sampled flag carries the sampling decision along with it.
 
 ### [intermediate] What is OpenTelemetry and how does it relate to Micrometer Tracing? {#otel-q}
 
-OpenTelemetry is the vendor-neutral standard for traces, metrics and logs: APIs, SDKs, the OTLP protocol, semantic conventions and the Collector. Micrometer Tracing is Spring's tracing facade (the successor of Spring Cloud Sleuth); with the OTel bridge it creates OpenTelemetry spans from Micrometer observations, so one observation gives a metric, a span and log context.
+- **OpenTelemetry** is the vendor-neutral standard for traces, metrics and logs. It includes APIs, SDKs, the OTLP protocol, semantic conventions and the Collector.
+- **Micrometer Tracing** is Spring's tracing facade (a simple front for a tracer), and it replaces Spring Cloud Sleuth. With the OTel bridge, it creates OpenTelemetry spans from Micrometer observations.
+
+So one observation gives a metric, a span and a log context.
 
 ### [intermediate] What does the OpenTelemetry Collector do and why use one? {#collector-q}
 
-It is a separate process with receivers, processors and exporters. Applications send OTLP to it, and it batches, retries, filters, samples, enriches and routes the data to one or more backends. It keeps services simple, lets you change backends without redeploying, centralises sampling and can strip sensitive attributes.
+The Collector is a separate process with receivers, processors and exporters. Applications send OTLP to it. It batches, retries, filters, samples and enriches the data, and routes it to one or more backends.
+
+Why use one:
+
+1. It keeps the services simple.
+2. You can change backends without redeploying.
+3. It puts sampling in one central place.
+4. It can strip sensitive attributes.
 
 ### [intermediate] Java agent or Micrometer Tracing: which would you use? {#agent-q}
 
-The Java agent needs no code changes and instruments many libraries, so it is quick for coverage and legacy or non-Spring services. Micrometer Tracing is native to Spring Boot, configurable through properties and Actuator, and unifies metrics and spans. Use one, not both, or spans are duplicated.
+It depends on the service:
+
+- The **Java agent** needs no code changes and instruments many libraries. It is quick for coverage, and good for legacy or non-Spring services.
+- **Micrometer Tracing** is native to Spring Boot. You configure it through properties and Actuator, and it unifies metrics and spans.
+
+Use one of them, not both, or the spans are duplicated.
 
 ### [intermediate] A trace stops at the payments service and the ledger spans form a separate trace. What do you check? {#broken-q}
 
-Whether the context was forwarded: the payments client may be built with `new RestTemplate()` or a raw HTTP client instead of the auto-configured builder, a gateway or proxy may drop `traceparent`, the call may go through a thread pool or reactive chain without context propagation, or the hop is a queue message without headers. Inspect the outgoing request headers and fix the first place the header is missing.
+Check whether the context was forwarded. Likely causes:
+
+- The payments client was built with `new RestTemplate()` or a raw HTTP client, instead of the auto-configured builder.
+- A gateway or proxy dropped `traceparent`.
+- The call went through a thread pool or a reactive chain without context propagation.
+- The hop is a queue message without headers.
+
+Inspect the outgoing request headers, and fix the first place where the header is missing.
 
 ### [intermediate] What is the difference between head-based and tail-based sampling? {#sampling-q}
 
-Head-based decides at the start of the trace (for example 10 percent) and is cheap but cannot know whether the trace will be slow or fail, so rare problems are dropped. Tail-based decides after the trace completes, in the Collector, so it can keep every error and slow trace plus a baseline, at the cost of buffering and the need to send all spans of a trace to the same Collector.
+- **Head-based** sampling decides at the start of the trace, for example for 10 percent of requests. It is cheap. But it cannot know whether the trace will be slow or fail, so rare problems are dropped.
+- **Tail-based** sampling decides in the Collector, after the trace is complete. So it can keep every error and every slow trace, plus a baseline. The cost is buffering, and all spans of a trace must be sent to the same Collector.
 
 ### [intermediate] How do you trace through Kafka? {#kafka-q}
 
-The producer writes the trace context into the record headers and the consumer reads it, so the consumer span continues the trace. With Spring, enable observation on the template and the listener container. For batch consumers use span links to the producer spans instead of a single parent, and make sure mirror tools and transformations keep the headers.
+1. The producer writes the trace context into the record headers.
+2. The consumer reads it, so the consumer span continues the trace.
+
+With Spring, enable observation on the template and on the listener container. For batch consumers, use span links to the producer spans instead of a single parent. Make sure mirror tools and transformations keep the headers.
 
 ### [intermediate] How do traces connect to logs and metrics? {#signals-q}
 
-The trace ID and span ID are placed in the MDC, so every log line carries them and you can search the logs of one request or jump from a span to its logs. Exemplars attach a trace ID to a latency histogram bucket so a metric spike links to a real trace. The trace ID is also returned to the caller for support tickets.
+In three ways:
+
+1. **Logs.** The trace ID and span ID are put in the MDC, so every log line carries them. You can search the logs of one request, or jump from a span to its logs.
+2. **Metrics.** Exemplars attach a trace ID to a latency histogram bucket, so a spike in a metric links to a real trace.
+3. **Support.** The trace ID is returned to the caller, so support tickets can quote it.
 
 ### [intermediate] What would you store as span attributes and what never? {#attributes-q}
 
-Store low-risk identifiers and technical facts: route template, status code, database system, account type, outcome, a business ID. Never store passwords, tokens, full card numbers, personal data or request bodies, and sanitise SQL so values are not recorded. Spans go to a shared backend and are readable by many people, so the same rules as logging apply.
+**Store** low-risk identifiers and technical facts: the route template, the status code, the database system, the account type, the outcome, a business ID.
+
+**Never store** passwords, tokens, full card numbers, personal data or request bodies. Clean SQL so that the values are not recorded.
+
+Spans go to a shared backend that many people can read, so the same rules as logging apply.
 
 ### [deep] How would you find why one transfer took 8 seconds? {#slow-q}
 
-Start from the metric to confirm the percentile and endpoint, take an exemplar or a tail-sampled slow trace, and read the waterfall: the widest span on the critical path, the gaps between client and server spans (network or queueing), sequential calls that could be parallel, repeated spans (N+1 queries or retries) and error spans. Then jump from the slow span to the logs by trace ID and fix the specific hop.
+1. Start from the metric, to confirm the percentile and the endpoint.
+2. Take an exemplar, or a slow trace kept by tail sampling.
+3. Read the waterfall. Look at the widest span on the critical path, the gaps between client and server spans (network or queueing), calls in sequence that could be parallel, repeated spans (N+1 queries or retries) and error spans.
+4. Jump from the slow span to its logs by trace ID, and fix that specific hop.
 
 ### [deep] Why can spans appear out of order or overlap, and what do you do about it? {#skew-q}
 
-Different hosts have slightly different clocks, so a child span recorded on another machine may seem to start before its parent or end after it. Keep NTP or chrony running on every node, treat small cross-host differences as noise, and rely on durations inside one service and on the parent-child structure rather than on absolute timestamps across hosts.
+Different hosts have slightly different clocks. So a child span recorded on another machine may seem to start before its parent, or end after it.
+
+What to do:
+
+- Keep NTP or chrony running on every node.
+- Treat small differences between hosts as noise.
+- Rely on durations inside one service, and on the parent-child structure, rather than on absolute timestamps across hosts.
 
 ### [deep] Design the tracing setup for 40 services at a bank. {#design-q}
 
-All services use OpenTelemetry (Micrometer Tracing with the OTel bridge for Spring, the agent for others), set `service.name` and version, and send OTLP to a node-level Collector agent that forwards to a gateway tier with a load-balancing exporter keyed by trace ID. The gateway tail-samples (all errors and slow traces, a small baseline) and exports to Tempo or Jaeger and to the metrics store (span metrics). Propagation is tested in the pipeline, including Kafka and thread pools, attributes are reviewed for personal data, the trace ID is in logs and returned in error responses, and dashboards track dropped spans and exporter health.
+1. **Instrument.** All services use OpenTelemetry: Micrometer Tracing with the OTel bridge for Spring, and the agent for the others. Each sets `service.name` and its version.
+2. **Collect.** Services send OTLP to a Collector agent on each node. The agent forwards to a gateway tier through a load-balancing exporter keyed by trace ID.
+3. **Sample.** The gateway tail-samples: all errors, all slow traces and a small baseline.
+4. **Store.** It exports to Tempo or Jaeger, and to the metrics store (span metrics).
+5. **Protect.** Propagation is tested in the pipeline, including Kafka and thread pools. Attributes are reviewed for personal data.
+6. **Connect.** The trace ID is in the logs and is returned in error responses. Dashboards track dropped spans and exporter health.
 
 ### [deep] What does tracing cost and how do you keep it affordable? {#cost-q}
 
-Costs are CPU and memory for creating and exporting spans, network traffic, and above all storage and indexing. Keep it affordable by sampling (tail sampling to keep the valuable traces), instrumenting boundaries rather than every method, limiting attributes and events, batching exports asynchronously, using cheap storage such as object storage for traces, and setting retention that matches how long you actually investigate.
+The costs are CPU and memory to create and export spans, network traffic, and above all storage and indexing.
+
+Ways to keep it affordable:
+
+- Sample, using tail sampling to keep the valuable traces.
+- Instrument boundaries, not every method.
+- Limit attributes and events.
+- Export in batches, asynchronously.
+- Use cheap storage, such as object storage, for traces.
+- Keep traces only as long as you actually investigate.
 
 ### [deep] How do you propagate a trace over an asynchronous hop you wrote yourself? {#manual-q}
 
-Capture the current context where the work is submitted and restore it where the work runs: inject the `traceparent` into the message headers or the task object, and in the consumer extract it and start a span with that parent (or link). For thread pools use a context-propagating executor or wrap the `Runnable` with the current context, and in reactive code use Reactor's context propagation.
+Capture the current context where the work is submitted, and restore it where the work runs.
+
+- **Messages or tasks:** inject the `traceparent` into the message headers or the task object. In the consumer, extract it and start a span with that parent, or with a link.
+- **Thread pools:** use a context-propagating executor, or wrap the `Runnable` with the current context.
+- **Reactive code:** use Reactor's context propagation.
 
 ### [coding] Configure a Spring Boot service to export traces through the Collector and log the trace ID. {#coding-boot}
 
@@ -370,7 +509,12 @@ class HttpClientsConfig {
 }
 ```
 
-Explain: the OTel bridge and OTLP exporter send spans to the Collector; `service.name` comes from the application name; every log line gets `[payments,traceId,spanId]`; the client is built from the **injected builder**, otherwise no `traceparent` header would be sent and the trace would break at this hop.
+How it works:
+
+- The OTel bridge and the OTLP exporter send spans to the Collector.
+- `service.name` comes from the application name.
+- Every log line gets `[payments,traceId,spanId]`.
+- The client is built from the **injected builder**. Otherwise no `traceparent` header would be sent, and the trace would break at this hop.
 
 ### [coding] Write a Collector pipeline that keeps all errors, all slow traces and 5 percent of the rest. {#coding-collector}
 
@@ -409,4 +553,11 @@ service:
       exporters: [otlp/tempo]
 ```
 
-Explain: the memory limiter protects the Collector; sensitive attributes are removed before storage; the tail sampler keeps every error, every trace slower than a second and a 5 percent baseline; batching reduces export calls. It only works if all spans of a trace reach **this** Collector instance, so an upstream tier uses the load-balancing exporter keyed by trace ID when there is more than one.
+How it works:
+
+- The memory limiter protects the Collector from running out of memory.
+- Sensitive attributes are removed before storage.
+- The tail sampler keeps every error, every trace slower than one second, and a 5 percent baseline.
+- Batching reduces the number of export calls.
+
+It only works if all spans of a trace reach **this** Collector instance. So when there is more than one instance, an upstream tier uses the load-balancing exporter keyed by trace ID.

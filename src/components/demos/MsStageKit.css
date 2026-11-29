@@ -1,0 +1,33 @@
+/* Shared parts of the microservice and distributed systems stages. Classes start with mskit-. */
+.mskit-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; }
+.mskit-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
+.mskit-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
+
+.mskit-panel { fill: rgba(255, 255, 255, 0.85); stroke: #c3cfdd; stroke-width: 1.5; }
+.mskit-panel.is-dashed { stroke-dasharray: 6 5; }
+.mskit-panel.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
+.mskit-panel.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
+.mskit-panel.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
+.mskit-panel.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
+.mskit-panel-title { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
+
+.mskit-card { stroke-width: 1.75; transition: stroke-width 0.3s, fill 0.3s; }
+.mskit-card.is-none { fill: #fff; stroke: #8d9bb0; }
+.mskit-card.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
+.mskit-card.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
+.mskit-card.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
+.mskit-card.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
+.mskit-card.is-focus { stroke-width: 3; }
+.mskit-card-title { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.mskit-card-text { font: 12px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.mskit-card-mono { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.mskit-badge { font: 700 11px system-ui, sans-serif; fill: #fff; }
+.mskit-arrow-label { font: 700 11.5px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.mskit-small { font: 11px system-ui, sans-serif; fill: #5b6676; }
+.mskit-cell { stroke-width: 1.5; }
+.mskit-cell.is-none { fill: #fff; stroke: #8d9bb0; }
+.mskit-cell.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
+.mskit-cell.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
+.mskit-cell.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
+.mskit-cell.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
+.mskit-cell-text { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }

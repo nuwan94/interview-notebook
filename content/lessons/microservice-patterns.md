@@ -6,52 +6,93 @@ summary: The core microservice patterns interviewers ask about: when to use micr
 tags: [Microservices, Architecture, Resilience, Spring Cloud, Patterns]
 order: 33
 topic: Microservices / Fundamentals
-updated: 2026-11-13
+updated: 2026-11-24
 subnav: true
 ---
 
-"Tell me about microservice patterns" is a standard question for a Java and Spring Boot role. The expected answer is not a list of names but the *problem each pattern solves and what it costs*. This lesson groups them: structure, communication, resilience, data and operations. Distributed transactions get their own lesson, [the Saga pattern](lesson:saga). Examples use a small banking-style system (account, ledger, transfer and notification services) so they stay general. The security side (gateway authentication, tokens between services) is in [Spring Security](lesson:spring-security) and [OAuth 2.0](lesson:oauth2). Play the three scenes: circuit breaker, API gateway with discovery, and the transactional outbox.
+"Tell me about microservice patterns" is a standard question for a Java and Spring Boot role. The interviewer does not want a list of names. They want to hear *which problem each pattern solves and what it costs*.
+
+This lesson puts the patterns in five groups: structure, communication, resilience, data and operations.
+
+- Distributed transactions have their own lesson: [the Saga pattern](lesson:saga).
+- The security side (authentication at the gateway, tokens between services) is in [Spring Security](lesson:spring-security) and [OAuth 2.0](lesson:oauth2).
+
+The examples use a small banking system with an account service, a ledger service, a transfer service and a notification service.
+
+The animation has three scenes: the circuit breaker, the API gateway with service discovery, and the transactional outbox.
 
 ```demo
 name: microservice-walk
 ```
 
-> **One sentence to remember:** *microservices trade the simplicity of one deployable for independent teams and scaling, and every pattern here exists to pay the new costs of that trade: network failures, data spread over many databases, and operating many moving parts.*
+> **One sentence to remember:** *Microservices buy independent teams and scaling with network failures and split data, and each pattern pays one of those costs.*
 
 ## When and why {#why}
 
 ### Monolith vs microservices {#monolith}
 
-A **monolith** is one deployable unit with one database; a **microservice** architecture splits the system into small services, each owning a business capability and its data, deployed and scaled independently and talking over the network.
+A **monolith** is one deployable unit with one database.
+
+A **microservice** architecture splits the system into small services. Each service:
+
+- owns one business capability and its data,
+- is deployed and scaled on its own,
+- talks to the others over the network.
 
 | | Monolith | Microservices |
 | --- | --- | --- |
-| Deployment | one unit, simple | many units, needs automation |
-| Scaling | everything together | per service |
-| Team independence | shared codebase, coordination | teams own services |
-| Data | one database, ACID transactions | database per service, eventual consistency |
-| Failure | in-process calls | network calls that fail, time out and lag |
-| Technology | one stack | freedom, but more to maintain |
-| Complexity | in the code | in the system: tracing, deployment, testing |
+| Deployment | One unit, which is simple. | Many units, which need automation. |
+| Scaling | Everything scales together. | Each service scales on its own. |
+| Team independence | One shared codebase, so teams must coordinate. | Each team owns its services. |
+| Data | One database with ACID transactions. | One database per service, with eventual consistency. |
+| Failure | Calls stay inside one process. | Calls go over the network, where they fail, time out and lag. |
+| Technology | One stack. | Free choice, but more to maintain. |
+| Complexity | It sits in the code. | It sits in the system: tracing, deployment and testing. |
 
-**Do not start with microservices by default.** They pay off with large teams, clear domain boundaries and different scaling needs; for a small team a well-structured **modular monolith** is usually faster and safer, and can be split later. A "distributed monolith" (services that must be deployed and changed together) has the costs of both.
+**Do not start with microservices by default.** They pay off when you have large teams, clear domain boundaries and parts that need to scale differently.
+
+For a small team, a well-structured **modular monolith** is usually faster and safer. You can split it later.
+
+A **distributed monolith** is the worst case. Its services must be deployed and changed together, so it has the costs of both styles.
 
 ### Characteristics {#traits}
 
-Single responsibility around a **business capability**; owns its data; communicates through APIs or events; independently deployable; **built to fail** (assume the network is unreliable); automated build, test and deployment; observable. The twelve-factor ideas apply: configuration in the environment, stateless processes, logs as streams.
+A good microservice has these traits:
+
+- It has a single responsibility around a **business capability**.
+- It owns its data.
+- It talks to others through APIs or events.
+- It can be deployed on its own.
+- It is **built to fail**, which means it assumes the network is unreliable.
+- Its build, test and deployment are automated.
+- It is observable.
+
+The **twelve-factor** app ideas also apply. Keep configuration in the environment, keep processes stateless and treat logs as streams.
 
 ## Structure {#structure}
 
 ### Decomposition {#decomposition}
 
-- **By business capability or subdomain:** split along what the business does (accounts, payments, notifications), not along technical layers.
-- **Bounded context** (domain-driven design): each service has its own model; the word "customer" can mean different things in different services, and that is fine. Boundaries should match team ownership.
-- **Strangler fig:** migrate a monolith gradually. Put a facade in front, move one capability at a time into a new service and route traffic to it, until the old code withers away. Avoids the big-bang rewrite.
-- **Anti-corruption layer:** a translation layer protecting a new service's model from a legacy system's.
+**Decomposition** means deciding how to split a system into services.
+
+- **By business capability or subdomain.** Split along what the business does, such as accounts, payments and notifications. Do not split along technical layers.
+- **Bounded context** (from domain-driven design). Each service has its own model. The word "customer" can mean different things in different services, and that is fine. The boundaries should match which team owns what.
+- **Strangler fig.** Move away from a monolith step by step. Put a facade in front of it. Move one capability at a time into a new service and send its traffic there. In the end, the old code has nothing left to do. This avoids a big-bang rewrite.
+- **Anti-corruption layer.** A translation layer that keeps a legacy system's model from leaking into a new service's model.
 
 ### Database per service {#db-per-service}
 
-Each service owns its data and nobody else reads its tables; others use its API or events. That keeps services independently changeable and lets each pick a suitable store. The cost: **no cross-service joins and no cross-service ACID transaction**. Queries that span services are answered by **API composition** (a gateway or aggregator calls several services and merges) or by **CQRS** read models; changes that span services use the [Saga pattern](lesson:saga).
+Each service owns its data, and no other service reads its tables. Other services use its API or its events.
+
+This has two benefits:
+
+- Each service can change on its own.
+- Each service can choose the kind of database that suits it.
+
+The cost: **there are no joins and no ACID transactions across services.**
+
+- A query that needs data from several services uses **API composition** (a gateway or aggregator calls several services and merges the answers) or a **CQRS** read model.
+- A change that spans several services uses the [Saga pattern](lesson:saga).
 
 ```mermaid
 flowchart LR
@@ -73,27 +114,66 @@ flowchart LR
 
 ### Synchronous vs asynchronous {#sync-async}
 
+In a **synchronous** call, the caller waits for the answer. In an **asynchronous** call, the sender sends a message and carries on.
+
 | | Synchronous (REST, gRPC) | Asynchronous (messaging, events) |
 | --- | --- | --- |
-| Coupling | caller waits, knows the callee | decoupled in time, knows only the message |
-| Failure | callee down means caller fails or degrades | broker buffers, consumer catches up |
-| Latency | direct response | eventual |
-| Use | queries, commands needing an answer now | notifications, propagating changes, long workflows |
-| Tools | Spring `RestClient`/`WebClient`, OpenFeign, gRPC | Kafka, RabbitMQ, Spring Cloud Stream |
+| Coupling | The caller waits and knows who it calls. | The services do not need to run at the same time. Each knows only the message. |
+| Failure | If the called service is down, the caller fails or gives a reduced answer. | The broker holds the messages, and the consumer catches up later. |
+| Latency | The answer comes back directly. | The effect happens later. |
+| Use | Queries, and commands that need an answer now. | Notifications, spreading changes, and long workflows. |
+| Tools | Spring `RestClient`/`WebClient`, OpenFeign, gRPC. | Kafka, RabbitMQ, Spring Cloud Stream. |
 
-Prefer **asynchronous events** between services where you can, because a chain of synchronous calls multiplies latency and failure probability (five services at 99.9% each are about 99.5% together). Distinguish a **command** ("debit account", one receiver, may fail) from an **event** ("account debited", a fact, any number of subscribers). Messaging brings new concerns: **at-least-once delivery** (so consumers must be idempotent), ordering (per key or partition), poison messages (dead-letter queues), and schema evolution.
+**Prefer asynchronous events between services where you can.** A chain of synchronous calls multiplies the delay and the chance of failure. Five services that are each 99.9% available are only about 99.5% available together.
+
+Know the difference between a command and an event:
+
+- A **command**, such as "debit account", has one receiver and may fail.
+- An **event**, such as "account debited", is a fact. Any number of services can subscribe to it.
+
+Messaging brings new concerns:
+
+- **At-least-once delivery.** A message can arrive more than once, so consumers must be idempotent.
+- **Ordering.** Order is kept only per key or per partition.
+- **Poison messages.** A message that always fails goes to a **dead-letter queue**.
+- **Schema evolution.** Message formats change over time.
 
 ### API gateway and BFF {#gateway}
 
-An **API gateway** is the single entry point for clients. It routes requests, and centralises cross-cutting concerns: authentication, rate limiting, TLS termination, request logging and correlation ids, response caching, and sometimes aggregation. Examples: Spring Cloud Gateway, Kong, cloud gateways. Keep business logic out of it. A **Backend for Frontend (BFF)** is a gateway tailored to one client type (mobile, web), so each gets an API shaped to its needs.
+An **API gateway** is the single entry point for clients. It routes requests. It also handles **cross-cutting concerns** (work every service would otherwise repeat) in one place:
+
+- authentication,
+- rate limiting,
+- TLS termination,
+- request logging and correlation ids,
+- response caching,
+- and sometimes combining answers from several services.
+
+Examples are Spring Cloud Gateway, Kong and the gateways of cloud providers. Keep business logic out of the gateway.
+
+A **Backend for Frontend (BFF)** is a gateway built for one type of client, such as mobile or web. Each client gets an API shaped for its own needs.
 
 ### Service discovery and load balancing {#discovery}
 
-Instances come and go, so addresses cannot be hard-coded. **Service discovery** keeps a registry of healthy instances: **client-side** (the caller asks the registry, for example Eureka or Consul, and load-balances itself) or **server-side** (a load balancer or Kubernetes `Service` DNS does it). In Kubernetes, DNS and `Service` objects usually replace a separate registry. **Health checks** (liveness and readiness probes, Spring Boot Actuator) tell the platform which instances may receive traffic.
+Instances start and stop all the time, so you cannot hard-code their addresses. **Service discovery** keeps a list (a **registry**) of the healthy instances. There are two kinds:
+
+- **Client-side discovery.** The caller asks the registry, for example Eureka or Consul, and spreads the load itself.
+- **Server-side discovery.** A load balancer or the DNS of a Kubernetes `Service` does it.
+
+In Kubernetes, DNS and `Service` objects usually replace a separate registry.
+
+**Health checks** tell the platform which instances may receive traffic. Examples are liveness and readiness probes, and Spring Boot Actuator.
 
 ### Configuration {#config}
 
-Keep configuration outside the artifact and per environment: environment variables, Kubernetes ConfigMaps and Secrets, Spring Cloud Config, or a secret manager (Vault). The same image runs everywhere; secrets are never in the repository.
+Keep configuration outside the built artifact, with one set per environment. Options are:
+
+- environment variables,
+- Kubernetes ConfigMaps and Secrets,
+- Spring Cloud Config,
+- a secret manager such as Vault.
+
+The same image runs in every environment. Secrets are never stored in the repository.
 
 Try it in the lab: [One front door: gateway and backend for frontend](lab:ms-api-gateway-bff).
 
@@ -101,17 +181,19 @@ Try it in the lab: [One front door: gateway and backend for frontend](lab:ms-api
 
 ### Failure is normal {#failure}
 
-Every remote call can be slow, fail, or fail halfway. Resilience patterns keep one sick service from taking down its callers (a **cascading failure**). They are usually applied together:
+Every remote call can be slow, fail, or fail halfway. **Resilience patterns** stop one sick service from bringing down the services that call it. That chain reaction is called a **cascading failure**. The patterns are usually used together:
 
 | Pattern | What it does |
 | --- | --- |
-| **Timeout** | never wait forever; always set connect and read timeouts |
-| **Retry** (with exponential backoff and jitter) | repeat transient failures, only for **idempotent** operations; unbounded retries cause a retry storm |
-| **Circuit breaker** | stop calling a failing service, fail fast, probe for recovery |
-| **Bulkhead** | isolate resources (thread or connection pools) per dependency so one slow dependency cannot exhaust everything |
-| **Rate limiter** | cap the call rate to protect a service |
-| **Fallback** | a degraded answer (cache, default) when the call fails |
-| **Load shedding / back-pressure** | reject excess work early instead of collapsing |
+| **Timeout** | Never wait forever. Always set a connect timeout and a read timeout. |
+| **Retry** (with exponential backoff and jitter) | Repeat calls that failed for a short-lived reason. Only retry **idempotent** operations. Retries without a limit cause a **retry storm**. |
+| **Circuit breaker** | Stop calling a failing service, fail fast and test now and then whether it has recovered. |
+| **Bulkhead** | Give each dependency its own thread pool or connection pool, so one slow dependency cannot use up everything. |
+| **Rate limiter** | Limit how often a service is called, to protect it. |
+| **Fallback** | Give a reduced answer, such as a cached value or a default, when the call fails. |
+| **Load shedding / back-pressure** | Reject extra work early instead of collapsing under it. |
+
+**Exponential backoff** means waiting longer after each failed try, for example 200 ms, then 400 ms, then 800 ms. **Jitter** adds a small random amount to each wait, so many clients do not retry at the same moment.
 
 ### Circuit breaker {#circuit-breaker}
 
@@ -124,7 +206,13 @@ stateDiagram-v2
   HalfOpen --> Open: trial calls fail
 ```
 
-In **closed** state calls pass and failures are counted; above the threshold the breaker **opens** and calls fail immediately (with a fallback); after a wait it goes **half-open** and lets a few trial calls through to decide whether to close again. With Resilience4j and Spring Boot:
+A circuit breaker has three states:
+
+1. **Closed.** Calls pass through, and the breaker counts the failures.
+2. **Open.** When the failure rate goes above a threshold, the breaker opens. Calls now fail at once, usually with a fallback answer.
+3. **Half-open.** After a wait, the breaker lets a few trial calls through. If they succeed, it closes again. If they fail, it opens again.
+
+With Resilience4j and Spring Boot:
 
 ```java
 @Service
@@ -162,7 +250,11 @@ resilience4j:
 
 ### Idempotency {#idempotency}
 
-Because retries and at-least-once messaging deliver the same request twice, operations must be **idempotent**: doing them twice has the same effect as once. Reads and `PUT`/`DELETE` are naturally so; for `POST` (create a transfer) the client sends an **idempotency key**, and the server stores the key with the result and returns the stored result for a repeat. On the consumer side keep a table of processed message ids.
+Retries and at-least-once messaging can deliver the same request twice. So operations must be **idempotent**: doing them twice has the same effect as doing them once.
+
+- Reads, `PUT` and `DELETE` are naturally idempotent.
+- For a `POST`, such as "create a transfer", the client sends an **idempotency key**. The server stores the key together with the result. If the same key comes again, the server returns the stored result instead of doing the work again.
+- On the consumer side, keep a table of the message ids you have already processed.
 
 Try it in the lab: [A circuit breaker in front of the card service](lab:ms-circuit-breaker).
 
@@ -170,7 +262,19 @@ Try it in the lab: [A circuit breaker in front of the card service](lab:ms-circu
 
 ### Transactional outbox {#outbox}
 
-A service often must update its database **and** publish an event. Doing both is not atomic (a crash between them loses or invents the event), and a distributed transaction over database and broker (2PC) is avoided. The **outbox** pattern writes the event into an `outbox` table in the **same local transaction** as the business change; a relay (polling publisher or change data capture such as Debezium) publishes unsent rows to the broker and marks them sent. Delivery is at-least-once, so pair it with an **idempotent consumer**.
+A service often has to update its database **and** publish an event. Doing these as two separate steps is not atomic:
+
+- If the service crashes between them, the event is lost.
+- If it publishes first and the database change then fails, the event describes something that never happened.
+
+A distributed transaction over the database and the broker (2PC) is avoided in microservices.
+
+The **outbox** pattern solves this:
+
+1. In the **same local transaction** as the business change, the service writes the event into an `outbox` table.
+2. A **relay** reads the unsent rows, publishes them to the broker and marks them as sent. The relay is either a polling job or **change data capture** (CDC), such as Debezium, which reads the database's change log.
+
+Delivery is at-least-once, so pair the outbox with an **idempotent consumer**.
 
 ```java
 @Transactional
@@ -193,11 +297,26 @@ public void publishPending() {
 
 ### CQRS and event sourcing {#cqrs}
 
-**CQRS** (command query responsibility segregation) separates the write model from one or more read models built for queries, usually updated from events. It answers cross-service queries and lets reads scale and be shaped independently, at the price of **eventual consistency** between the two sides. **Event sourcing** stores the *sequence of events* as the source of truth instead of the current state; the current state is rebuilt by replaying events, which gives a full audit trail and time travel, but adds complexity (versioning events, snapshots, rebuilding). They are often used together and are not needed for most services.
+**CQRS** (command query responsibility segregation) separates the model that changes data (the write model) from one or more models built for reading (read models). The read models are usually updated from events.
+
+- It answers queries that span several services.
+- Reads can scale and take their own shape.
+- The cost is **eventual consistency** between the two sides.
+
+**Event sourcing** stores the *list of events* as the source of truth, instead of the current state. You rebuild the current state by replaying the events.
+
+- It gives a full audit trail, and you can see the state at any past moment.
+- It adds complexity: events need versions, and you need snapshots and rebuilds.
+
+The two are often used together. Most services need neither.
 
 ### Distributed transactions {#saga-link}
 
-Without a transaction spanning services, a business process that touches several of them (move money, book a trip) is coordinated with a **saga**: a sequence of local transactions, each with a **compensating action** that undoes it if a later step fails. Choreography and orchestration, compensation, and failure handling are covered in the [Saga lesson](lesson:saga). Two-phase commit is generally avoided in microservices because it blocks and couples services to a coordinator.
+There is no transaction that spans services. So a business process that touches several services, such as moving money or booking a trip, is coordinated with a **saga**.
+
+A saga is a sequence of local transactions. Each step has a **compensating action** that undoes it if a later step fails.
+
+The [Saga lesson](lesson:saga) covers choreography and orchestration, compensation and failure handling. Two-phase commit is generally avoided in microservices, because it blocks and ties services to a coordinator.
 
 Try it in the lab: [Saving a transfer and publishing its event reliably](lab:ms-outbox).
 
@@ -205,11 +324,27 @@ Try it in the lab: [Saving a transfer and publishing its event reliably](lab:ms-
 
 ### Observability {#observability}
 
-You cannot debug what you cannot see across many processes. The three pillars: **logs** (structured, aggregated centrally, with a **correlation id** in every line), **metrics** (rates, errors, durations, saturation; Micrometer with Prometheus and Grafana), and **distributed tracing** (a trace id follows a request across services, as in OpenTelemetry, Zipkin or Jaeger; Spring Boot 3 uses Micrometer Tracing). Add health endpoints and alerts on symptoms users feel.
+You cannot debug what you cannot see, and a request now crosses many processes. **Observability** rests on three pillars:
+
+1. **Logs.** Make them structured, collect them centrally and put a **correlation id** (one id per request) in every line.
+2. **Metrics.** Measure rates, errors, durations and saturation (how full a resource is). Use Micrometer with Prometheus and Grafana.
+3. **Distributed tracing.** A trace id follows a request across services. Tools are OpenTelemetry, Zipkin and Jaeger. Spring Boot 3 uses Micrometer Tracing.
+
+Add health endpoints. Alert on the symptoms users feel.
 
 ### Deployment and the platform {#deployment}
 
-Package each service as a container image and run it on an orchestrator (Kubernetes) with rolling updates. Safer release strategies: **blue-green** (two environments, switch traffic), **canary** (a small percentage first), and **feature flags**. A **service mesh** (Istio, Linkerd) moves cross-cutting concerns such as mutual TLS, retries and telemetry into sidecar proxies so services do not each implement them. Contract tests (**consumer-driven contracts**, such as Pact or Spring Cloud Contract) catch breaking API changes without end-to-end environments.
+Package each service as a container image. Run it on an orchestrator such as Kubernetes, with rolling updates.
+
+Safer ways to release:
+
+- **Blue-green.** Run two environments and switch the traffic from one to the other.
+- **Canary.** Send a small percentage of traffic to the new version first.
+- **Feature flags.** Turn new code on and off without a deployment.
+
+A **service mesh** (Istio, Linkerd) moves cross-cutting work into **sidecar proxies** that run next to each service. Examples are mutual TLS, retries and telemetry. Then each service does not have to build them itself.
+
+**Consumer-driven contract tests**, such as Pact or Spring Cloud Contract, catch API changes that would break callers. They do this without a full end-to-end environment.
 
 ### Spring Cloud in one table {#spring-cloud}
 
@@ -228,91 +363,232 @@ Package each service as a container image and run it on an orchestrator (Kuberne
 
 | Problem | Pattern |
 | --- | --- |
-| Splitting a system | business capability, bounded context, strangler fig |
-| Data ownership | database per service |
-| Clients and many services | API gateway, BFF |
-| Finding services | service discovery, health checks |
-| Slow or failing dependency | timeout, retry with backoff, circuit breaker, bulkhead, fallback |
-| Duplicate delivery | idempotency key, idempotent consumer |
-| Update DB and publish event | transactional outbox |
-| Query across services | API composition, CQRS |
-| Multi-service business transaction | saga with compensation |
-| Debugging | correlation id, tracing, central logs, metrics |
-| Config and secrets | externalized config, secret manager |
+| Splitting a system | Business capability, bounded context, strangler fig. |
+| Data ownership | Database per service. |
+| Clients and many services | API gateway, BFF. |
+| Finding services | Service discovery, health checks. |
+| Slow or failing dependency | Timeout, retry with backoff, circuit breaker, bulkhead, fallback. |
+| Duplicate delivery | Idempotency key, idempotent consumer. |
+| Update the database and publish an event | Transactional outbox. |
+| Query across services | API composition, CQRS. |
+| Business transaction across services | Saga with compensation. |
+| Debugging | Correlation id, tracing, central logs, metrics. |
+| Configuration and secrets | Configuration outside the artifact, a secret manager. |
 
 ## Interview questions {#questions}
 
 ### [basic] What are microservices and what are their main trade-offs? {#what-are-ms}
 
-An architecture of small, independently deployable services, each owning a business capability and its data and communicating over the network. Benefits: independent deployment and scaling, team autonomy, technology choice, fault isolation. Costs: distributed-system complexity (network failures, latency), data consistency without cross-service transactions, harder testing and debugging, and operational overhead (deployment, monitoring). They fit large teams and clear domains; small teams often do better with a modular monolith.
+Microservices are small services that are deployed on their own. Each one owns a business capability and its data, and they talk over the network.
+
+Benefits:
+
+- Each service can be deployed and scaled on its own.
+- Teams work independently.
+- Each service can choose its technology.
+- A failure stays inside one service.
+
+Costs:
+
+- The complexity of a distributed system: network failures and delays.
+- Keeping data consistent without transactions across services.
+- Harder testing and debugging.
+- More operations work: deployment and monitoring.
+
+They fit large teams and clear domains. Small teams often do better with a modular monolith.
 
 ### [basic] What is an API gateway and what does it do? {#gateway-q}
 
-The single entry point between clients and services. It routes requests, authenticates and authorizes tokens, applies rate limiting, handles TLS, adds correlation ids, can cache and aggregate responses, and hides the internal service layout from clients. It should stay thin: business logic belongs in services. It is also a potential single point of failure, so it is run redundantly.
+It is the single entry point between clients and services. It:
+
+- routes requests,
+- checks tokens (authentication and authorization),
+- applies rate limits,
+- handles TLS,
+- adds correlation ids,
+- can cache responses and combine answers,
+- hides the internal layout of the services from clients.
+
+Keep it thin, because business logic belongs in the services. It can also become a single point of failure, so run more than one copy.
 
 ### [basic] What is service discovery? {#discovery-q}
 
-A way for services to find each other without fixed addresses, because instances are created and destroyed dynamically. Instances register with a registry (Eureka, Consul) and callers look them up (client-side discovery) or call a load balancer that does (server-side discovery, such as a Kubernetes Service). Health checks remove unhealthy instances.
+A way for services to find each other without fixed addresses, because instances are created and destroyed all the time.
+
+- Instances register with a registry such as Eureka or Consul.
+- In **client-side discovery**, the caller looks them up itself.
+- In **server-side discovery**, the caller calls a load balancer that does the lookup, such as a Kubernetes Service.
+- Health checks remove instances that are not healthy.
 
 ### [basic] What is the database-per-service pattern and what are its consequences? {#db-per-service-q}
 
-Each service has its own private database that only it accesses, so services stay loosely coupled and can change schema or technology independently. Consequences: no joins or ACID transactions across services, so cross-service queries use API composition or CQRS read models, and cross-service transactions use sagas with eventual consistency; data may be duplicated between services deliberately.
+Each service has its own private database, and only that service uses it. So services stay loosely coupled and can change their schema or database technology on their own.
+
+The consequences:
+
+- There are no joins or ACID transactions across services.
+- Queries across services use API composition or CQRS read models.
+- Transactions across services use sagas, with eventual consistency.
+- Some data is copied between services on purpose.
 
 ### [basic] Synchronous or asynchronous communication: how do you choose? {#sync-vs-async-q}
 
-Use synchronous calls (REST, gRPC) when the caller needs an answer now, such as a query, and accept coupling in time. Use asynchronous messaging for events and long workflows, which decouples availability, buffers load and lets many consumers react. A long chain of synchronous calls multiplies latency and failure risk. Asynchronous brings eventual consistency, ordering, duplicate delivery and monitoring concerns.
+Use synchronous calls when the caller needs an answer now. Use asynchronous messages for everything else.
+
+- **Synchronous** (REST, gRPC) fits queries. Both services must be up at the same time.
+- **Asynchronous** messaging fits events and long workflows. One service can be down while the other works, the broker absorbs bursts of load, and many consumers can react.
+- A long chain of synchronous calls multiplies the delay and the risk of failure.
+- Asynchronous messaging brings its own concerns: eventual consistency, ordering, duplicate delivery and monitoring.
 
 ### [basic] What is a circuit breaker? {#circuit-breaker-q}
 
-A pattern that wraps a remote call and tracks failures. While **closed**, calls pass; when the failure rate exceeds a threshold it **opens** and fails fast (usually with a fallback) instead of waiting on a failing service; after a wait it is **half-open** and allows trial calls, closing if they succeed. It prevents cascading failure, frees threads and gives the dependency time to recover. In Spring use Resilience4j.
+A wrapper around a remote call that stops calling a service while it is failing.
+
+1. While it is **closed**, calls pass through and failures are counted.
+2. When the failure rate goes above a threshold, it **opens**. Calls fail fast, usually with a fallback, instead of waiting on the failing service.
+3. After a wait, it becomes **half-open** and lets a few trial calls through. If they succeed, it closes.
+
+It prevents cascading failure, frees threads and gives the failing service time to recover. In Spring, use Resilience4j.
+
+Example: the ledger service times out on 6 of the last 10 calls. The breaker opens, and the account service shows a cached balance for 30 seconds.
 
 ### [intermediate] How do retries go wrong, and how do you make them safe? {#retries-q}
 
-Retrying a failing dependency immediately and in lockstep creates a retry storm that keeps it down, and retrying non-idempotent operations can duplicate their effects (two transfers). Make them safe with a limited number of attempts, **exponential backoff with jitter**, a timeout on each attempt, retrying only transient errors (not 4xx), idempotency keys for writes, and a circuit breaker around the retries.
+Retries go wrong in two ways:
+
+- If every client retries a failing service at once and at the same pace, the result is a **retry storm** that keeps the service down.
+- Retrying an operation that is not idempotent can repeat its effect, for example making two transfers.
+
+To make retries safe:
+
+1. Limit the number of attempts.
+2. Use **exponential backoff with jitter**.
+3. Put a timeout on each attempt.
+4. Retry only short-lived errors, not 4xx errors.
+5. Use idempotency keys for writes.
+6. Put a circuit breaker around the retries.
 
 ### [intermediate] What is the bulkhead pattern? {#bulkhead-q}
 
-Isolating resources per dependency (a separate thread pool, semaphore or connection pool for each downstream service) so that a slow dependency can use up only its own share, as watertight compartments limit a leak in a ship. Without it one slow service can exhaust the shared thread pool and take down unrelated features.
+It gives each dependency its own share of resources, such as a separate thread pool, semaphore or connection pool for each downstream service. A slow dependency can then use up only its own share.
+
+The name comes from ships: watertight walls keep a leak in one compartment.
+
+Without bulkheads, one slow service can use up the shared thread pool and break features that have nothing to do with it.
 
 ### [intermediate] What is the transactional outbox pattern and what problem does it solve? {#outbox-q}
 
-Updating the database and publishing a message are two systems and cannot be atomic: a crash between them loses the event or publishes one for a change that rolled back. With an outbox, the service writes the event to an outbox table in the same local transaction as the business data. A relay (polling or change data capture) publishes the rows to the broker afterwards and marks them sent. It guarantees at-least-once publication without a distributed transaction, so consumers must be idempotent.
+It saves a change and its event together, so the event is never lost or invented.
+
+The problem: the database and the broker are two systems, so updating one and publishing to the other cannot be atomic. A crash in between loses the event, or publishes an event for a change that was rolled back.
+
+How the outbox works:
+
+1. The service writes the event to an outbox table, in the same local transaction as the business data.
+2. Later, a relay (a polling job or change data capture) publishes the rows to the broker and marks them as sent.
+
+This guarantees at-least-once publishing without a distributed transaction. So consumers must be idempotent.
 
 ### [intermediate] What is idempotency and how do you implement it? {#idempotency-q}
 
-An operation is idempotent if repeating it has the same effect as doing it once, which is essential because retries and at-least-once delivery produce duplicates. Implement by making the operation naturally idempotent (set a value rather than increment), or by an **idempotency key**: the client sends a unique key, the server stores key plus result in the same transaction and returns the stored result for a repeat. Consumers record processed message ids (a unique constraint on the id).
+An operation is idempotent if doing it again has the same effect as doing it once. This matters because retries and at-least-once delivery create duplicates.
+
+Three ways to implement it:
+
+1. **Make the operation idempotent by nature.** For example, set a value instead of adding to it.
+2. **Use an idempotency key.** The client sends a unique key. The server stores the key and the result in the same transaction. For a repeat, it returns the stored result.
+3. **Record processed message ids** in the consumer, with a unique constraint on the id.
 
 ### [intermediate] What is CQRS and when is it worth it? {#cqrs-q}
 
-Splitting the model for changing data (commands) from the model for reading it (queries), often with separate stores, the read side updated from events. It lets reads be optimised and scaled independently and answers queries spanning several services. It costs eventual consistency, duplication and complexity, so it is worth it where read and write needs differ a lot, not as a default.
+CQRS splits the model that changes data (commands) from the model that reads it (queries). They often use separate stores, and the read side is updated from events.
+
+- Reads can be optimised and scaled on their own.
+- It can answer queries that span several services.
+- It costs eventual consistency, duplicated data and complexity.
+
+So use it where reading and writing need very different things, not as a default.
 
 ### [intermediate] What is the strangler fig pattern? {#strangler-q}
 
-A way to migrate a monolith incrementally: put a facade or proxy in front, build one capability as a new service, route that traffic to it and keep the rest on the monolith, repeating until the monolith can be retired. It avoids a risky big-bang rewrite and delivers value continuously, and the facade allows rollback per feature.
+A way to move away from a monolith step by step.
+
+1. Put a facade or proxy in front of the monolith.
+2. Build one capability as a new service.
+3. Send that capability's traffic to the new service, and keep the rest on the monolith.
+4. Repeat until the monolith can be switched off.
+
+It avoids a risky big-bang rewrite and delivers value all along. The facade lets you roll back one feature at a time.
 
 ### [intermediate] How do you handle distributed tracing and logging across services? {#tracing-q}
 
-Generate a trace and correlation id at the entry point (the gateway) and propagate it in headers (W3C `traceparent`) through HTTP calls and message headers; every service adds it to its structured logs and creates spans. Ship logs, metrics and traces to central systems (ELK or Loki, Prometheus, Jaeger or Tempo via OpenTelemetry). In Spring Boot 3 Micrometer Tracing does the propagation automatically for supported clients.
+Create one id at the entry point and pass it along with every call.
+
+1. The gateway creates a trace id and a correlation id.
+2. The ids travel in headers (W3C `traceparent`) through HTTP calls and message headers.
+3. Every service writes the id into its structured logs and creates **spans** (timed steps of the request).
+4. Logs, metrics and traces go to central systems: ELK or Loki, Prometheus, and Jaeger or Tempo through OpenTelemetry.
+
+In Spring Boot 3, Micrometer Tracing passes the ids along automatically for supported clients.
 
 ### [intermediate] How do you test microservices? {#testing-q}
 
-A pyramid: many fast unit tests, slice and integration tests per service with real dependencies from Testcontainers (database, broker), **consumer-driven contract tests** (Pact, Spring Cloud Contract) to verify that providers and consumers agree on APIs and messages without a shared environment, and a small number of end-to-end tests of critical flows. Also test failure behaviour: timeouts, retries, circuit breaker and duplicate messages.
+With a test pyramid, plus tests of failure behaviour.
+
+1. Many fast unit tests.
+2. Slice and integration tests for each service, with real dependencies (database, broker) from Testcontainers.
+3. **Consumer-driven contract tests** (Pact, Spring Cloud Contract). They check that providers and consumers agree on APIs and messages, without a shared environment.
+4. A few end-to-end tests of the most important flows.
+
+Also test what happens when things fail: timeouts, retries, the circuit breaker and duplicate messages.
 
 ### [deep] Why is a distributed transaction (two-phase commit) avoided between microservices? {#two-phase}
 
-2PC needs a coordinator and makes all participants hold locks until everyone votes, so it reduces availability (any participant or the coordinator being down blocks), adds latency, couples services tightly and is unsupported by many modern stores and brokers. Microservices usually accept eventual consistency and use [sagas](lesson:saga) with compensating transactions, plus the outbox pattern for reliable messaging.
+Because it blocks and ties services together.
+
+- 2PC needs a coordinator, and every participant holds its locks until everyone has voted.
+- If any participant or the coordinator is down, the others block, which lowers availability.
+- It adds delay.
+- It couples the services tightly.
+- Many modern databases and brokers do not support it.
+
+Microservices usually accept eventual consistency. They use [sagas](lesson:saga) with compensating transactions, plus the outbox pattern for reliable messaging.
 
 ### [deep] How do you prevent a cascading failure? {#cascading-q}
 
-Combine patterns so a failure stays local: timeouts on every call, circuit breakers to stop calling failing dependencies, bulkheads so they cannot exhaust shared resources, bounded retries with backoff, rate limiting and load shedding, fallbacks that degrade gracefully, asynchronous messaging that buffers load, autoscaling, and health checks so traffic leaves unhealthy instances. Then test with chaos experiments.
+Combine patterns so that a failure stays local:
+
+- timeouts on every call,
+- circuit breakers to stop calling failing dependencies,
+- bulkheads so a dependency cannot use up shared resources,
+- a limited number of retries, with backoff,
+- rate limiting and load shedding,
+- fallbacks that give a reduced answer,
+- asynchronous messaging that absorbs bursts of load,
+- autoscaling,
+- health checks, so traffic leaves unhealthy instances.
+
+Then test it with **chaos experiments**, which break things on purpose to see what happens.
 
 ### [deep] How would you split a monolith, and how do you decide the boundaries? {#split-q}
 
-Start from the business domain rather than technical layers: find bounded contexts through domain analysis (event storming), looking for capabilities with their own data, language and change rate, and align them with team ownership. Extract the most independent or most valuable capability first behind a strangler facade, give it its own database (copying data via events or migration), keep contracts stable, and measure before splitting further. Avoid too-fine splitting that creates chatty services and a distributed monolith.
+Start from the business domain, not from technical layers.
+
+1. **Find the bounded contexts.** Use domain analysis such as **event storming** (a workshop that maps business events on a wall). Look for capabilities that have their own data, their own words and their own pace of change. Match them to the teams that own them.
+2. **Extract one capability first.** Pick the most independent or most valuable one, and put it behind a strangler facade.
+3. **Give it its own database.** Copy the data with events or a migration.
+4. **Keep contracts stable**, and measure before you split further.
+
+Do not split too finely. Very small services talk to each other too much and become a distributed monolith.
 
 ### [deep] What is the difference between orchestration and choreography? {#orchestration-q}
 
-In **orchestration** a central coordinator tells each service what to do and tracks the process state: explicit flow and easy to monitor, but the orchestrator is a coupling point. In **choreography** services react to each other's events with no central controller: loosely coupled and simple for short flows, but the overall flow is implicit and hard to follow as it grows. Both are used for sagas, and the [Saga lesson](lesson:saga) compares them.
+Orchestration has a central coordinator. Choreography has none.
+
+- **Orchestration.** A central coordinator tells each service what to do and tracks the state of the process. The flow is explicit and easy to monitor, but the orchestrator ties the services to it.
+- **Choreography.** Services react to each other's events, with no central controller. It is loosely coupled and simple for short flows, but the overall flow is hidden and gets hard to follow as it grows.
+
+Both are used for sagas. The [Saga lesson](lesson:saga) compares them.
 
 ### [coding] Add a circuit breaker and retry to a Spring Boot REST client. {#coding-breaker}
 
@@ -338,7 +614,12 @@ class LedgerGateway {
 }
 ```
 
-Explain the configuration (sliding window, failure rate threshold, wait in open state, retry attempts with exponential backoff), that retry runs inside the breaker so each attempt counts, that the call needs a timeout, and that only idempotent calls (a GET) are retried.
+What to explain:
+
+- The configuration sets the sliding window, the failure-rate threshold, the wait in the open state, and the retry attempts with exponential backoff.
+- The retry runs inside the breaker, so each attempt is counted.
+- The call needs a timeout.
+- Only idempotent calls, such as this GET, are retried.
 
 ### [coding] Make a message consumer idempotent. {#coding-idempotent}
 
@@ -356,7 +637,11 @@ public void on(TransferCreated event) {
 }
 ```
 
-Explain that recording the id and doing the work in one transaction means a crash either does both or neither, that the broker may redeliver, and that for side effects outside the database (sending an email) you need an idempotency key at the downstream system or an outbox of your own.
+What to explain:
+
+- Recording the id and doing the work happen in one transaction. So after a crash, either both happened or neither did.
+- The broker may deliver the message again, and the unique constraint catches the repeat.
+- For side effects outside the database, such as sending an email, you need an idempotency key at the downstream system, or an outbox of your own.
 
 ### [coding] Implement a transactional outbox in Spring. {#coding-outbox}
 
@@ -395,4 +680,9 @@ class OutboxRelay {
 }
 ```
 
-Mention the alternatives (change data capture with Debezium instead of polling), that publishing is at-least-once so consumers are idempotent, that the key keeps events of one aggregate ordered in a partition, and that old sent rows are cleaned up.
+What to mention:
+
+- Change data capture with Debezium can replace the polling job.
+- Publishing is at-least-once, so consumers must be idempotent.
+- The message key keeps the events of one aggregate in order within a partition.
+- Old rows that were sent are cleaned up.

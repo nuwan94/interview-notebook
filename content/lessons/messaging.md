@@ -6,17 +6,25 @@ summary: Broker-independent messaging concepts for microservices: queues vs publ
 tags: [Messaging, Microservices, Events, Queues, Reliability]
 order: 37
 topic: Microservices / Communication
-updated: 2026-11-13
+updated: 2026-11-29
 subnav: true
 ---
 
-Almost every microservice interview includes "how do your services talk asynchronously, and what happens when a message is lost, duplicated or arrives out of order?" The answer does not depend on a product: RabbitMQ, ActiveMQ, Amazon SQS/SNS, Azure Service Bus, Google Pub/Sub, Pulsar and Kafka all share the same ideas. This lesson teaches those ideas first and treats specific brokers as implementations. It deepens the [asynchronous communication section](lesson:microservice-patterns#sync-async) of the patterns lesson and is the foundation for the [outbox pattern](lesson:microservice-patterns#outbox), [sagas](lesson:saga) and [reliable job queues](lesson:distributed-scheduler#skip-locked). Examples use a banking-style system. Play the four scenes: queue vs publish/subscribe, acknowledgement and duplicates, retries and dead letters, and ordering.
+Almost every microservice interview includes this question: "How do your services talk asynchronously, and what happens when a message is lost, duplicated, or arrives out of order?"
+
+The answer does not depend on a product. RabbitMQ, ActiveMQ, Amazon SQS and SNS, Azure Service Bus, Google Pub/Sub, Pulsar and Kafka all share the same ideas. This lesson teaches those ideas first, and treats each broker as one way to implement them.
+
+It deepens the [asynchronous communication section](lesson:microservice-patterns#sync-async) of the patterns lesson. It is also the base for the [outbox pattern](lesson:microservice-patterns#outbox), [sagas](lesson:saga) and [reliable job queues](lesson:distributed-scheduler#skip-locked). The examples use a banking-style system.
+
+Play the four scenes: queue vs publish/subscribe, acknowledgement and duplicates, retries and dead letters, and ordering.
 
 ```demo
 name: messaging-walk
 ```
 
-> **One sentence to remember:** *messaging decouples services in time and load, at the price of duplicates, reordering and eventual consistency, so design consumers to be idempotent, order-tolerant and observable, and give failing messages somewhere to go.*
+> **One sentence to remember:** *Messaging decouples services, but it brings duplicates and reordering, so consumers must handle both.*
+
+In short: messaging separates services in time and load. In return you must make consumers idempotent, tolerant of order changes and easy to observe, and you must give failing messages somewhere to go.
 
 ## Why messaging {#why}
 
@@ -24,39 +32,60 @@ name: messaging-walk
 
 ### What it buys and what it costs {#tradeoffs}
 
-A **message broker** sits between a **producer** (sender) and one or more **consumers** (receivers) and stores messages until they are handled. Compared with calling a service directly:
+A **message broker** sits between a **producer** (the sender) and one or more **consumers** (the receivers). It stores messages until they are handled. Here is how this compares with calling a service directly:
 
 | Benefit | Meaning |
 | --- | --- |
-| **Temporal decoupling** | the consumer can be down or slow; the producer does not wait or fail |
-| **Load leveling** | a burst fills the queue and consumers work through it at their own pace |
-| **Fan-out** | one event can feed many consumers without the producer knowing them |
-| **Resilience** | the broker buffers during outages and enables retries |
-| **Independent scaling** | add consumers to increase throughput |
+| **Temporal decoupling** | The consumer can be down or slow. The producer does not wait and does not fail. |
+| **Load leveling** | A burst fills the queue, and the consumers work through it at their own pace. |
+| **Fan-out** | One event can feed many consumers, and the producer does not need to know them. |
+| **Resilience** | The broker buffers messages during outages and makes retries possible. |
+| **Independent scaling** | You add consumers to increase throughput. |
 
 | Cost | Meaning |
 | --- | --- |
-| **Eventual consistency** | the result is not available when the producer's call returns |
-| **Duplicates and reordering** | normal behaviour, must be designed for |
-| **Harder debugging** | no single call stack; need correlation ids and tracing |
-| **Operations** | the broker is critical infrastructure to run and monitor |
-| **No immediate answer** | request-reply needs extra design |
+| **Eventual consistency** | The result is not ready when the producer's call returns. |
+| **Duplicates and reordering** | They are normal behaviour, and you must design for them. |
+| **Harder debugging** | There is no single call stack, so you need correlation ids and tracing. |
+| **Operations** | The broker is critical infrastructure that you must run and monitor. |
+| **No immediate answer** | Request-reply needs extra design. |
 
-Use messaging for notifications, propagating changes, long or heavy work, and integration between bounded contexts. Use synchronous calls when the caller needs the answer now.
+Use messaging for these jobs:
+
+- Notifications.
+- Passing changes on to other services.
+- Long or heavy work.
+- Integration between bounded contexts.
+
+Use a synchronous call when the caller needs the answer now.
 
 ### Commands, events and documents {#message-types}
 
 | Kind | Meaning | Receivers | Naming |
 | --- | --- | --- | --- |
-| **Command** | "do this" (an intent that can be rejected) | one | imperative: `DebitAccount` |
-| **Event** | "this happened" (a fact, cannot be rejected) | any number | past tense: `AccountDebited` |
-| **Document / query reply** | data being transferred, a response | one | noun: `StatementReady` |
+| **Command** | "Do this." It is an intent that the receiver can reject. | One. | Imperative, such as `DebitAccount`. |
+| **Event** | "This happened." It is a fact and cannot be rejected. | Any number. | Past tense, such as `AccountDebited`. |
+| **Document or query reply** | Data that is being transferred, or a response. | One. | A noun, such as `StatementReady`. |
 
-Events decouple best: the publisher announces a fact and does not care who reacts. Commands couple the sender to a specific receiver's capability, so use them when you need one service to act (as in an orchestrated [saga](lesson:saga#orchestration)).
+Events decouple best. The publisher announces a fact and does not care who reacts. A command ties the sender to the capability of one specific receiver. So use commands when exactly one service must act, as in an orchestrated [saga](lesson:saga#orchestration).
 
 ### Anatomy of a message {#anatomy}
 
-A message has a **payload** (the body, often JSON or Avro) and **headers/metadata**: a unique **message id** (for deduplication), a **correlation id** (to tie a reply or a whole flow together), a type and schema version, a timestamp, a routing key or **partition key**, and optional reply-to and expiry. The id and correlation id are what make idempotency and tracing possible.
+A message has two parts:
+
+- **The payload** is the body, often JSON or Avro.
+- **The headers** carry metadata.
+
+The headers usually hold these values:
+
+- A unique **message id**, used to remove duplicates.
+- A **correlation id**, which ties a reply or a whole flow together.
+- A type and a schema version.
+- A timestamp.
+- A routing key or **partition key**.
+- Optionally a reply-to address and an expiry time.
+
+The message id and the correlation id are what make idempotency and tracing possible.
 
 ## Models and brokers {#models}
 
@@ -77,35 +106,35 @@ flowchart LR
   S2 --> N2["Notification instance B"]
 ```
 
-- **Point-to-point (queue):** each message is processed by exactly **one** consumer. Several consumers on the same queue are **competing consumers**: this is how you scale work.
-- **Publish/subscribe (topic):** each message is delivered to **every subscription**. Each subscriber has its own copy; the instances of one subscriber share it (a **consumer group**), so it combines fan-out and scaling.
-- **Routing:** brokers route by exchange and binding rules (direct, topic pattern, fanout, headers) or by topic name. Content-based routing lets a router pick the destination from the message.
-- **Request-reply:** the requester sends a message with a **reply-to** queue and a **correlation id**, and matches the reply by that id. Use sparingly; a synchronous call is often simpler.
+- **Point-to-point (a queue):** each message is processed by exactly **one** consumer. Several consumers on the same queue are **competing consumers**. This is how you scale the work.
+- **Publish/subscribe (a topic):** each message is delivered to **every subscription**. Each subscriber gets its own copy. The instances of one subscriber share that copy, and they form a **consumer group**. So you get fan-out and scaling together.
+- **Routing:** brokers route by exchange and binding rules (direct, topic pattern, fanout, headers), or by topic name. With content-based routing, a router picks the destination from the message.
+- **Request-reply:** the requester sends a message with a **reply-to** queue and a **correlation id**. It matches the reply by that id. Use it sparingly, because a synchronous call is often simpler.
 
 ### Queue brokers and log brokers {#broker-types}
 
 | | Queue-style broker | Log-style broker |
 | --- | --- | --- |
-| Examples | RabbitMQ, ActiveMQ, SQS, Azure Service Bus | Kafka, Pulsar, Kinesis |
-| After consumption | message is **removed** once acknowledged | message **stays** in a retained log; consumers track their position (offset) |
-| Replay | not normally | yes: re-read history, rebuild state, add new consumers later |
-| Ordering | per queue (broken by competing consumers) | per partition |
-| Routing | rich (exchanges, filters, priorities, per-message TTL) | simple (topic and partition key) |
-| Per-message features | delays, priorities, dead-letter built in | consumers implement retries and parking themselves |
-| Typical fit | task distribution, workflows, request routing | event streaming, high throughput, audit, replay, analytics |
+| Examples | RabbitMQ, ActiveMQ, SQS, Azure Service Bus. | Kafka, Pulsar, Kinesis. |
+| After consumption | The message is **removed** once it is acknowledged. | The message **stays** in a retained log. Consumers track their position, called the offset. |
+| Replay | Normally not possible. | Possible. You can re-read history, rebuild state, and add new consumers later. |
+| Ordering | Per queue, and competing consumers break it. | Per partition. |
+| Routing | Rich: exchanges, filters, priorities and a time to live for each message. | Simple: a topic and a partition key. |
+| Per-message features | Delays, priorities and dead-letter handling are built in. | The consumers implement retries and parking themselves. |
+| Typical fit | Task distribution, workflows and request routing. | Event streaming, high throughput, audit, replay and analytics. |
 
-Neither is better: pick by the need for **replay and throughput** (log) or **rich routing and per-message handling** (queue). Cloud brokers (SQS plus SNS, Pub/Sub) blur the lines. The rest of this lesson applies to both.
+Neither one is better. Pick a log when you need **replay and throughput**. Pick a queue when you need **rich routing and per-message handling**. Cloud brokers, such as SQS plus SNS and Pub/Sub, blur the lines. The rest of this lesson applies to both kinds.
 
 ### Choosing messaging or REST {#choose}
 
 | Situation | Prefer |
 | --- | --- |
-| The caller needs a result now | synchronous (REST, gRPC) |
-| Fire and forget, notifications | messaging |
-| Spikes of work, background processing | queue |
-| Several services react to one fact | publish/subscribe events |
-| Services must keep working while another is down | messaging |
-| Strong, immediate consistency across data | avoid: restructure, or accept eventual consistency |
+| The caller needs a result now. | A synchronous call (REST or gRPC). |
+| Fire and forget, or notifications. | Messaging. |
+| Spikes of work and background processing. | A queue. |
+| Several services react to one fact. | Publish/subscribe events. |
+| Services must keep working while another one is down. | Messaging. |
+| You need strong, immediate consistency across data. | Avoid messaging. Restructure the data, or accept eventual consistency. |
 
 Try it in the lab: [Queue or topic? Sharing work versus announcing facts](lab:ms-queue-vs-pubsub).
 
@@ -113,13 +142,18 @@ Try it in the lab: [Queue or topic? Sharing work versus announcing facts](lab:ms
 
 ### Delivery guarantees {#delivery}
 
-| Guarantee | Meaning | How |
+| Guarantee | Meaning | How it works |
 | --- | --- | --- |
-| **At-most-once** | delivered zero or one time; may be lost | acknowledge before processing, no retry |
-| **At-least-once** | delivered one or more times; never lost, **may duplicate** | acknowledge after processing, redeliver if no ack |
-| **Exactly-once** | processed exactly once | not achievable end to end by delivery alone; achieved as **effectively-once** with at-least-once delivery plus idempotent processing (or transactions within one system) |
+| **At-most-once** | The message is delivered zero or one time. It may be lost. | Acknowledge before processing, and do not retry. |
+| **At-least-once** | The message is delivered one or more times. It is never lost, but it **may be duplicated**. | Acknowledge after processing, and redeliver if no acknowledgement arrives. |
+| **Exactly-once** | The message is processed exactly once. | Delivery alone cannot do this end to end. You get **effectively-once** results with at-least-once delivery plus idempotent processing, or with transactions inside one system. |
 
-At-least-once is the default for serious systems. The producer side needs **publisher confirms** (the broker confirms it stored the message) and the **outbox pattern** to make "update database and publish" atomic. The consumer side acknowledges **after** its work is durable.
+At-least-once is the default for serious systems. On the producer side you need two things:
+
+- **Publisher confirms**, so the broker confirms that it stored the message.
+- The **outbox pattern**, which makes "update the database and publish" atomic.
+
+On the consumer side, acknowledge **after** the work is durable.
 
 ### Acknowledgement and redelivery {#ack}
 
@@ -137,39 +171,57 @@ sequenceDiagram
   C->>B: Ack (skip the work)
 ```
 
-The broker keeps a delivered message **in flight** until it is acknowledged; if the consumer disconnects, or a **visibility timeout** (SQS) or **ack timeout** passes, it is redelivered. Acknowledging **before** the work risks losing it (at-most-once); acknowledging **after** risks duplicates (at-least-once). Set the visibility timeout above the longest processing time, or extend it with heartbeats, otherwise a slow message is delivered twice at the same time.
+The broker keeps a delivered message **in flight** until it is acknowledged. If the consumer disconnects, or a **visibility timeout** (in SQS) or an **ack timeout** passes, the broker delivers it again.
+
+- If you acknowledge **before** the work, you risk losing the message. That is at-most-once.
+- If you acknowledge **after** the work, you risk duplicates. That is at-least-once.
+
+Set the visibility timeout above the longest processing time, or extend it with heartbeats. Otherwise a slow message is delivered a second time while the first run is still going.
 
 ### Idempotent consumers {#idempotent}
 
-Because duplicates are certain, every consumer is an **idempotent receiver**: the effect of processing a message twice equals once.
+Duplicates are certain, so every consumer must be an **idempotent receiver**. Processing a message twice must have the same effect as processing it once. There are four techniques:
 
-- **Natural idempotency:** set a value instead of incrementing, upsert by key.
-- **Deduplication table:** insert the **message id** into a `processed_message` table with a unique constraint **in the same transaction** as the business change; a duplicate violates the constraint and is skipped.
-- **Business keys:** use an idempotency key that is part of the domain (transfer id) so even different messages for the same operation are safe.
-- **Side effects outside the database** (an email, a call to another API) need an idempotency key at the target, or an outbox of their own.
+- **Natural idempotency:** set a value and do not increment it, or upsert by key.
+- **A deduplication table:** insert the **message id** into a `processed_message` table with a unique constraint, **in the same transaction** as the business change. A duplicate breaks the constraint and is skipped.
+- **Business keys:** use an idempotency key that belongs to the domain, such as the transfer id. Then even different messages for the same operation are safe.
+- **Side effects outside the database,** such as an email or a call to another API, need an idempotency key at the target, or their own outbox.
 
 ### Retries and dead letters {#retries}
 
-Failures are either **transient** (database briefly down: retry will work) or **permanent** (malformed message, a bug: retry never works, a **poison message**). Handle both:
+Failures are of two kinds:
 
-1. Retry transient failures with **exponential backoff and jitter**, via delayed redelivery or a retry queue, with a **maximum number of attempts**. Do not retry in a tight loop, which blocks the queue.
-2. After the limit, move the message to a **dead-letter queue (DLQ)** with the error and attempt count in its headers, so it no longer blocks the flow.
-3. **Alert on the DLQ depth**, inspect, fix the cause, and **redrive** the messages. Keep the DLQ monitored: an unwatched DLQ is silent data loss.
-4. Distinguish error types: validation errors go straight to the DLQ, transient errors are retried.
+- **Transient failures,** such as a database that is briefly down. A retry will work.
+- **Permanent failures,** such as a malformed message or a bug. A retry never works. This is a **poison message**.
+
+Handle both kinds in this way:
+
+1. Retry transient failures with **exponential backoff and jitter**. Use delayed redelivery or a retry queue, with a **maximum number of attempts**. Do not retry in a tight loop, because it blocks the queue.
+2. After the limit, move the message to a **dead-letter queue (DLQ)**. Put the error and the attempt count in its headers. The message then no longer blocks the flow.
+3. **Alert on the DLQ depth.** Inspect the messages, fix the cause, and **redrive** them. Keep watching the DLQ, because an unwatched DLQ is silent data loss.
+4. Tell the error types apart. Validation errors go straight to the DLQ. Transient errors are retried.
 
 ### Ordering {#ordering}
 
-There is **no global order** in a distributed broker. What you can get:
+A distributed broker has **no global order**. You can get these kinds of order:
 
-- **Per queue** in FIFO order, which **competing consumers** or retries break, because several messages are in progress at once.
-- **Per key:** route messages with the same key (account id) to the same queue or partition (consistent hashing, FIFO message groups, partition keys) and process that key sequentially. Different keys run in parallel.
-- **Detect and tolerate:** put a **sequence or version number** in the message; reject or park messages that arrive out of order, and ignore stale ones. Prefer designs where the order does not matter (commutative updates, last-writer-wins by version, events that carry the full new state).
+- **Per queue,** in first-in first-out order. **Competing consumers** and retries break it, because several messages are in progress at once.
+- **Per key.** Route the messages with the same key, such as an account id, to the same queue or partition. You can do this with consistent hashing, FIFO message groups or partition keys. Process each key one message at a time. Different keys run in parallel.
+- **Detect and tolerate disorder.** Put a **sequence or version number** in the message. Reject or park messages that arrive out of order, and ignore stale ones. Prefer designs where the order does not matter, such as commutative updates, last-writer-wins by version, and events that carry the full new state.
 
-Strict ordering costs parallelism, so only require it per entity, not globally.
+Strict ordering costs parallelism, so require it per entity and not globally.
 
 ### Backpressure and capacity {#backpressure}
 
-Queues turn overload into **latency** instead of failure, but an unbounded queue only hides a consumer that cannot keep up. Control it: limit **prefetch** (how many unacknowledged messages a consumer holds), set concurrency per consumer, scale consumers on **queue depth or age of the oldest message**, apply **rate limits** and **bounded queues** with overflow rules (reject, drop, or push back to the producer), and use **message TTL** for data that becomes useless. Track **consumer lag** and message age as the key health metrics.
+Queues turn overload into **delay** and not into failure. But an unbounded queue only hides a consumer that cannot keep up. Control it with these tools:
+
+- Limit the **prefetch**, which is how many unacknowledged messages a consumer holds.
+- Set the concurrency for each consumer.
+- Scale the consumers on **queue depth or the age of the oldest message**.
+- Apply **rate limits** and **bounded queues** with an overflow rule: reject, drop, or push back to the producer.
+- Use a **message TTL** for data that becomes useless.
+
+Track **consumer lag** and message age as the key health metrics.
 
 Try it in the lab: [A lost acknowledgement and a double debit](lab:ms-ack-duplicates), [A poison message and the dead-letter queue](lab:ms-retry-dlq), [Deposit then withdraw: keeping messages in order](lab:ms-ordering).
 
@@ -179,19 +231,30 @@ Try it in the lab: [A lost acknowledgement and a double debit](lab:ms-ack-duplic
 
 | Style | Content | Trade-off |
 | --- | --- | --- |
-| **Event notification** | thin: just ids ("AccountOpened, id 42") | small, but consumers call back for details (coupling, load) |
-| **Event-carried state transfer** | fat: the data consumers need (`AccountOpened` with owner and limits) | no callback, consumers keep a local copy; larger, schema changes matter |
-| **Domain event** | what happened in business terms | stable contract between bounded contexts |
+| **Event notification** | It is thin and holds only ids, such as "AccountOpened, id 42". | It is small, but consumers call back for details, which adds coupling and load. |
+| **Event-carried state transfer** | It is fat and holds the data consumers need, such as `AccountOpened` with the owner and the limits. | There is no callback, and consumers keep a local copy. The message is larger, and schema changes matter. |
+| **Domain event** | It says what happened in business terms. | It is a stable contract between bounded contexts. |
 
-Keep events as **facts about the past**, not remote procedure calls in disguise. Do not publish your internal database rows as the public contract.
+Keep events as **facts about the past**, and not as remote procedure calls in disguise. Do not publish your internal database rows as the public contract.
 
 ### Schemas and evolution {#schema}
 
-Producers and consumers deploy independently, so message formats must evolve safely. Rules: **add optional fields** (backward compatible), never remove or repurpose a field, never change a type; give every message a **type and version**; consumers **ignore unknown fields** (the tolerant reader); use a **schema registry** with a format such as Avro, Protobuf or JSON Schema and compatibility checks in the build; and test with **consumer-driven contracts**. A breaking change means a new message type or a new version published in parallel until all consumers have moved.
+Producers and consumers deploy independently, so message formats must evolve safely. Follow these rules:
+
+- **Add optional fields.** This is backward compatible.
+- Never remove or reuse a field, and never change its type.
+- Give every message a **type and a version**.
+- Let consumers **ignore unknown fields**. This is the tolerant reader.
+- Use a **schema registry** with a format such as Avro, Protobuf or JSON Schema, and check compatibility in the build.
+- Test with **consumer-driven contracts**.
+
+A breaking change means a new message type, or a new version published in parallel, until all consumers have moved.
 
 ### Large payloads and sensitive data {#claim-check}
 
-Brokers favour small messages. For large payloads use the **claim check pattern**: store the data (object storage) and send only a reference. Never put secrets or unnecessary personal data in messages, since they are retained, copied to dead-letter queues and visible to many readers; encrypt or reference sensitive fields, and secure the broker with TLS and access control (see [security](lesson:authn-authz)).
+Brokers work best with small messages. For a large payload, use the **claim check pattern**. Store the data in object storage, and send only a reference.
+
+Never put secrets or unnecessary personal data in messages. Messages are kept, copied to dead-letter queues, and visible to many readers. Encrypt sensitive fields or send a reference to them. Secure the broker with TLS and access control (see [security](lesson:authn-authz)).
 
 ## Enterprise integration patterns {#eip}
 
@@ -199,22 +262,22 @@ A few named patterns appear in interviews:
 
 | Pattern | Idea |
 | --- | --- |
-| **Competing consumers** | several consumers on one queue share the work |
-| **Publish/subscribe channel** | one message copied to all subscribers |
-| **Idempotent receiver** | tolerate duplicates |
-| **Dead letter channel** | park messages that cannot be processed |
-| **Message router / content-based router** | choose the destination from the content |
-| **Splitter and aggregator** | split a batch into messages, then combine the results |
-| **Claim check** | send a reference instead of the data |
-| **Request-reply (correlation id)** | match a response to its request |
-| **Transactional outbox / inbox** | atomic database change and publication, and deduplicated consumption |
-| **Priority queue / delayed message** | urgent first, or deliver later |
+| **Competing consumers** | Several consumers on one queue share the work. |
+| **Publish/subscribe channel** | One message is copied to all subscribers. |
+| **Idempotent receiver** | The consumer tolerates duplicates. |
+| **Dead letter channel** | Messages that cannot be processed are parked. |
+| **Message router / content-based router** | The destination is chosen from the content. |
+| **Splitter and aggregator** | A batch is split into messages, and the results are combined later. |
+| **Claim check** | A reference is sent instead of the data. |
+| **Request-reply (correlation id)** | A response is matched to its request. |
+| **Transactional outbox / inbox** | The database change and the publish are atomic, and consumption is deduplicated. |
+| **Priority queue / delayed message** | Urgent messages go first, or delivery is delayed. |
 
 ## In Spring {#spring}
 
 ### Broker-independent consumers with Spring Cloud Stream {#stream}
 
-Spring Cloud Stream describes processing as functions and binds them to a broker through a **binder** (RabbitMQ, Kafka, and others), so business code does not name the broker:
+Spring Cloud Stream describes processing as functions. It connects them to a broker through a **binder** (RabbitMQ, Kafka and others). So the business code does not name the broker:
 
 ```java
 @Configuration
@@ -248,7 +311,7 @@ spring:
 
 ### A broker-specific listener: RabbitMQ and Spring AMQP {#amqp}
 
-When you need broker features directly, use the template for it. With Spring AMQP:
+When you need the features of one broker directly, use its own template. With Spring AMQP:
 
 ```java
 @RabbitListener(queues = "payments")
@@ -273,105 +336,211 @@ spring:
         default-requeue-rejected: false # rejected messages go to the dead-letter exchange, not back to the queue
 ```
 
-Declare the queue with `x-dead-letter-exchange` so exhausted messages are parked. On other brokers the same concepts have other names: Kafka consumers implement retry and dead-letter topics through error handlers, SQS uses a redrive policy and visibility timeout.
+Declare the queue with `x-dead-letter-exchange`, so exhausted messages are parked. Other brokers use other names for the same ideas. Kafka consumers implement retries and dead-letter topics through error handlers. SQS uses a redrive policy and a visibility timeout.
 
 ### Producing reliably {#producing}
 
-Do not publish inside a database transaction and hope: use the [transactional outbox](lesson:microservice-patterns#q-outbox-q) (write the event with the data, publish from a relay) or an equivalent. Use **publisher confirms** so the application knows the broker has stored the message, include a message id and correlation id in every message, and publish **after commit**, never before.
+Do not publish inside a database transaction and hope for the best. Use these practices:
+
+- Use the [transactional outbox](lesson:microservice-patterns#q-outbox-q): write the event with the data, and publish it from a relay. An equivalent design also works.
+- Use **publisher confirms**, so the application knows that the broker stored the message.
+- Include a message id and a correlation id in every message.
+- Publish **after the commit**, never before.
 
 ### Testing {#testing}
 
-Run a real broker in tests with **Testcontainers** (RabbitMQ, Kafka or localstack for SQS), assert behaviour (the notification is sent once, even if the message is delivered twice), test the failure paths (poison message ends in the DLQ, a consumer crash redelivers), and use **contract tests** for message schemas between teams.
+Follow these steps:
+
+1. Run a real broker in tests with **Testcontainers** (RabbitMQ, Kafka, or localstack for SQS).
+2. Assert the behaviour. For example, the notification is sent once, even if the message is delivered twice.
+3. Test the failure paths. A poison message ends in the DLQ, and a consumer crash causes a redelivery.
+4. Use **contract tests** for the message schemas between teams.
 
 ## Cheat sheet {#cheatsheet}
 
 | Topic | Key point |
 | --- | --- |
-| Models | queue: one consumer per message; topic: copy to every subscription; consumer group: instances share one subscription |
-| Message kinds | command (do this), event (it happened), document |
-| Guarantees | at-most-once (may lose), **at-least-once** (may duplicate), exactly-once = at-least-once + idempotency |
-| Ack | after the work is durable; redelivery if missing |
-| Consumers | idempotent: processed-id table, business keys, upserts |
-| Failures | retry with backoff and jitter, limit attempts, DLQ, alert, redrive |
-| Ordering | only per key or queue; use keys, versions, tolerant design |
-| Capacity | prefetch, concurrency, scale on depth and age, bounded queues, TTL |
-| Producer | outbox + publisher confirms, publish after commit |
-| Evolution | add optional fields, tolerant reader, schema registry, versioned types |
-| Observe | queue depth, oldest message age, consumer lag, DLQ size, correlation ids |
+| Models | A queue gives each message to one consumer. A topic copies it to every subscription. A consumer group shares one subscription among instances. |
+| Message kinds | A command (do this), an event (it happened), and a document. |
+| Guarantees | At-most-once may lose messages. **At-least-once** may duplicate them. Exactly-once means at-least-once plus idempotency. |
+| Ack | Acknowledge after the work is durable. The broker redelivers if there is no ack. |
+| Consumers | Make them idempotent with a processed-id table, business keys and upserts. |
+| Failures | Retry with backoff and jitter, limit the attempts, then use a DLQ, an alert and a redrive. |
+| Ordering | It exists only per key or per queue. Use keys, versions and a tolerant design. |
+| Capacity | Use prefetch, concurrency, scaling on depth and age, bounded queues and TTLs. |
+| Producer | Use the outbox plus publisher confirms, and publish after the commit. |
+| Evolution | Add optional fields, use a tolerant reader, a schema registry and versioned types. |
+| Observe | Watch queue depth, oldest message age, consumer lag, DLQ size and correlation ids. |
 
 ## Interview questions {#questions}
 
 ### [basic] What is a message broker and why use asynchronous messaging? {#broker-q}
 
-A broker stores and routes messages between producers and consumers. Asynchronous messaging decouples services in time (the consumer can be down or slow), smooths load spikes with a queue, allows one fact to fan out to many consumers, and lets consumers scale independently. The costs are eventual consistency, duplicates and reordering, harder debugging and an extra system to operate.
+A broker stores and routes messages between producers and consumers.
+
+Asynchronous messaging has four benefits:
+
+1. It separates services in time, so a consumer can be down or slow.
+2. It smooths load spikes with a queue.
+3. It lets one fact fan out to many consumers.
+4. It lets consumers scale independently.
+
+The costs are eventual consistency, duplicates and reordering, harder debugging, and one more system to operate.
 
 ### [basic] What is the difference between a queue and a topic (publish/subscribe)? {#queue-vs-topic}
 
-In a queue each message goes to exactly one consumer; several consumers compete to share the work. In a topic each message is delivered to every subscription, so many independent services each get a copy. In practice subscribers use consumer groups: each subscription is a queue shared by the instances of that service.
+In a **queue**, each message goes to exactly one consumer. Several consumers compete to share the work.
+
+In a **topic**, each message goes to every subscription, so many independent services each get a copy.
+
+In practice, subscribers use consumer groups. Each subscription is a queue that is shared by the instances of that service.
 
 ### [basic] What is the difference between a command and an event? {#command-vs-event}
 
-A command is an instruction to a specific receiver to do something and may be rejected (`DebitAccount`); an event is a fact that already happened, published to anyone interested (`AccountDebited`). Events decouple the producer from consumers; commands couple the sender to the receiver's capability, which is appropriate when exactly one service must act.
+A **command** is an instruction to a specific receiver to do something. The receiver may reject it. An example is `DebitAccount`.
+
+An **event** is a fact that already happened, and it is published to anyone who is interested. An example is `AccountDebited`.
+
+Events decouple the producer from the consumers. Commands tie the sender to the receiver, which is right when exactly one service must act.
 
 ### [basic] What delivery guarantees exist? {#guarantees-q}
 
-At-most-once (acknowledge first: no duplicates but messages can be lost), at-least-once (acknowledge after processing: no loss but possible duplicates) and exactly-once. True exactly-once across independent systems is not achievable by delivery alone; in practice you use at-least-once delivery with idempotent processing, which gives effectively-once results.
+There are three:
+
+- **At-most-once:** you acknowledge first. There are no duplicates, but messages can be lost.
+- **At-least-once:** you acknowledge after processing. Nothing is lost, but duplicates are possible.
+- **Exactly-once:** every message is processed once.
+
+True exactly-once across independent systems is not possible with delivery alone. In practice you use at-least-once delivery with idempotent processing. This gives an effectively-once result.
 
 ### [basic] What is a dead-letter queue? {#dlq-q}
 
-A queue where messages are moved when they cannot be processed after the allowed attempts, or are rejected, expired or malformed. It stops poison messages from blocking the main flow and keeps them, with error details, for inspection and redrive. It must be monitored and alerted on, otherwise failures go unnoticed.
+It is a queue where messages are moved when they cannot be processed after the allowed attempts. Rejected, expired and malformed messages go there too.
+
+- It stops poison messages from blocking the main flow.
+- It keeps the messages, with the error details, for inspection and redrive.
+- You must monitor it and alert on it. Otherwise failures go unnoticed.
 
 ### [basic] Why must message consumers be idempotent? {#idempotent-q}
 
-Because at-least-once delivery, retries and redelivery after a crash all produce duplicates, and processing a duplicate must not repeat the business effect (a second debit). Make them idempotent by naturally idempotent operations, or by recording processed message ids with a unique constraint in the same transaction as the work.
+At-least-once delivery, retries, and redelivery after a crash all produce duplicates. Processing a duplicate must not repeat the business effect, such as a second debit.
+
+There are two ways to get there:
+
+- Use operations that are naturally idempotent.
+- Record the processed message ids with a unique constraint, in the same transaction as the work.
 
 ### [intermediate] A consumer processes a message and crashes before acknowledging it. What happens? {#crash-q}
 
-The broker never got the ack, so when the connection drops or the visibility or ack timeout passes it redelivers the message to the same or another consumer, which then processes it a second time. The first run's effects are already committed, so without idempotency you get a duplicate effect. The fix is the idempotent receiver, and acknowledging only after the work is committed.
+1. The broker never got the ack.
+2. When the connection drops, or the visibility or ack timeout passes, it redelivers the message to the same or another consumer.
+3. That consumer processes the message a second time.
+
+The first run's effects are already committed. Without idempotency you get a duplicate effect. The fix is the idempotent receiver, plus acknowledging only after the work is committed.
 
 ### [intermediate] How do you guarantee ordering? {#ordering-q}
 
-You cannot have global order cheaply, so guarantee order per key: route all messages of one entity (for example an account id) to the same queue or partition and process them sequentially, while different keys run in parallel. Competing consumers and retries break order within a queue, so add sequence or version numbers and let consumers reject, park or ignore out-of-order and stale messages. Better still, design so the order is not important.
+Global order is too expensive, so you guarantee the order **per key**.
+
+1. Route all the messages of one entity, such as an account id, to the same queue or partition. Process them one at a time. Different keys run in parallel.
+2. Competing consumers and retries break the order inside a queue. So add sequence or version numbers, and let consumers reject, park or ignore messages that are out of order or stale.
+3. Better still, design the system so that the order does not matter.
 
 ### [intermediate] How do you handle poison messages and retries? {#poison-q}
 
-Classify failures: transient ones are retried with exponential backoff and jitter (via delayed redelivery or retry queues) up to a maximum; permanent ones, such as invalid payloads, go straight to the dead-letter queue. The DLQ holds the message with its error and attempt count, an alert fires on its depth, and after the fix the messages are redriven. Never retry in a tight loop that blocks the queue.
+Sort the failures into two kinds:
+
+- **Transient failures** are retried with exponential backoff and jitter, up to a maximum. Use delayed redelivery or retry queues.
+- **Permanent failures**, such as an invalid payload, go straight to the dead-letter queue.
+
+The DLQ holds the message with its error and attempt count. An alert fires on its depth. After the fix, the messages are redriven. Never retry in a tight loop that blocks the queue.
 
 ### [intermediate] How do you update a database and publish a message atomically? {#atomic-publish}
 
-You cannot with a single transaction across database and broker without 2PC. Use the transactional outbox: insert the message into an outbox table in the same local transaction as the data change, and let a relay (polling or change data capture) publish it afterwards, retrying until the broker confirms. Delivery is at-least-once, so consumers are idempotent. The mirror on the consumer side is the inbox, a processed-messages table.
+You cannot do it with one transaction across a database and a broker, unless you use 2PC. Use the **transactional outbox** instead.
+
+1. Insert the message into an outbox table, in the same local transaction as the data change.
+2. A relay, using polling or change data capture, publishes it afterwards. It retries until the broker confirms.
+
+Delivery is at-least-once, so the consumers are idempotent. The mirror image on the consumer side is the inbox, which is a table of processed messages.
 
 ### [intermediate] What is backpressure and how do you apply it with queues? {#backpressure-q}
 
-Backpressure stops a slow consumer from being overwhelmed. Queues absorb bursts as latency, but a growing queue means consumers are too slow. Limit prefetch and concurrency, scale consumers on queue depth and message age, bound queues with a policy (reject, drop, slow the producer), use TTLs for stale work, and alert on consumer lag. Do not rely on an infinite queue.
+Backpressure stops a slow consumer from being overwhelmed. A queue absorbs bursts as delay, but a growing queue means the consumers are too slow.
+
+- Limit the prefetch and the concurrency.
+- Scale the consumers on queue depth and message age.
+- Bound the queues with a policy: reject, drop, or slow the producer.
+- Use TTLs for stale work.
+- Alert on consumer lag.
+
+Do not rely on an infinite queue.
 
 ### [intermediate] How do you evolve message formats without breaking consumers? {#schema-q}
 
-Treat the message as a public contract. Add only optional fields, never remove or change the meaning or type of existing ones, include a type and version, have consumers ignore unknown fields (tolerant reader), validate compatibility in the build with a schema registry (Avro, Protobuf, JSON Schema) and consumer-driven contract tests, and for breaking changes publish a new version in parallel until all consumers have migrated.
+Treat the message as a public contract.
+
+1. Add only optional fields. Never remove a field, and never change the meaning or type of an existing one.
+2. Include a type and a version.
+3. Let consumers ignore unknown fields.
+4. Check compatibility in the build with a schema registry (Avro, Protobuf or JSON Schema) and consumer-driven contract tests.
+5. For a breaking change, publish a new version in parallel until all consumers have moved.
 
 ### [intermediate] What is a consumer group? {#consumer-group-q}
 
-A set of consumer instances that share one subscription, so each message is handled by one instance in the group, giving horizontal scaling. Different groups (different services) each receive all the messages independently. In log-based brokers the group also tracks the shared position in the log.
+It is a set of consumer instances that share one subscription. Each message is handled by one instance in the group, which gives horizontal scaling.
+
+Different groups, which are different services, each receive all the messages independently. In log-based brokers the group also tracks the shared position in the log.
 
 ### [intermediate] When would you choose a queue-style broker and when a log-style broker? {#queue-vs-log-q}
 
-Queue-style (RabbitMQ, SQS) for task distribution and workflows needing rich routing, per-message delay, priority and built-in dead-letter handling, where a message is done once acknowledged. Log-style (Kafka, Pulsar) for high-throughput event streams where consumers need to replay history, rebuild state, add new consumers later or process in order per partition. Many systems use both for different needs.
+Choose a **queue-style** broker, such as RabbitMQ or SQS, for task distribution and workflows. They need rich routing, per-message delay, priority and built-in dead-letter handling. A message is done once it is acknowledged.
+
+Choose a **log-style** broker, such as Kafka or Pulsar, for high-throughput event streams. Consumers can replay history, rebuild state, add new consumers later, or process in order per partition.
+
+Many systems use both, for different needs.
 
 ### [intermediate] What is the claim check pattern? {#claim-check-q}
 
-Instead of sending a large payload through the broker, store it in external storage (an object store) and send a message that contains only a reference or key. Consumers fetch the payload when needed. It keeps messages small, avoids broker size limits and keeps sensitive data out of retained messages and dead-letter queues, at the cost of an extra storage dependency and lifecycle management.
+Instead of sending a large payload through the broker, you store it in external storage, such as an object store. The message carries only a reference or key. Consumers fetch the payload when they need it.
+
+- It keeps messages small and avoids the broker's size limits.
+- It keeps sensitive data out of retained messages and dead-letter queues.
+- The cost is an extra storage dependency, and you must manage the lifecycle of the stored data.
 
 ### [deep] Is exactly-once delivery possible? {#exactly-once-q}
 
-Not end to end between independent systems: after a failure the sender cannot know whether the receiver processed a message, so it must resend (at-least-once) or not (at-most-once). Systems offer "exactly-once" as effectively-once: at-least-once delivery plus deduplication or idempotent writes, or atomic read-process-write inside one system that supports transactions. External side effects (emails, payments to third parties) still need idempotency keys.
+Not end to end between independent systems. After a failure, the sender cannot know whether the receiver processed the message. So it must either resend, which is at-least-once, or not resend, which is at-most-once.
+
+Systems offer "exactly-once" as **effectively-once**. There are two ways:
+
+- At-least-once delivery plus deduplication or idempotent writes.
+- An atomic read-process-write inside one system that supports transactions.
+
+External side effects, such as emails and payments to third parties, still need idempotency keys.
 
 ### [deep] How would you design reliable request-reply over messaging? {#request-reply-q}
 
-The requester generates a correlation id and a reply-to address (a temporary or dedicated reply queue), sends the request, and matches the reply by correlation id with a timeout, since the reply may never come. The responder must be idempotent in case the request is redelivered. Handle late replies after a timeout, and prefer a synchronous call or a callback event when the latency of a reply matters, because request-reply over a broker adds complexity.
+1. The requester creates a correlation id and a reply-to address, which is a temporary or dedicated reply queue.
+2. It sends the request, and matches the reply by the correlation id, with a timeout, because the reply may never come.
+3. The responder must be idempotent, in case the request is delivered again.
+4. Handle replies that arrive after the timeout.
+
+Prefer a synchronous call, or a callback event, when the latency of the reply matters. Request-reply over a broker adds complexity.
 
 ### [deep] What problems appear when a consumer is slower than the producer, and how do you diagnose them? {#lag-q}
 
-Queue depth and the age of the oldest message grow (consumer lag), latency rises, memory or disk fills, TTLs expire useful work, and recovery takes longer than the outage. Diagnose with lag and age metrics, consumer concurrency and prefetch, processing time per message, slow dependencies and errors causing redeliveries. Fix by scaling consumers, optimising the handler, batching, shedding load or limiting the producer, and set alerts on age rather than just depth.
+The problems are:
+
+- The queue depth and the age of the oldest message grow. This is consumer lag.
+- Latency rises.
+- Memory or disk fills up.
+- TTLs expire useful work.
+- Recovery takes longer than the outage did.
+
+To diagnose it, look at the lag and age metrics, the consumer concurrency and prefetch, the processing time per message, slow dependencies, and errors that cause redeliveries.
+
+To fix it, scale the consumers, speed up the handler, batch the work, shed load, or limit the producer. Set alerts on age and not only on depth.
 
 ### [coding] Write an idempotent message handler. {#coding-idempotent}
 
@@ -388,7 +557,12 @@ public void handle(TransferCompleted event) {
 }
 ```
 
-Explain that the marker and the work commit together (a crash does both or neither), that the message is acknowledged only after the method returns, that old ids are purged on a schedule, and that external side effects need their own idempotency key.
+Explain these points:
+
+- The marker and the work commit together, so a crash does both or neither.
+- The message is acknowledged only after the method returns.
+- Old ids are purged on a schedule.
+- External side effects need their own idempotency key.
 
 ### [coding] Configure retries with a dead-letter queue in Spring. {#coding-retry-dlq}
 
@@ -412,7 +586,13 @@ spring.rabbitmq.listener.simple:
   default-requeue-rejected: false
 ```
 
-Walk through the result: the listener retries up to four times with growing delays, then the message is rejected and RabbitMQ routes it to the dead-letter exchange and queue; an alert watches `payments.dead`, and a redrive tool moves messages back after the fix. Mention that validation exceptions should be marked non-retryable so they go straight to the DLQ.
+Walk through the result:
+
+- The listener retries up to four times, with growing delays.
+- Then the message is rejected, and RabbitMQ routes it to the dead-letter exchange and queue.
+- An alert watches `payments.dead`.
+- A redrive tool moves the messages back after the fix.
+- Mark validation exceptions as non-retryable, so they go straight to the DLQ.
 
 ### [coding] Keep messages of one account in order while processing in parallel. {#coding-keyed}
 
@@ -430,4 +610,8 @@ public void apply(AccountEvent e) {
 }
 ```
 
-Explain that the key gives ordering per account (one consumer at a time for that key) while other accounts proceed in parallel, that the version check makes the handler safe against duplicates and reordering from retries, and that the out-of-order exception triggers a delayed retry until the missing message arrives.
+Explain these points:
+
+- The key gives ordering per account. One consumer handles that key at a time, while other accounts go on in parallel.
+- The version check makes the handler safe against duplicates and against reordering from retries.
+- The out-of-order exception triggers a delayed retry until the missing message arrives.
