@@ -1,0 +1,124 @@
+{
+ "questions": [
+  {
+   "t": "The problem",
+   "v": [
+    {
+     "q": "What problem does React context mainly solve?",
+     "o": ["Prop drilling through many levels", "Slow network requests", "Storing data after a page reload", "Running code before the first render"],
+     "w": "Context lets a Provider offer a value to a whole subtree, so the components in between do not pass it as a prop."
+    },
+    {
+     "q": "What is prop drilling?",
+     "o": ["Passing a prop through components that do not use it", "Reading a prop with a selector", "Copying props into state", "Validating props at runtime"],
+     "w": "The middle components take a prop only to hand it on."
+    }
+   ]
+  },
+  {
+   "t": "The three pieces",
+   "v": [
+    {
+     "q": "Which call creates a context?",
+     "o": ["createContext(defaultValue)", "useContext(defaultValue)", "useState(defaultValue)", "createProvider(defaultValue)"],
+     "w": "createContext makes the object. The Provider offers a value and useContext reads it."
+    },
+    {
+     "q": "What does useContext return when there is no Provider above?",
+     "o": ["The default value given to createContext", "undefined always", "It throws an error", "The value of the nearest page"],
+     "w": "The default value is used when no Provider is found."
+    }
+   ]
+  },
+  {
+   "t": "Nested providers",
+   "v": [
+    {
+     "q": "Two Providers of the same context are nested. Which value does a component inside the inner one read?",
+     "o": ["The inner Provider's value", "The outer Provider's value", "A merge of both", "The default value"],
+     "w": "A component reads the closest Provider above it."
+    },
+    {
+     "q": "How can one part of the page use a different theme?",
+     "o": ["Wrap it in its own Provider with another value", "Call createContext again in the component", "Pass the theme through localStorage", "Use two default values"],
+     "w": "An inner Provider overrides the outer one for its subtree."
+    }
+   ]
+  },
+  {
+   "t": "The re-render rule",
+   "v": [
+    {
+     "q": "When does a consumer render again?",
+     "o": ["When the Provider value changes by reference", "Only when its own props change", "Only when the page reloads", "Never, context is static"],
+     "w": "React compares the value with Object.is, and every reader renders on a change."
+    },
+    {
+     "q": "Why does value={{ user, theme }} cause extra renders?",
+     "o": ["It is a new object on every render", "Objects cannot be in context", "It copies the whole tree", "It disables memo for the app"],
+     "w": "A new reference counts as a change, even when the contents are the same."
+    }
+   ]
+  },
+  {
+   "t": "memo and context",
+   "v": [
+    {
+     "q": "Does React.memo stop a consumer rendering when its context changes?",
+     "o": ["No, memo only compares props", "Yes, always", "Only for class components", "Only in production"],
+     "w": "A context change is not a prop change, so the consumer renders anyway."
+    },
+    {
+     "q": "A component reads only theme from a context that also holds user. The user changes. What happens?",
+     "o": ["The component renders again", "Nothing, it only reads theme", "React throws an error", "The context is split automatically"],
+     "w": "useContext returns the whole value, so any change to it renders every reader."
+    }
+   ]
+  },
+  {
+   "t": "Fixes",
+   "v": [
+    {
+     "q": "Which is the best way to keep a Provider value stable?",
+     "o": ["useMemo around the value object", "A bigger object with more fields", "Calling setState in render", "Using an array index as a key"],
+     "w": "useMemo rebuilds the object only when its inputs change."
+    },
+    {
+     "q": "Why put state and dispatch in two contexts?",
+     "o": ["Dispatch is stable, so its readers never render for state changes", "Dispatch must be async", "Context allows only one value", "It makes the reducer pure"],
+     "w": "Components that only send actions read the dispatch context and skip state renders."
+    }
+   ]
+  },
+  {
+   "t": "Custom hook",
+   "v": [
+    {
+     "q": "Why create the context with null and wrap it in a hook that throws?",
+     "o": ["A missing Provider fails loudly and the type is not null", "It makes the value immutable", "It is required by React", "It speeds up rendering"],
+     "w": "The hook checks for null once and gives TypeScript a non-null type."
+    },
+    {
+     "q": "What should a custom context hook do when the Provider is missing?",
+     "o": ["Throw a clear error", "Return an empty object", "Create a Provider itself", "Log a warning and continue"],
+     "w": "A clear error finds the bug at once, and a silent default hides it."
+    }
+   ]
+  },
+  {
+   "t": "Choosing a tool",
+   "v": [
+    {
+     "q": "Which data suits context best?",
+     "o": ["The signed-in user and the theme", "A form field that changes on each keystroke", "A live price feed", "A list of search results with caching"],
+     "w": "Context suits values that change rarely and are read in many places."
+    },
+    {
+     "q": "What can a store like Redux or Zustand do that context cannot?",
+     "o": ["Let a component select one slice and render only when it changes", "Share data between components", "Hold objects", "Work with TypeScript"],
+     "w": "Context has no selectors: a reader always gets the whole value."
+    }
+   ]
+  }
+ ]
+}

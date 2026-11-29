@@ -158,7 +158,7 @@ dispatch({ type: 'add', item });
 
 ## useContext {#context}
 
-**Context** lets a component pass a value to **all descendants**, without threading props through every level. That threading is called **prop drilling**.
+**Context** lets a component pass a value to **all descendants**, without threading props through every level. The [Context API lesson](lesson:react-context) covers it in depth. That threading is called **prop drilling**.
 
 ```tsx
 const ThemeContext = createContext<'light' | 'dark'>('light');            // a default for components without a provider

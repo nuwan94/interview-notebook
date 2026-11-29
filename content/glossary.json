@@ -1607,5 +1607,6 @@
   {"term":"memoization","aliases":["memoisation","memoize"],"short":"Remembering the last result of a function for its last inputs, so the work is skipped when the inputs are the same.","in":["redux-internals","react-performance"]},
   {"term":"structural sharing","short":"Building a new state by copying only the changed path and reusing every unchanged branch from the old state.","more":"It keeps updates cheap and keeps reference checks accurate.","in":["redux-internals","react-redux"]},
   {"term":"currying","short":"Writing a function that returns a function, so the arguments are given one at a time, as in store => next => action.","in":["redux-internals"]},
-  {"term":"Proxy","short":"A JavaScript object that can notice and change every read and write on another object. Immer uses it for drafts.","in":["redux-internals"]}
+  {"term":"Proxy","short":"A JavaScript object that can notice and change every read and write on another object. Immer uses it for drafts.","in":["redux-internals"]},
+  {"term":"Provider","short":"The component that offers a context value to everything inside it. In React 19 you write the context itself, <ThemeContext value={...}>.","in":["react-context","redux-internals","react-redux"]}
 ]
