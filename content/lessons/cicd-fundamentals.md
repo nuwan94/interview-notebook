@@ -6,104 +6,136 @@ summary: What continuous integration, continuous delivery and continuous deploym
 tags: [CI/CD, Pipeline, Git, Jenkins, GitHub Actions, DevOps, Delivery]
 order: 49
 topic: CI/CD / Basics
-updated: 2026-11-17
+updated: 2026-11-24
 subnav: true
 ---
 
-Before CI/CD, a release was an event: weeks of work merged at the end, a long test phase, a weekend deployment with a checklist, and a lot of fear. **Continuous integration and delivery** replace that with a small, automatic, repeatable path from a commit to production, so releasing is boring. Interviews ask *what CI and CD mean, how continuous delivery differs from continuous deployment, what the stages of a pipeline are, why you build the artifact once, what trunk-based development is, how you stop a bad change, how you roll back, and how a regulated bank still ships often.* Play the four scenes: the pipeline from commit to production, the three levels of automation, branching, and quality gates.
+Before CI/CD, a release was a big event. Weeks of work were merged at the end. A long test phase followed, then a weekend deployment with a checklist, and a lot of fear.
+
+**Continuous integration and delivery** replace that with a small, automatic path from a commit to production. The path is the same every time, so releasing becomes boring.
+
+Interviews ask questions such as these:
+
+- What do CI and CD mean?
+- How is continuous delivery different from continuous deployment?
+- What are the stages of a pipeline, and why do you build the artifact once?
+- What is trunk-based development?
+- How do you stop a bad change, and how do you roll back?
+- How does a regulated bank still release often?
+
+The animation has four scenes: the pipeline from commit to production, the three levels of automation, branching, and quality gates.
 
 ```demo
 name: cicd-walk
 ```
 
-> **One sentence to remember:** *Integrate small changes into the main branch many times a day, let an automatic pipeline build and test every one of them, build the artifact once and promote that same artifact through the environments, and make every release easy to verify and to roll back.*
+> **One sentence to remember:** *Merge small changes often, let the pipeline test each one, and promote the same artifact to production.*
 
 ## CI, continuous delivery and continuous deployment {#definitions}
 
-The three terms describe how far the automation goes:
+The three terms describe how far the automation goes.
 
 | Term | What it means | Who presses the button for production? |
 | --- | --- | --- |
-| **Continuous integration (CI)** | Developers merge into the shared main branch **often** (at least daily). Every merge is built and tested automatically, so integration problems appear within minutes. | nobody, this stage does not deploy |
-| **Continuous delivery (CD)** | Every change that passes the pipeline is a **release candidate** that *could* go live at any moment, through an automated path. | **a person** decides when (an approval, a release window) |
-| **Continuous deployment** | Every change that passes the pipeline **goes live automatically**. | **nobody** |
+| **Continuous integration (CI)** | Developers merge into the shared main branch **often**, at least once a day. Every merge is built and tested automatically, so integration problems show up within minutes. | Nobody. This stage does not deploy. |
+| **Continuous delivery (CD)** | Every change that passes the pipeline is a **release candidate**. It *could* go live at any moment, through an automated path. | **A person** decides when, through an approval or a release window. |
+| **Continuous deployment** | Every change that passes the pipeline **goes live automatically**. | **Nobody.** |
 
-So "CD" stands for two different things, and interviewers like to check that you know it. Most banks practise **continuous delivery**: the pipeline is fully automatic up to a final approval, because a change approval and a controlled release time are required. **Deploying** (putting code on servers) is also not the same as **releasing** (making a feature visible to users): with a [feature flag](lesson:cicd-fundamentals#branching) you can deploy daily and release when the business is ready.
+So "CD" can mean two different things, and interviewers like to check that you know this.
+
+Most banks practise **continuous delivery**. The pipeline is fully automatic up to a final approval, because the bank requires a change approval and a controlled release time.
+
+**Deploying** is not the same as **releasing**. Deploying puts the code on the servers. Releasing makes a feature visible to users. With a [feature flag](lesson:cicd-fundamentals#branching) you can deploy every day and release when the business is ready.
 
 ## The stages of a pipeline {#stages}
 
-A **pipeline** is the automated sequence of steps that every change goes through. A typical one for a Spring Boot service:
+A **pipeline** is the automated series of steps that every change goes through. Here is a typical one for a Spring Boot service.
 
-| Stage | What happens | Fails the pipeline when |
+| Stage | What happens | The pipeline fails when |
 | --- | --- | --- |
-| **Trigger** | a push or a pull request, a schedule, or a tag | not applicable |
-| **Build** | check out the code, compile, resolve dependencies with [Maven](lesson:maven) or [Gradle](lesson:gradle) | it does not compile |
-| **Unit tests** | fast tests of plain classes (see [testing](lesson:spring-testing)) | any test fails |
-| **Static analysis** | SonarQube, Checkstyle, SpotBugs: bugs, code smells, duplicated code, coverage | the quality gate is red |
-| **Security scans** | dependency scan (known CVEs), secret scan, later an image scan | a critical vulnerability or a leaked secret is found |
-| **Package** | build the **artifact**: a JAR, and a container image (see [Docker](lesson:docker)) tagged with the version | the image cannot be built |
-| **Publish** | push the artifact to a **repository** (Nexus, Artifactory) or an image registry | not applicable |
-| **Deploy to test** | deploy that artifact to a test environment, for example on [Kubernetes](lesson:kubernetes) | the deployment does not become healthy |
-| **Integration and end-to-end tests** | slower tests against the running application and real dependencies | a test fails |
-| **Approval** | a person or a rule decides to go on (continuous delivery) | rejected |
-| **Deploy to production** | the same artifact, with production configuration | the rollout does not become healthy |
-| **Verify** | smoke test, health checks, then watch the [metrics](lesson:spring-observability) | the checks fail, so roll back |
+| **Trigger** | A push, a pull request, a schedule or a tag starts the pipeline. | This stage does not fail. |
+| **Build** | The pipeline checks out the code, compiles it and fetches the libraries with [Maven](lesson:maven) or [Gradle](lesson:gradle). | The code does not compile. |
+| **Unit tests** | Fast tests of plain classes run (see [testing](lesson:spring-testing)). | Any test fails. |
+| **Static analysis** | Tools such as SonarQube, Checkstyle and SpotBugs look for bugs, code smells, duplicated code and low coverage. | The quality gate is red. |
+| **Security scans** | A dependency scan looks for known vulnerabilities (CVEs), a secret scan looks for passwords in the code, and later an image scan checks the container image. | A critical vulnerability or a leaked secret is found. |
+| **Package** | The pipeline builds the **artifact**: a JAR and a container image (see [Docker](lesson:docker)), tagged with the version. | The image cannot be built. |
+| **Publish** | The artifact is pushed to a **repository** (Nexus, Artifactory) or an image registry. | This stage does not fail. |
+| **Deploy to test** | That artifact is deployed to a test environment, for example on [Kubernetes](lesson:kubernetes). | The deployment does not become healthy. |
+| **Integration and end-to-end tests** | Slower tests run against the running application and its real dependencies. | A test fails. |
+| **Approval** | A person or a rule decides whether to go on (continuous delivery). | The change is rejected. |
+| **Deploy to production** | The same artifact is deployed, with the production configuration. | The rollout does not become healthy. |
+| **Verify** | A smoke test and health checks run, then the team watches the [metrics](lesson:spring-observability). | The checks fail, so the team rolls back. |
 
-Two ordering rules: put the **fastest checks first** so a developer learns about a problem in minutes (*fail fast*), and run independent steps **in parallel**. A good target is feedback from the main pipeline in **under ten minutes**, with slower checks running after the merge.
+Two rules decide the order:
+
+1. Put the **fastest checks first**, so a developer learns about a problem in minutes. This is called *fail fast*.
+2. Run steps that do not depend on each other **in parallel**.
+
+A good target is feedback from the main pipeline in **under ten minutes**. Slower checks can run after the merge.
 
 ## Continuous integration in practice {#ci}
 
-CI is a **practice** first and a tool second. A server that builds the code does not make a team do CI. The habits are:
+CI is a **practice** first and a tool second. A server that builds the code does not make a team do CI. These are the habits:
 
-- **Commit small and often** to the main branch (or merge short branches within a day).
-- **Keep the build green.** A broken main branch is the team's first priority, and the quickest fix is often to **revert** the change.
-- **Make the build self-testing.** A build that only compiles proves little. The tests are what give you the confidence to release.
-- **Keep the build fast.** A slow pipeline makes people batch changes, which is the opposite of CI.
-- **Everyone sees the result.** Failures are visible and reach the author immediately.
-- **Fix flaky tests or remove them.** A test that sometimes fails for no reason teaches the team to ignore red builds.
+- **Commit small changes often** to the main branch, or merge short branches within a day.
+- **Keep the build green.** A broken main branch is the team's first priority. The quickest fix is often to **revert** the change.
+- **Make the build test itself.** A build that only compiles proves little. The tests give you the confidence to release.
+- **Keep the build fast.** A slow pipeline makes people collect many changes into one, which is the opposite of CI.
+- **Let everyone see the result.** Failures are visible and reach the author at once.
+- **Fix flaky tests or remove them.** A flaky test sometimes fails for no reason. It teaches the team to ignore red builds.
 
 ## Branching: trunk-based, GitHub flow and Gitflow {#branching}
 
-How you branch decides how painful integration is (the third scene).
+How you branch decides how painful integration is. The third scene shows this.
 
 | Model | How it works | Good for | Watch out for |
 | --- | --- | --- | --- |
-| **Trunk-based development** | everyone works on `main` or on branches that live **hours to a day**; unfinished work is hidden with **feature flags** | CI and continuous delivery; teams that ship often | needs good tests and discipline |
-| **GitHub flow** | `main` is always deployable; each change is a short branch and a **pull request** with review and checks | most teams and services | branches that quietly grow old |
-| **Gitflow** | long-lived `develop`, plus `release/*` and `hotfix/*` branches | products with scheduled versions and several supported releases | big merges, late integration, slow delivery |
+| **Trunk-based development** | Everyone works on `main`, or on branches that live **a few hours to a day**. Unfinished work is hidden with **feature flags**. | CI, continuous delivery and teams that release often. | It needs good tests and discipline. |
+| **GitHub flow** | `main` can always be deployed. Each change is a short branch and a **pull request** with a review and checks. | Most teams and services. | Branches can quietly grow old. |
+| **Gitflow** | There is a long-lived `develop` branch, plus `release/*` and `hotfix/*` branches. | Products with planned versions and several supported releases. | It leads to big merges, late integration and slow delivery. |
 
-A **long-lived feature branch** delays integration: the longer it lives, the larger and riskier the final merge, and the team cannot tell whether the pieces work together until the end. A **feature flag** (a configuration switch) lets you merge and deploy unfinished code that is turned off, and later turn it on for a few users, then everyone, or back off again if it misbehaves, without a new deployment. Remove the flag when the feature is done, or flags become clutter.
+A **long-lived feature branch** delays integration. The longer it lives, the larger and riskier the final merge. The team cannot tell whether the pieces work together until the end.
 
-A **pull request** adds a human check before merging: a reviewer other than the author reads the change while the pipeline runs the same checks that main will run. Keep them small, because reviews of 100 lines are real reviews and reviews of 2,000 lines are not.
+A **feature flag** is a configuration switch that turns a piece of code on or off. With a flag you can merge and deploy unfinished code that is turned off. Later you turn it on for a few users, then for everyone. If it misbehaves, you turn it off again, with no new deployment. Remove the flag when the feature is done, or old flags pile up as clutter.
+
+A **pull request** adds a human check before the merge. A reviewer other than the author reads the change, while the pipeline runs the same checks that main will run. Keep pull requests small. A review of 100 lines is a real review, and a review of 2,000 lines is not.
 
 ## Artifacts, versions and environments {#artifacts}
 
-The most important rule of delivery: **build once, promote the same artifact.**
+The most important rule of delivery is this: **build once, and promote the same artifact.**
 
-- The pipeline builds the artifact (a JAR in an image) **one time**, gives it a unique, immutable version (for example `payments:1.4.2` or the commit hash), stores it in a repository and then **promotes that exact artifact** to test, UAT and production. Rebuilding for each environment means production runs something that was never tested.
-- **Never deploy `latest`.** A moving tag means you cannot tell what is running or what to roll back to. Use a version or an image digest.
-- **Configuration is not part of the artifact.** The same image runs everywhere, and environment-specific settings (URLs, credentials, feature flags) come from the environment: environment variables, a config server, ConfigMaps and Secrets. (This is factor III of the twelve-factor app.)
-- **Environments** (dev, test, UAT or staging, production) should be as similar as possible and created from code, so a bug found in test is not "an environment difference".
-- **Immutable infrastructure:** replace servers and containers with new ones instead of patching them by hand.
-- **Database changes** are part of the pipeline: use a migration tool (Flyway or Liquibase), keep migrations in version control, and make them **backward compatible** with the version that is still running during the rollout.
+- **Build one time.** The pipeline builds the artifact (a JAR inside an image) once. It gives it a unique version that never changes, for example `payments:1.4.2` or the commit hash. It stores the artifact in a repository, then **promotes that exact artifact** to test, UAT and production. If you rebuild for each environment, production runs something that was never tested.
+- **Never deploy `latest`.** The `latest` tag moves to each new build. You cannot tell what is running, or what to roll back to. Use a version or an image digest (a hash that names one exact image).
+- **Keep configuration out of the artifact.** The same image runs everywhere. Settings that differ per environment, such as URLs, credentials and feature flags, come from the environment. They arrive through environment variables, a config server, or ConfigMaps and Secrets. This is factor III of the twelve-factor app.
+- **Make environments alike.** Dev, test, UAT (or staging) and production should be as similar as possible and created from code. Then a bug found in test is not "an environment difference".
+- **Use immutable infrastructure.** Replace servers and containers with new ones instead of fixing them by hand.
+- **Treat database changes as part of the pipeline.** Use a migration tool such as Flyway or Liquibase, and keep the migrations in version control. Make each migration **backward compatible**, so the old version that is still running during the rollout keeps working.
 
 ## Quality gates {#gates}
 
-A **quality gate** is an automatic rule that decides whether a change may go on (the fourth scene). Examples:
+A **quality gate** is an automatic rule that decides whether a change may go on. The fourth scene shows gates in a row. Examples:
 
-- all unit and integration tests pass;
-- **coverage** of new code is at least a set level (a useful signal, not a goal in itself: tests must assert something);
-- **static analysis**: no new bugs, vulnerabilities or serious code smells (SonarQube's gate checks the *new code* so old debt does not block everyone);
-- **dependency scan** (software composition analysis): no library with a critical known vulnerability (OWASP Dependency-Check, Snyk, Trivy, Dependabot);
-- **secret scan**: no passwords or keys in the code;
-- **image scan** and a check that the base image is allowed;
-- **license check** and, in regulated teams, a signed-off change record.
+- All unit and integration tests pass.
+- **Coverage** of new code reaches a set level. Coverage is a useful signal, not a goal in itself, because tests must also check something.
+- **Static analysis** finds no new bugs, vulnerabilities or serious code smells. SonarQube's gate checks only the *new code*, so old problems do not block everyone.
+- A **dependency scan** finds no library with a critical known vulnerability. This is also called software composition analysis. Tools include OWASP Dependency-Check, Snyk, Trivy and Dependabot.
+- A **secret scan** finds no passwords or keys in the code.
+- An **image scan** passes, and the base image is on the allowed list.
+- A **license check** passes. In regulated teams, a signed-off change record exists.
 
-A gate is only worth having if a failure **blocks** the pipeline. A report that nobody has to act on is noise.
+A gate is only worth having if a failure **blocks** the pipeline. A report that nobody has to act on is just noise.
 
 ## A pipeline as code {#as-code}
 
-The pipeline definition lives **in the repository** next to the code (a *pipeline as code*), so it is versioned, reviewed and reproducible. The same idea with different syntax appears in every tool: GitHub Actions (`.github/workflows/*.yml`), GitLab CI (`.gitlab-ci.yml`), Jenkins (`Jenkinsfile`), Azure DevOps (`azure-pipelines.yml`), Tekton (Kubernetes resources).
+The pipeline definition lives **in the repository**, next to the code. This is called *pipeline as code*. The pipeline is then versioned, reviewed and repeatable.
+
+Every tool uses the same idea with a different file:
+
+- GitHub Actions uses `.github/workflows/*.yml`.
+- GitLab CI uses `.gitlab-ci.yml`.
+- Jenkins uses a `Jenkinsfile`.
+- Azure DevOps uses `azure-pipelines.yml`.
+- Tekton uses Kubernetes resources.
 
 ```yaml
 # .github/workflows/ci.yml
@@ -131,52 +163,63 @@ jobs:
           path: target/*.jar
 ```
 
-Habits that make a pipeline trustworthy: pin the versions of tools and actions, **cache** dependencies, run steps in **parallel**, keep secrets in the tool's secret store and **never print them** in logs, use short-lived credentials instead of stored passwords where the platform allows it, and keep the pipeline itself under code review, because anyone who can change the pipeline can run code with its permissions.
+These habits make a pipeline trustworthy:
+
+- Pin the versions of tools and actions.
+- **Cache** the dependencies.
+- Run steps in **parallel**.
+- Keep secrets in the tool's secret store, and **never print them** in logs.
+- Use short-lived credentials instead of stored passwords where the platform allows it.
+- Keep the pipeline itself under code review. Anyone who can change the pipeline can run code with its permissions.
 
 ## Rollback and recovery {#rollback}
 
-Every release needs a way back, decided **before** the release:
+Every release needs a way back, and you decide it **before** the release.
 
-- **Roll back** by redeploying the previous artifact. It is quick and safe when the change is not tied to a database change that cannot be undone.
-- **Roll forward** with a quick fix when going back is not possible (for example, data has already been migrated).
-- **Feature flags** switch a feature off without redeploying anything.
-- **Automatic rollback** is triggered by health checks and metrics after a rollout (more in the deployment strategies lessons).
-- Keep changes **small**: a small change is easy to understand, to test and to undo.
+- **Roll back** by deploying the previous artifact again. This is quick and safe, unless the change is tied to a database change that cannot be undone.
+- **Roll forward** with a quick fix when going back is not possible, for example when data has already been migrated.
+- **Switch a feature flag off.** This turns the feature off without deploying anything.
+- **Roll back automatically.** Health checks and metrics after a rollout can trigger it. The deployment strategies lessons cover this.
+- **Keep changes small.** A small change is easy to understand, to test and to undo.
 
 ## Measuring delivery: DORA metrics {#metrics}
 
-The DORA research (the *Accelerate* book and the annual State of DevOps reports) found four measures that predict software delivery performance:
+The DORA research (the *Accelerate* book and the yearly State of DevOps reports) found four measures that predict how well a team delivers software.
 
 | Metric | Question it answers |
 | --- | --- |
-| **Deployment frequency** | how often do we release to production? |
-| **Lead time for changes** | how long from a commit to running in production? |
-| **Change failure rate** | what share of releases cause a failure or need a fix? |
-| **Time to restore** (failed deployment recovery time) | how long to recover after a failed release or an incident? |
+| **Deployment frequency** | How often do we release to production? |
+| **Lead time for changes** | How long does a commit take to run in production? |
+| **Change failure rate** | What share of releases cause a failure or need a fix? |
+| **Time to restore** (also called failed deployment recovery time) | How long do we need to recover after a failed release or an incident? |
 
-The first two measure **speed** and the last two measure **stability**. The finding that matters: high-performing teams are good at both at the same time, because small, frequent, automated releases are *safer*. Newer DORA reports also look at rework. Use the numbers to find the bottleneck in your process, and never as a target for ranking individuals.
+The first two measure **speed**, and the last two measure **stability**.
+
+The key finding: the best teams are good at both at the same time. Small, frequent, automated releases are *safer*. Newer DORA reports also look at rework.
+
+Use the numbers to find the slowest part of your process. Never use them as a target to rank people.
 
 ## Common problems {#problems}
 
-- **Slow pipelines** (30 minutes and more): fix by parallelising, caching, splitting fast and slow tests, and removing pointless steps.
-- **Flaky tests:** quarantine and fix them. Do not just re-run the build until it is green.
-- **"Works on my machine":** make the build run in a clean, defined environment (a container), the same one locally and in CI.
-- **Manual steps** inside the process, such as a hand-edited server or a copied file, which are not repeatable.
-- **Secrets in the repository** or in build logs.
-- **A pipeline that is ignored:** red builds that stay red, gates that everyone can bypass.
-- **Environment drift:** test and production differ, so test results mean little.
+- **Slow pipelines** take 30 minutes or more. Fix them by running steps in parallel, caching, splitting fast and slow tests, and removing pointless steps.
+- **Flaky tests** fail at random. Put them in quarantine and fix them. Do not just re-run the build until it is green.
+- **"Works on my machine"** happens when builds run in different places. Run the build in a clean, defined environment, such as a container, and use the same one locally and in CI.
+- **Manual steps** inside the process cannot be repeated reliably. Examples are a server edited by hand or a file copied by hand.
+- **Secrets** end up in the repository or in build logs.
+- **A pipeline is ignored.** Red builds stay red, and everyone can bypass the gates.
+- **Environments drift apart.** Test and production differ, so test results mean little.
 
 ## CI/CD in a bank {#bank}
 
-A regulated bank has extra requirements, and a good pipeline can *meet* them rather than fight them:
+A regulated bank has extra rules. A good pipeline can *meet* these rules instead of fighting them.
 
-- **Change management and approvals.** The approval stage is real: a change record, a release window, and sign-off by someone with the right role.
-- **Segregation of duties (the four-eyes principle).** The author of a change must not be the only approver, and the person who can change the pipeline or deploy to production is controlled. Branch protection and required reviewers enforce this.
-- **Audit trail and evidence.** The pipeline keeps build logs, test reports, scan results, who approved what and which exact artifact reached production, so an auditor can see the whole chain without screenshots.
-- **Controlled production access.** Production deployments run from the pipeline with a dedicated, tightly scoped identity, not from developers' laptops.
-- **Security by default.** Dependency and image scanning, secret scanning and signed artifacts are gates, because a bank cannot accept known critical vulnerabilities.
+- **Change management and approvals.** The approval stage is real. It needs a change record, a release window and a sign-off by someone with the right role.
+- **Segregation of duties.** This is also called the four-eyes principle. The author of a change must not be the only approver. Only selected people can change the pipeline or deploy to production. Branch protection and required reviewers enforce this.
+- **Audit trail and evidence.** The pipeline keeps the build logs, test reports, scan results, who approved what, and which exact artifact reached production. An auditor can see the whole chain without screenshots.
+- **Controlled production access.** Production deployments run from the pipeline, with a dedicated identity that has only the permissions it needs. They never run from a developer's laptop.
+- **Security by default.** Dependency scans, image scans, secret scans and signed artifacts are gates, because a bank cannot accept known critical vulnerabilities.
 
-The result is often **continuous delivery with an approval gate**, an automated path that is the *same* for every change, and releases that are frequent but controlled.
+The usual result is **continuous delivery with an approval gate**. The automated path is the *same* for every change, and releases are frequent but controlled.
 
 Try it in the lab: [A pipeline from commit to production](lab:cicd-pipeline-stages).
 
@@ -184,101 +227,259 @@ Try it in the lab: [A pipeline from commit to production](lab:cicd-pipeline-stag
 
 | Need | Rule |
 | --- | --- |
-| CI | merge small changes often, every merge built and tested automatically |
-| continuous delivery | always releasable, a **person** decides to release |
-| continuous deployment | every passing change goes live **automatically** |
-| one artifact | build once, version it, promote the same one everywhere |
-| image tags | a version or digest, never `latest` |
-| configuration | outside the artifact, per environment |
-| fast feedback | cheap checks first, run in parallel, under about 10 minutes |
-| branching | short branches or trunk-based, feature flags for unfinished work |
-| quality gate | tests, static analysis, dependency and secret scans, blocking |
-| pipeline as code | `Jenkinsfile`, `.github/workflows`, `.gitlab-ci.yml` in the repository |
-| rollback | redeploy the previous artifact, or switch a feature flag off |
-| DORA | deployment frequency, lead time, change failure rate, time to restore |
-| bank | approvals, four-eyes, audit evidence, controlled production access |
+| CI | Merge small changes often. Every merge is built and tested automatically. |
+| Continuous delivery | Main is always ready to release, and a **person** decides when. |
+| Continuous deployment | Every change that passes goes live **automatically**. |
+| One artifact | Build once, version it, and promote the same one everywhere. |
+| Image tags | Use a version or a digest, never `latest`. |
+| Configuration | Keep it outside the artifact, one set per environment. |
+| Fast feedback | Run cheap checks first and in parallel, in under about 10 minutes. |
+| Branching | Use short branches or trunk-based development, with feature flags for unfinished work. |
+| Quality gate | Tests, static analysis, dependency scans and secret scans, and a failure blocks. |
+| Pipeline as code | Keep the `Jenkinsfile`, `.github/workflows` or `.gitlab-ci.yml` in the repository. |
+| Rollback | Deploy the previous artifact again, or switch a feature flag off. |
+| DORA | Deployment frequency, lead time, change failure rate and time to restore. |
+| Bank | Approvals, four-eyes, audit evidence and controlled production access. |
 
 ## Interview questions {#questions}
 
 ### [basic] What is continuous integration? {#ci-q}
 
-Continuous integration is the practice of merging every developer's changes into a shared main branch often, at least daily, and verifying each merge with an automatic build and test run. Its purpose is to find integration problems within minutes instead of at the end of a long branch. The tool (Jenkins, GitHub Actions, GitLab CI) is only support: CI also needs small commits, a fast, self-testing build and a team that fixes a broken main branch immediately.
+It is the practice of merging every developer's changes into a shared main branch often, at least once a day. An automatic build and test run checks each merge.
+
+The goal is to find integration problems within minutes, not at the end of a long branch.
+
+The tool (Jenkins, GitHub Actions, GitLab CI) only supports the practice. CI also needs:
+
+- small commits,
+- a fast build that tests itself,
+- a team that fixes a broken main branch at once.
 
 ### [basic] What is the difference between continuous delivery and continuous deployment? {#cd-q}
 
-Both extend CI with an automated path to production. In **continuous delivery** every change that passes the pipeline is ready to release, and a **person** decides when to push the button. In **continuous deployment** there is **no human step**: every passing change goes live automatically. Continuous deployment needs excellent automated tests, monitoring and fast rollback. Banks usually practise continuous delivery, because change approval and release windows are required.
+The difference is the last step. Both add an automated path to production on top of CI.
+
+- In **continuous delivery**, every change that passes the pipeline is ready to release. A **person** decides when to press the button.
+- In **continuous deployment**, there is **no human step**. Every change that passes goes live automatically.
+
+Continuous deployment needs excellent automated tests, monitoring and fast rollback. Banks usually practise continuous delivery, because they require change approval and release windows.
 
 ### [basic] What are the typical stages of a pipeline? {#stages-q}
 
-Trigger on a commit, build, unit tests, static analysis and security scans (quality gates), package an artifact such as a JAR and an image, publish it to a repository or registry, deploy to a test environment, run integration and end-to-end tests, get approval, deploy the **same** artifact to production, then verify with a smoke test and monitoring, with a rollback path. Cheap, fast stages come first so failures are found early.
+In order:
+
+1. A commit triggers the pipeline.
+2. Build.
+3. Unit tests.
+4. Static analysis and security scans (the quality gates).
+5. Package an artifact, such as a JAR and an image.
+6. Publish it to a repository or registry.
+7. Deploy to a test environment.
+8. Run integration and end-to-end tests.
+9. Get an approval.
+10. Deploy the **same** artifact to production.
+11. Verify with a smoke test and monitoring, with a rollback path ready.
+
+Cheap, fast stages come first, so failures are found early.
 
 ### [basic] What is an artifact, and why build it once? {#artifact-q}
 
-An artifact is the deployable output of a build: a JAR, a container image, a package. It is built **once**, given an immutable version, stored in a repository and then **promoted** through the environments. Rebuilding for each environment risks production running a binary that was never tested, because a rebuild can pick up different dependencies or a different environment. Configuration that differs per environment is injected at deploy time and is not baked in.
+An artifact is what a build produces and what you deploy: a JAR, a container image or a package.
+
+You build it **once**, give it a version that never changes, store it in a repository and then **promote** it through the environments.
+
+Rebuilding for each environment is risky. A rebuild can pick up different libraries or a different build environment, so production might run a binary that was never tested. Settings that differ per environment are added at deploy time, not built in.
 
 ### [basic] What is a quality gate? {#gate-q}
 
-An automatic rule at a point in the pipeline that decides whether a change may continue: tests pass, coverage of new code is above a threshold, no new serious static-analysis issues, no critical vulnerability in dependencies, no secrets in the code. A failed gate **stops** the pipeline, so the problem is fixed before the change reaches production. A gate that does not block anything is just a report.
+It is an automatic rule at a point in the pipeline that decides whether a change may continue. Typical rules:
+
+- The tests pass.
+- Coverage of new code is above a threshold.
+- Static analysis finds no new serious issues.
+- No library has a critical vulnerability.
+- No secrets are in the code.
+
+A failed gate **stops** the pipeline, so the problem is fixed before it reaches production. A gate that blocks nothing is just a report.
 
 ### [basic] What does "pipeline as code" mean and why is it useful? {#as-code-q}
 
-The pipeline definition is a file in the repository (`Jenkinsfile`, `.github/workflows/ci.yml`, `.gitlab-ci.yml`) and not settings clicked together in a UI. It is versioned with the code, reviewed in pull requests, reproducible, easy to copy to a new service and easy to roll back, and a branch can change its own build. It also makes the pipeline itself something to review and protect, because it can run code with credentials.
+It means the pipeline definition is a file in the repository, such as a `Jenkinsfile`, `.github/workflows/ci.yml` or `.gitlab-ci.yml`. It is not a set of settings clicked together in a UI.
+
+Why it helps:
+
+- It is versioned with the code and reviewed in pull requests.
+- It is repeatable, easy to copy to a new service and easy to roll back.
+- A branch can change its own build.
+
+It also turns the pipeline into something to review and protect, because it can run code with credentials.
 
 ### [intermediate] Compare trunk-based development, GitHub flow and Gitflow. {#branching-q}
 
-**Trunk-based:** everyone integrates into `main` at least daily, with branches that live hours, and unfinished work hidden behind feature flags. It fits CI and continuous delivery best. **GitHub flow:** `main` is always deployable and every change is a short branch with a pull request. **Gitflow:** long-lived `develop`, `release` and `hotfix` branches, which suits versioned products with several supported releases but delays integration and creates large merges. For a service that is deployed continuously, trunk-based or GitHub flow is the better choice.
+- **Trunk-based development:** everyone merges into `main` at least daily. Branches live for hours, and feature flags hide unfinished work. It fits CI and continuous delivery best.
+- **GitHub flow:** `main` can always be deployed. Every change is a short branch with a pull request.
+- **Gitflow:** there are long-lived `develop`, `release` and `hotfix` branches. It suits versioned products with several supported releases, but it delays integration and creates large merges.
+
+For a service that is deployed all the time, trunk-based development or GitHub flow is the better choice.
 
 ### [intermediate] Why are long-lived branches a problem for CI? {#long-branch-q}
 
-The longer a branch lives, the further it drifts from main. Merging it means resolving many conflicts, and the combination of the changes is untested until the end, so the risk is high and discovered late. Reviews of a huge change are shallow. Continuous integration reverses this: integrate small pieces often, so each integration is cheap and a failure points at a small change. Use feature flags to merge unfinished work safely.
+Because the branch drifts further from main every day.
+
+1. Merging it means resolving many conflicts.
+2. Nobody tests the combined changes until the end, so the risk is high and found late.
+3. A review of a huge change is shallow.
+
+CI does the opposite. You merge small pieces often, so each merge is cheap, and a failure points at a small change. Use feature flags to merge unfinished work safely.
 
 ### [intermediate] What is a feature flag, and how does it relate to CI/CD? {#flag-q}
 
-A feature flag is a configuration switch that turns code paths on or off at run time. It separates **deploy** from **release**: unfinished or risky code can be merged and deployed to production with the flag off, then enabled for a small group, widened gradually and switched off instantly if something goes wrong, without a new deployment. The costs are extra code paths to test and the discipline of removing flags once a feature is fully released.
+A feature flag is a configuration switch that turns parts of the code on or off while the program runs.
+
+It separates **deploy** from **release**. You can merge risky or unfinished code and deploy it to production with the flag off. Then you turn it on for a small group, widen it step by step, and switch it off at once if something goes wrong. None of this needs a new deployment.
+
+The costs: there are extra code paths to test, and the team must remove each flag once the feature is fully released.
 
 ### [intermediate] What does "fail fast" mean in a pipeline, and how do you achieve a fast pipeline? {#fail-fast-q}
 
-It means a problem is reported as early and as cheaply as possible, so the author gets feedback in minutes. Order the stages from fastest to slowest (compile and unit tests before integration tests), stop at the first failure, run independent jobs in parallel, cache dependencies and build layers, run only what is affected when possible, and keep slow end-to-end tests outside the critical merge path or limit them to a few critical journeys. A common target is main-pipeline feedback in under ten minutes.
+It means the pipeline reports a problem as early and as cheaply as possible, so the author gets feedback in minutes.
+
+How to get there:
+
+- Order the stages from fastest to slowest. Compile and unit tests come before integration tests.
+- Stop at the first failure.
+- Run independent jobs in parallel.
+- Cache dependencies and image build layers.
+- Run only what a change affects, when the tool allows it.
+- Keep slow end-to-end tests off the merge path, or limit them to a few critical user journeys.
+
+A common target is feedback from the main pipeline in under ten minutes.
 
 ### [intermediate] How do you deal with flaky tests? {#flaky-q}
 
-A flaky test passes and fails without a code change, usually because of timing, shared state, test order, real clocks, network calls or external services. It destroys trust, because people stop believing red builds. Find the cause and fix it (remove sleeps and use proper waiting, isolate data, fix the clock, use Testcontainers instead of shared services), **quarantine** it so it does not block the pipeline while it is being fixed, track flakiness, and do not simply re-run until green. Delete a test that cannot be made reliable and cover the behaviour another way.
+A flaky test passes and fails without any code change. The usual causes are timing, shared state, test order, real clocks, network calls or outside services. It destroys trust, because people stop believing red builds.
+
+What to do:
+
+1. Find the cause and fix it. Replace sleeps with proper waiting, isolate test data, fix the clock, and use Testcontainers instead of shared services.
+2. **Quarantine** the test, so it does not block the pipeline while you fix it.
+3. Track how often each test is flaky.
+4. Do not simply re-run until green.
+5. If a test cannot be made reliable, delete it and cover the behaviour another way.
 
 ### [intermediate] Why should you not deploy the `latest` tag, and how should artifacts be versioned? {#latest-q}
 
-`latest` moves, so you cannot say which build is running, you cannot reproduce a deployment, and a rollback has nothing to go back to. Tag each artifact with an immutable identifier: a semantic version (`1.4.2`), the commit hash, a build number, or the image digest, and deploy exactly that. Often both a human-readable version and the commit hash are used, so any running instance can be traced to its source.
+Because `latest` moves to each new build. You cannot say which build is running, you cannot repeat a deployment, and a rollback has nothing to go back to.
+
+Tag each artifact with a name that never changes, and deploy exactly that. Options are:
+
+- a semantic version, such as `1.4.2`,
+- the commit hash,
+- a build number,
+- the image digest.
+
+Teams often use both a readable version and the commit hash, so any running instance can be traced back to its source.
 
 ### [intermediate] How do you handle configuration and secrets across environments? {#config-q}
 
-The artifact stays the same in every environment, and everything that differs, such as URLs, limits and credentials, comes from the environment through environment variables, a config server, or Kubernetes ConfigMaps and Secrets. Secrets must never be in the repository, in the image or in logs: use a secret store such as Vault or the platform's secret manager, inject them at run time, scope them narrowly and rotate them, and prefer short-lived credentials (for example OIDC federation) to long-lived keys in the pipeline.
+The artifact stays the same in every environment. Everything that differs, such as URLs, limits and credentials, comes from the environment. It arrives through environment variables, a config server, or Kubernetes ConfigMaps and Secrets.
+
+Secrets need extra care:
+
+- Never put them in the repository, in the image or in logs.
+- Keep them in a secret store, such as Vault or the platform's secret manager, and inject them at run time.
+- Give each secret the smallest scope it needs, and rotate it.
+- Prefer short-lived credentials, for example OIDC federation, over long-lived keys in the pipeline.
 
 ### [intermediate] Rollback or roll forward? {#rollback-q}
 
-Rolling back means redeploying the previous artifact, which is fast and predictable and is the default when something is wrong. It is not always possible: if a release already ran an irreversible database migration or sent messages in a new format, the old version may not work with the new data. Then you roll forward with a quick fix. That is why migrations are made backward compatible, why releases are small, and why feature flags are useful: switching a flag off is a rollback without a deployment.
+Roll back by default. Rolling back means deploying the previous artifact again, which is fast and predictable.
+
+It is not always possible. A release may have run a database migration that cannot be undone, or sent messages in a new format. The old version may then fail with the new data. In that case you roll forward with a quick fix.
+
+That is why migrations are made backward compatible, why releases are small, and why feature flags help. Switching a flag off is a rollback without a deployment.
 
 ### [intermediate] What are the DORA metrics and what do they tell you? {#dora-q}
 
-Four measures from the DORA research: **deployment frequency**, **lead time for changes** (commit to production), **change failure rate** and **time to restore service** (recovery time after a failed change). The first two show speed, the last two stability. The research found that the best teams are strong in both, because small, frequent, automated changes are safer. The numbers help locate bottlenecks (long lead time often points to slow reviews, slow pipelines or manual approvals) and should not be used to compare or rank people.
+They are four measures from the DORA research:
+
+1. **Deployment frequency.**
+2. **Lead time for changes**, from commit to production.
+3. **Change failure rate.**
+4. **Time to restore service**, the recovery time after a failed change.
+
+The first two show speed, and the last two show stability. The research found that the best teams are strong in both, because small, frequent, automated changes are safer.
+
+The numbers help you find bottlenecks. A long lead time often points to slow reviews, slow pipelines or manual approvals. Do not use them to compare or rank people.
 
 ### [intermediate] Where do different kinds of tests belong in a pipeline? {#tests-q}
 
-Follow the test pyramid. Many fast **unit tests** run first on every commit. Fewer **integration tests** (a database or broker through Testcontainers, a Spring slice test) run next. A small number of **end-to-end and contract tests** run against a deployed test environment. Then a **smoke test** runs after each deployment, and performance or security tests may run on a schedule or before release. Each level catches different problems, and the slower and more fragile the test, the fewer of them you keep. See [testing](lesson:spring-testing).
+Follow the test pyramid: many fast tests at the bottom, few slow ones at the top.
+
+1. Many fast **unit tests** run first, on every commit.
+2. Fewer **integration tests** run next, for example a database or broker through Testcontainers, or a Spring slice test.
+3. A small number of **end-to-end and contract tests** run against a deployed test environment.
+4. A **smoke test** runs after each deployment.
+5. Performance and security tests may run on a schedule or before a release.
+
+Each level catches different problems. The slower and more fragile a test is, the fewer of them you keep. See [testing](lesson:spring-testing).
 
 ### [deep] How would you design a pipeline for a payment service in a regulated bank? {#design-q}
 
-Pipeline as code in the repository, triggered by every pull request and merge. Build and unit-test in a clean container, run static analysis, dependency, secret and image scans as blocking gates, build **one** versioned image, sign it and push it to an internal registry. Deploy it to test with configuration from the environment, run integration, contract and end-to-end tests, then a change record and approval by a role other than the author (four-eyes) before the **same** image is deployed to production by the pipeline using a scoped identity. Run migrations with Flyway or Liquibase in a backward-compatible way, verify with a smoke test and metrics, keep an automatic or one-step rollback, and keep logs, test reports, scan results and approvals as audit evidence. Measure DORA metrics and alert on the pipeline's health.
+Put the pipeline as code in the repository, and trigger it on every pull request and every merge. Then:
+
+1. Build and run unit tests in a clean container.
+2. Run static analysis, dependency scans, secret scans and image scans as blocking gates.
+3. Build **one** versioned image, sign it and push it to an internal registry.
+4. Deploy it to test, with configuration from the environment. Run integration, contract and end-to-end tests.
+5. Require a change record and an approval by someone other than the author (four-eyes).
+6. Let the pipeline deploy the **same** image to production, using an identity with only the permissions it needs.
+7. Run migrations with Flyway or Liquibase in a backward-compatible way.
+8. Verify with a smoke test and metrics, and keep an automatic or one-step rollback.
+
+Keep the logs, test reports, scan results and approvals as audit evidence. Measure the DORA metrics, and alert when the pipeline itself is unhealthy.
 
 ### [deep] How do you apply segregation of duties without making delivery slow? {#sod-q}
 
-Move the control from people and tickets into the **pipeline**. Branch protection and required reviewers ensure that someone other than the author approves a change. The pipeline, and only the pipeline, holds production credentials, so nobody deploys from a laptop. Approvals are recorded automatically with the exact artifact, test and scan evidence, so an auditor needs no manual proof. Low-risk changes can follow a pre-approved, automated path and high-risk ones need an extra approver. This gives stronger control than manual steps and is faster, because the evidence is a by-product of the process.
+Move the control from people and tickets into the **pipeline**.
+
+- Branch protection and required reviewers make sure someone other than the author approves each change.
+- The pipeline, and only the pipeline, holds the production credentials. Nobody deploys from a laptop.
+- The pipeline records each approval automatically, together with the exact artifact and the test and scan evidence. An auditor needs no manual proof.
+- Low-risk changes follow a pre-approved automated path. High-risk changes need an extra approver.
+
+This is stronger control than manual steps, and it is faster, because the evidence comes out of the process for free.
 
 ### [deep] What is supply chain security in a pipeline, and what can you do about it? {#supply-chain-q}
 
-The pipeline builds software from code you wrote and from many things you did not: dependencies, plugins, build tools, base images and CI actions. An attacker who compromises any of them reaches production. Counter-measures: pin dependency, plugin and action versions (and verify checksums or hashes), scan for known vulnerabilities, use an internal repository as a proxy and an approved list of base images, produce a **software bill of materials (SBOM)**, **sign** artifacts and verify signatures at deployment, build in clean, ephemeral runners, give the pipeline least-privilege credentials, and protect the pipeline definition with review.
+The pipeline builds software from your own code and from many things you did not write: libraries, plugins, build tools, base images and CI actions. An attacker who breaks into any of them can reach production. That chain of outside parts is the software supply chain.
+
+Counter-measures:
+
+- Pin the versions of libraries, plugins and actions, and check their checksums or hashes.
+- Scan for known vulnerabilities.
+- Use an internal repository as a proxy, and an approved list of base images.
+- Produce a **software bill of materials (SBOM)**, a list of every part inside the artifact.
+- **Sign** artifacts, and check the signatures at deployment.
+- Build in clean runners that are thrown away after each build.
+- Give the pipeline credentials with the least privilege.
+- Protect the pipeline definition with review.
 
 ### [deep] How do you handle database changes in continuous delivery? {#db-q}
 
-Keep schema changes in version control and apply them with a migration tool (Flyway or Liquibase) as a pipeline step. During a rolling deployment the old and the new application versions run together against the same database, so each migration must be **backward compatible**. Use the *expand and contract* pattern: first add the new column or table (expand), deploy code that writes and reads both, migrate the data, deploy code that uses only the new structure, and only later drop the old one (contract). Avoid destructive changes in the same release as the code that stops using the old structure, and test the migration on a copy of production-like data.
+Keep schema changes in version control, and apply them with a migration tool such as Flyway or Liquibase as a pipeline step.
+
+During a rolling deployment, the old and the new versions of the application run together against the same database. So each migration must be **backward compatible**.
+
+Use the *expand and contract* pattern:
+
+1. Add the new column or table (expand).
+2. Deploy code that writes and reads both.
+3. Migrate the data.
+4. Deploy code that uses only the new structure.
+5. Only later, drop the old structure (contract).
+
+Do not ship a destructive change in the same release as the code that stops using the old structure. Test the migration on a copy of data that looks like production.
 
 ### [coding] Write a GitHub Actions workflow that builds and tests a Maven project on every pull request, and publishes an image from `main`. {#coding-workflow}
 
@@ -324,7 +525,15 @@ jobs:
           tags: ghcr.io/example-bank/payments:${{ github.sha }}     # an immutable tag, not "latest"
 ```
 
-Explain: pull requests only build and test, so untrusted code never gets registry credentials; `needs` makes publishing depend on a green build; the token is a short-lived secret and the permissions are the minimum; the image is tagged with the commit hash, so any running container can be traced to its source and rolled back to a known build; `cache: maven` speeds up repeat runs. Add that a real pipeline would also include scans and a deployment job with an approval (`environment` with required reviewers).
+How it works:
+
+- Pull requests only build and test, so untrusted code never gets the registry credentials.
+- `needs` makes publishing wait for a green build.
+- The token is a short-lived secret, and the permissions are the minimum needed.
+- The image is tagged with the commit hash. Any running container can be traced to its source and rolled back to a known build.
+- `cache: maven` speeds up later runs.
+
+A real pipeline would also include scans, and a deployment job with an approval (an `environment` with required reviewers).
 
 ### [coding] Write a declarative Jenkins pipeline with parallel tests and a manual approval before production. {#coding-jenkinsfile}
 
@@ -365,7 +574,16 @@ pipeline {
 }
 ```
 
-Explain: the three checks are independent, so they run in parallel and shorten the pipeline; `input` pauses for a person from the named group, which is the continuous-delivery approval gate and is recorded in the build; `submitter` limits who may approve; the same build number identifies the artifact that is deployed to both environments; the timeout stops a hung pipeline; and `post` always publishes the test report. A real script would add credentials with `withCredentials`, and the deploy script would be idempotent.
+How it works:
+
+- The three checks do not depend on each other, so they run in parallel and shorten the pipeline.
+- `input` pauses until a person from the named group approves. This is the continuous-delivery approval gate, and the build records it.
+- `submitter` limits who may approve.
+- The same build number names the artifact that goes to both environments.
+- The timeout stops a pipeline that hangs.
+- `post` always publishes the test report.
+
+A real script would add credentials with `withCredentials`. The deploy script would be idempotent, which means running it twice gives the same result as running it once.
 
 ### [coding] Write a smoke-test script that a pipeline runs after a deployment and that fails if the service does not become healthy. {#coding-smoke}
 
@@ -395,4 +613,12 @@ echo "FAILED: $EXPECTED did not become healthy in time" >&2
 exit 1
 ```
 
-Explain: the script retries for a few minutes because a new version needs time to start (the readiness probe), `--fail` turns HTTP errors into a non-zero exit, `set -euo pipefail` stops on any error, and checking the **version** as well as the health proves that the new release, not the old one, is serving traffic. A non-zero exit fails the pipeline stage and can trigger the rollback step. A fuller smoke test would also run one harmless business call, such as reading a test account.
+How it works:
+
+- The script retries for a few minutes, because a new version needs time to start and pass its readiness probe.
+- `--fail` turns an HTTP error into a non-zero exit code.
+- `set -euo pipefail` stops the script on any error.
+- It checks the **version** as well as the health. This proves that the new release is serving traffic, not the old one.
+- A non-zero exit fails the pipeline stage, and that can trigger the rollback step.
+
+A fuller smoke test would also make one harmless business call, such as reading a test account.

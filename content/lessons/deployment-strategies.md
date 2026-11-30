@@ -6,47 +6,71 @@ summary: How to put a new version into production without downtime or with a sma
 tags: [Deployment, Canary, Blue-green, Rolling update, Kubernetes, CI/CD, Release]
 order: 52
 topic: CI/CD / Releasing
-updated: 2026-11-17
+updated: 2026-11-24
 subnav: true
 ---
 
-A pipeline can build a perfect artifact, and the release can still fail: the new version has a bug that only real traffic shows, the old and new versions disagree about the database, or the rollout drops requests. A **deployment strategy** is the plan for replacing the running version with a new one: how much traffic moves, how fast, what is checked on the way, and how you get back. Interviews ask *how a rolling update works, what blue-green and canary are and when to use each, how you avoid downtime, how you handle database changes, what makes a rollback possible, and the difference between deploying and releasing.* Play the four scenes: a rolling update, blue-green, a canary, and a database change.
+A pipeline can build a perfect artifact, and the release can still fail. For example:
+
+- The new version has a bug that only real traffic shows.
+- The old and new versions disagree about the database.
+- The rollout drops requests.
+
+A **deployment strategy** is the plan for replacing the running version with a new one. It says how much traffic moves, how fast, what is checked on the way, and how you get back.
+
+Interviews ask questions such as these:
+
+- How does a rolling update work?
+- What are blue-green and canary, and when do you use each?
+- How do you avoid downtime, and how do you handle database changes?
+- What makes a rollback possible?
+- What is the difference between deploying and releasing?
+
+The animation has four scenes: a rolling update, blue-green, a canary, and a database change.
 
 ```demo
 name: deploy-walk
 ```
 
-> **One sentence to remember:** *Move traffic to the new version gradually or behind a switch, check real signals at each step, keep the old version ready, and make the database compatible with both versions, so any release can be stopped or undone quickly.*
+> **One sentence to remember:** *Move traffic to the new version step by step, check real signals, and keep the old version ready.*
 
 ## Deploy is not release {#deploy-vs-release}
 
-Two words that people mix up:
+People often mix up two words:
 
 - **Deploying** puts a version on the servers. It is a technical event.
-- **Releasing** exposes a feature to users. It is a product decision.
+- **Releasing** shows a feature to users. It is a product decision.
 
-With feature flags and traffic control the two can be separated: deploy on Tuesday with the feature off, release on Thursday for 1 percent of users, then everyone. Most strategies below are about *how the new version gets traffic*, and a [feature flag](lesson:cicd-fundamentals#branching) is about *which behaviour the user sees*. Use both.
+Feature flags and traffic control let you separate the two. You can deploy on Tuesday with the feature off, release it on Thursday to 1 percent of users, and then to everyone.
+
+Most strategies below decide *how the new version gets traffic*. A [feature flag](lesson:cicd-fundamentals#branching) decides *which behaviour the user sees*. Use both.
 
 ## The strategies at a glance {#overview}
 
 | Strategy | How it works | Downtime | Extra capacity | Rollback | Best for |
 | --- | --- | --- | --- | --- | --- |
-| **Recreate** | stop all of v1, then start v2 | **yes**, a gap | none | redeploy v1 (slow) | batch jobs, dev and test, incompatible versions |
-| **Rolling update** | replace instances a few at a time | no | a little (surge) | roll back the rollout | the default for stateless services |
-| **Blue-green** | a second full environment, switch the router | no | **double** during the release | switch back in seconds | big or risky releases, instant rollback needed |
-| **Canary** | send a small share of traffic to v2, grow it step by step | no | a little | set the share to zero | high-traffic services, risk reduction with real data |
-| **Shadow (mirroring)** | copy real requests to v2, ignore its responses | no | a full copy | not applicable, users never saw it | checking a rewrite or a new algorithm safely |
-| **A/B test** | different users get different versions to compare a **business** result | no | a little | remove the experiment | product experiments, not safety |
+| **Recreate** | Stop all of v1, then start v2. | **Yes**, there is a gap. | None. | Deploy v1 again, which is slow. | Batch jobs, dev and test, and versions that cannot run together. |
+| **Rolling update** | Replace the instances a few at a time. | No. | A little (the surge). | Roll back the rollout. | The default for stateless services. |
+| **Blue-green** | Run a second full environment, then switch the router. | No. | **Double**, during the release. | Switch back in seconds. | Big or risky releases that need an instant rollback. |
+| **Canary** | Send a small share of traffic to v2, and grow it step by step. | No. | A little. | Set the share to zero. | Busy services, to reduce risk using real data. |
+| **Shadow (mirroring)** | Copy real requests to v2, and ignore its answers. | No. | A full copy. | Not needed, because users never saw it. | Safely checking a rewrite or a new algorithm. |
+| **A/B test** | Different users get different versions, to compare a **business** result. | No. | A little. | Remove the experiment. | Product experiments, not safety. |
 
-Interview tip: say that these are not exclusive. A common real setup is a rolling update inside a canary, with a feature flag for the risky part.
+Interview tip: say that you can combine these. A common real setup is a rolling update inside a canary, with a feature flag for the risky part.
 
 ## Recreate {#recreate}
 
-Stop every instance of the old version, then start the new one. It is the simplest, and there is **downtime** between the two. Use it when two versions cannot run side by side (a destructive schema change, an incompatible protocol), when downtime is acceptable (a nightly batch job), or in non-production environments.
+Stop every instance of the old version, then start the new one. It is the simplest strategy, and there is **downtime** between the two steps.
+
+Use it when:
+
+- two versions cannot run side by side, for example after a destructive schema change or with an incompatible protocol,
+- downtime is acceptable, for example for a nightly batch job,
+- the environment is not production.
 
 ## Rolling update {#rolling}
 
-Replace instances **a few at a time**: start a new one, wait until it is ready, stop an old one, repeat (the first scene). It is the default in [Kubernetes](lesson:kubernetes#rollouts) and needs no extra environment.
+Replace instances **a few at a time**. Start a new one, wait until it is ready, stop an old one, and repeat. The first scene shows this. It is the default in [Kubernetes](lesson:kubernetes#rollouts), and it needs no extra environment.
 
 ```yaml
 apiVersion: apps/v1
@@ -74,87 +98,115 @@ spec:
       terminationGracePeriodSeconds: 40
 ```
 
-What makes a rolling update **really** without downtime:
+These things make a rolling update **truly** free of downtime:
 
-- A **readiness probe** that tells the truth. A pod receives traffic only when it is ready, and a rollout that gets stuck on a bad version stops by itself ([probes](lesson:kubernetes#probes)).
-- **Graceful shutdown**: on `SIGTERM` the application stops taking new requests and finishes the current ones. In Spring Boot, set `server.shutdown=graceful`, and keep `terminationGracePeriodSeconds` longer than `spring.lifecycle.timeout-per-shutdown-phase`.
-- `maxUnavailable: 0` with a `maxSurge` keeps the full capacity.
-- A **PodDisruptionBudget** so that node maintenance does not remove too many pods at once.
+- **A readiness probe that tells the truth.** A probe is a check that Kubernetes runs against the pod. A pod gets traffic only when its readiness probe passes. So a rollout of a bad version gets stuck and stops by itself ([probes](lesson:kubernetes#probes)).
+- **Graceful shutdown.** On `SIGTERM` (the stop signal), the application stops taking new requests and finishes the current ones. In Spring Boot, set `server.shutdown=graceful`. Keep `terminationGracePeriodSeconds` longer than `spring.lifecycle.timeout-per-shutdown-phase`.
+- **`maxUnavailable: 0` with a `maxSurge`.** This keeps the full capacity during the update.
+- **A PodDisruptionBudget.** It stops node maintenance from removing too many pods at once.
 
-The limits: during the update **both versions serve requests**, so they must be compatible (API, messages, [database](lesson:deployment-strategies#database)), and a rollback is another rolling update, so it is not instant.
+The limits:
+
+- During the update, **both versions serve requests**. So they must be compatible: the API, the messages and the [database](lesson:deployment-strategies#database).
+- A rollback is another rolling update, so it is not instant.
 
 ## Blue-green {#blue-green}
 
-Keep **two identical environments**. *Blue* serves the users with version 1. Deploy version 2 to *green*, test it there with no user traffic, then switch the router to green in **one step** (the second scene). Blue stays untouched, so the rollback is the same switch in reverse and takes seconds.
+Keep **two identical environments**. The second scene shows this.
 
-- **Strengths:** no mixed versions for the users, a full test of the real environment before the switch, an instant rollback.
-- **Costs:** double the infrastructure during the release, and a data problem: both environments usually share **one database**, so the schema must work with both versions, and the data written after the switch does not disappear when you switch back.
-- **In practice:** a load balancer rule, DNS with a low TTL (slower and cached), a Kubernetes Service selector that changes from `version: blue` to `version: green`, or a router in a service mesh or an API gateway.
-- **Warm up** green before switching (caches, connection pools, JIT) so the first users do not meet a cold system, and drain blue's in-flight requests.
+1. *Blue* serves the users with version 1.
+2. You deploy version 2 to *green*, and test it there with no user traffic.
+3. You switch the router to green in **one step**.
+
+Blue stays untouched. So the rollback is the same switch in reverse, and it takes seconds.
+
+- **Strengths.** Users never see mixed versions. You fully test the real environment before the switch. The rollback is instant.
+- **Costs.** You need double the infrastructure during the release. There is also a data problem. Both environments usually share **one database**, so the schema must work with both versions. And data written after the switch does not disappear when you switch back.
+- **How the switch is done.** It can be a load balancer rule, or DNS with a low TTL (slower, because DNS answers are cached). It can be a Kubernetes Service selector that changes from `version: blue` to `version: green`. It can also be a router in a service mesh or an API gateway.
+- **Warm up** green before the switch. Fill the caches and connection pools, and let the JIT compiler warm up, so the first users do not meet a cold system. Also let blue finish the requests it is serving (drain it).
 
 ## Canary {#canary}
 
-Named after the canary in the coal mine. Send a **small share** of real traffic to the new version, watch it, and grow the share only while it looks healthy (the third scene): 1, 5, 25, 50, 100 percent.
+The name comes from the canary that miners took into coal mines as an early warning.
 
-- **Strength:** the **blast radius** is small. A bad release hurts a few users, and the data comes from real traffic, which no test environment can fully reproduce.
-- **What to compare:** the canary against the **stable version at the same time**, not against yesterday: error rate, latency percentiles, saturation, and a business signal such as payment success rate or approval rate.
-- **Who gets the canary:** a random share of requests, or a chosen group (internal staff first, one region, a percentage of customers by a stable hash so a user does not flip between versions).
-- **Automation:** tools such as **Argo Rollouts** and **Flagger**, or a service mesh (Istio) and a gateway, split the traffic by weight, run the metric analysis and **promote or abort automatically**.
-- **Limits:** you need good metrics, enough traffic for the numbers to mean something, and, as with rolling updates, two versions running at once. A very slow canary on a low-traffic service gives no information.
+Send a **small share** of real traffic to the new version, and watch it. Grow the share only while it looks healthy, for example 1, 5, 25, 50 and then 100 percent. The third scene shows this.
+
+- **Strength.** The **blast radius** is small, which means few people are hurt if it goes wrong. A bad release affects only a few users. The data comes from real traffic, which no test environment can fully copy.
+- **What to compare.** Compare the canary with the **stable version at the same time**, not with yesterday. Look at the error rate, the latency percentiles, saturation (how full the resources are), and a business signal such as the payment success rate or the approval rate.
+- **Who gets the canary.** It can be a random share of requests. It can also be a chosen group: internal staff first, one region, or a percentage of customers chosen by a stable hash, so a user does not flip between versions.
+- **Automation.** Tools such as **Argo Rollouts** and **Flagger**, or a service mesh (Istio) and a gateway, split the traffic by weight. They run the metric analysis and **promote or abort automatically**.
+- **Limits.** You need good metrics, and enough traffic for the numbers to mean something. As with rolling updates, two versions run at once. A very slow canary on a quiet service tells you nothing.
 
 ## Shadow traffic, dark launch and A/B tests {#others}
 
-- **Shadow (traffic mirroring):** a copy of the real requests is sent to the new version and its responses are **thrown away**. Users never see it. It is good for checking a rewritten service or a new pricing algorithm under real load. Be careful about **side effects**: the shadow must not send emails, charge cards or write to shared data, so use read-only calls, stubs or a separate data store.
-- **Dark launch:** the code is in production and runs, but its result is not shown to users, only compared or logged.
-- **A/B test:** a product experiment that shows version A to some users and B to others to compare a **business** metric such as conversion. It is not a safety mechanism, and it needs enough users to give a statistically meaningful result.
+- **Shadow (traffic mirroring).** A copy of the real requests goes to the new version, and its answers are **thrown away**. Users never see it. It is good for checking a rewritten service or a new pricing algorithm under real load. Watch out for **side effects**. The shadow must not send emails, charge cards or write to shared data. So use read-only calls, stubs or a separate data store.
+- **Dark launch.** The code is in production and runs, but users do not see its result. The result is only compared or logged.
+- **A/B test.** This is a product experiment. Some users see version A and others see B, so the team can compare a **business** metric such as conversion. It is not a safety mechanism. It needs enough users to give a statistically meaningful result.
 
 ## Feature flags as a strategy {#flags}
 
-A flag gives the **fastest rollback** of all, because turning a feature off needs no deployment. They allow gradual exposure by user, group or percentage and a kill switch for a risky feature. The rules that keep them healthy: give every flag an owner and a removal date, test both states, keep the flag check at a **single decision point** and not scattered, and store them in a service or configuration that can change at run time (a flag platform, or a config server), with changes **audited**.
+A flag gives the **fastest rollback** of all, because turning a feature off needs no deployment. Flags also allow gradual exposure by user, group or percentage, and they give you a kill switch for a risky feature.
+
+Rules that keep flags healthy:
+
+- Give every flag an owner and a removal date.
+- Test both states, on and off.
+- Check the flag at a **single decision point**, not in many scattered places.
+- Store flags where they can change at run time, such as a flag platform or a config server, and **audit** every change.
 
 ## Database changes during a release {#database}
 
-The hardest part of any strategy. In a rolling update, canary or blue-green release the old and new application versions use the **same database** at the same time, so the change must be compatible with both (the fourth scene). The pattern is **expand and contract** (also called parallel change):
+This is the hardest part of any strategy. In a rolling update, a canary or a blue-green release, the old and new versions use the **same database** at the same time. So each change must work with both versions. The fourth scene shows this.
 
-1. **Expand:** add the new column, table or index in a migration, keeping the old structure. Old code still works.
-2. **Migrate and dual-write:** deploy code that writes both and reads the new one, and copy the existing data (a backfill, in small batches).
-3. **Switch reads:** when the data is complete and verified, the code uses only the new structure.
-4. **Contract:** in a **later** release, when no old version can come back, drop the old column.
+The pattern is called **expand and contract** (also parallel change):
 
-Rules of thumb: never rename or drop a column in the same release that stops using it, make new columns **nullable or with a default**, add indexes concurrently on big tables, run migrations as a separate, earlier pipeline step with [Flyway or Liquibase](lesson:flyway-liquibase), and test them on production-sized data. The same compatibility rule applies to **APIs and messages**: add fields, do not remove or change them, and tolerate unknown ones (see [microservice communication](lesson:microservice-communication)).
+1. **Expand.** A migration adds the new column, table or index, and keeps the old structure. The old code still works.
+2. **Migrate and dual-write.** Deploy code that writes both and reads the new one. Copy the existing data across in small batches. This copy is called a backfill.
+3. **Switch reads.** When the data is complete and checked, the code uses only the new structure.
+4. **Contract.** In a **later** release, when no old version can come back, drop the old column.
+
+Rules of thumb:
+
+- Never rename or drop a column in the same release that stops using it.
+- Make new columns **nullable, or give them a default**.
+- Add indexes on big tables concurrently, so the table is not locked.
+- Run migrations as a separate, earlier pipeline step, with [Flyway or Liquibase](lesson:flyway-liquibase).
+- Test migrations on data the size of production.
+
+The same rule applies to **APIs and messages**. Add fields, but do not remove or change them, and accept fields you do not know (see [microservice communication](lesson:microservice-communication)).
 
 ## Health checks, verification and automatic rollback {#verification}
 
-A strategy is only as good as the signal that tells you it is working:
+A strategy is only as good as the signal that tells you it is working.
 
 - **Readiness** decides whether an instance may receive traffic. A smoke test after each step checks one real business path ([pipeline stages](lesson:cicd-fundamentals#stages)).
-- **Golden signals** during the rollout: latency, traffic, errors and saturation, plus business metrics ([observability](lesson:spring-observability)). Define the **thresholds before** the release, so nobody argues at 2 a.m.
-- **Automatic rollback** when a threshold is crossed for a set time. Manual rollback needs a **rehearsed**, one-command procedure.
+- **Golden signals** are watched during the rollout: latency, traffic, errors and saturation, plus business metrics ([observability](lesson:spring-observability)). Agree the **thresholds before** the release, so nobody argues about them at 2 a.m.
+- **Automatic rollback** happens when a threshold is crossed for a set time. A manual rollback needs a **rehearsed** procedure that is one command.
 - **Rollback is a feature to test.** Practise it in a test environment. A rollback that has never been run often does not work, especially after a database change ([rollback and roll forward](lesson:cicd-fundamentals#rollback)).
-- Keep the **previous artifact** and its configuration available, and avoid releases that cannot be undone, such as a one-way data migration, without a plan.
+- Keep the **previous artifact** and its configuration available. Avoid releases that cannot be undone, such as a one-way data migration, unless you have a plan.
 - Send a **deployment marker** (a version tag) to the monitoring system, so a graph shows exactly when the release happened.
 
 ## Choosing a strategy {#choosing}
 
 | Situation | Reasonable choice |
 | --- | --- |
-| a normal stateless Spring Boot service | rolling update with good probes and graceful shutdown |
-| a risky change on a high-traffic service | canary with automatic analysis |
-| a release that must be reversible in seconds, and there is budget for two environments | blue-green |
-| a new feature that is not ready for everyone | feature flag, deployed dark |
-| a rewrite of a critical calculation | shadow traffic first, then canary |
-| a destructive, incompatible change | recreate in a maintenance window, or redesign with expand and contract |
-| a stateful system (database, broker) | operator-driven, carefully ordered rolling upgrade; never a naive swap |
-| a mobile app or an installed client | a staged rollout through the store, and a server that supports old clients for a long time |
+| A normal stateless Spring Boot service. | A rolling update, with good probes and graceful shutdown. |
+| A risky change on a busy service. | A canary with automatic analysis. |
+| A release that must be reversible in seconds, with budget for two environments. | Blue-green. |
+| A new feature that is not ready for everyone. | A feature flag, deployed dark. |
+| A rewrite of a critical calculation. | Shadow traffic first, then a canary. |
+| A destructive, incompatible change. | Recreate in a maintenance window, or a redesign with expand and contract. |
+| A stateful system, such as a database or a broker. | A careful rolling upgrade in the right order, driven by an operator. Never a naive swap. |
+| A mobile app or an installed client. | A staged rollout through the store, and a server that supports old clients for a long time. |
 
 ## In a bank {#bank}
 
-- **Release windows and approvals.** A strategy lives inside the change process: the approval and the window are part of the pipeline, and the strategy limits the damage inside the window.
-- **Prefer reversible, gradual releases.** A bank would rather release a payment change to 1 percent of traffic, or to internal users, than to everyone, and keep a one-step rollback.
-- **Business metrics as gates.** Payment success rate and the rate of declined or duplicate transactions are watched during the canary, not only HTTP errors.
-- **Idempotency and in-flight work.** A transfer that is half done during a restart must complete or be safely retried, so requests carry idempotency keys, shutdown is graceful, and messages are processed at-least-once ([resilience](lesson:microservice-resilience)).
-- **Evidence.** Each step, the metrics and the decision to promote or roll back are recorded for audit.
-- **Data first.** Schema and message changes follow expand and contract, because regulatory data cannot simply be lost or reshaped.
+- **Release windows and approvals.** The strategy lives inside the change process. The approval and the window are part of the pipeline, and the strategy limits the damage inside the window.
+- **Prefer gradual releases that can be reversed.** A bank would rather release a payment change to 1 percent of traffic, or to internal users, than to everyone. It also keeps a one-step rollback.
+- **Business metrics as gates.** During the canary, the team watches the payment success rate and the rate of declined or duplicate transactions, not only HTTP errors.
+- **Idempotency and work in progress.** A transfer that is half done during a restart must finish, or be safely retried. So requests carry idempotency keys, shutdown is graceful, and messages are processed at least once ([resilience](lesson:microservice-resilience)). An idempotent request gives the same result if it is sent twice.
+- **Evidence.** Each step, the metrics, and the decision to promote or roll back are recorded for audit.
+- **Data first.** Schema and message changes follow expand and contract, because regulated data cannot simply be lost or reshaped.
 
 Try it in the lab: [Blue-green and canary releases](lab:deploy-canary-bluegreen).
 
@@ -162,91 +214,204 @@ Try it in the lab: [Blue-green and canary releases](lab:deploy-canary-bluegreen)
 
 | Need | Use |
 | --- | --- |
-| simplest, downtime accepted | recreate |
-| default, no downtime, no extra environment | rolling update, `maxUnavailable: 0`, readiness probe |
-| instant rollback, switch everything at once | blue-green |
-| small blast radius, real data | canary, with metric analysis |
-| test with real load, no user impact | shadow traffic |
-| separate deploy from release, kill switch | feature flag |
-| change the schema safely | expand and contract, in separate releases |
-| no dropped requests on stop | graceful shutdown, `preStop`, grace period |
-| a stuck rollout | readiness probe fails, the rollout stops, `kubectl rollout undo` |
-| progressive delivery tools | Argo Rollouts, Flagger, a service mesh |
-| rollback | tested, one step, automatic on metrics |
+| The simplest way, with downtime accepted. | Recreate. |
+| The default, with no downtime and no extra environment. | A rolling update, `maxUnavailable: 0` and a readiness probe. |
+| An instant rollback, switching everything at once. | Blue-green. |
+| A small blast radius and real data. | A canary, with metric analysis. |
+| A test with real load and no user impact. | Shadow traffic. |
+| Separate deploy from release, and a kill switch. | A feature flag. |
+| A safe schema change. | Expand and contract, in separate releases. |
+| No dropped requests when a pod stops. | Graceful shutdown, `preStop` and a grace period. |
+| A stuck rollout. | The readiness probe fails, the rollout stops, then `kubectl rollout undo`. |
+| Progressive delivery tools. | Argo Rollouts, Flagger or a service mesh. |
+| Rollback. | Tested, one step, and automatic on metrics. |
 
 ## Interview questions {#questions}
 
 ### [basic] What is the difference between deploying and releasing? {#deploy-release-q}
 
-Deploying puts a version on the servers, a technical step. Releasing makes a feature available to users, a business decision. They can be separated: the code is deployed with a feature flag off and released later, to a few users first and then to all of them. This lowers risk, because the deployment is small and boring and the release can be undone by switching a flag.
+- **Deploying** puts a version on the servers. It is a technical step.
+- **Releasing** makes a feature available to users. It is a business decision.
+
+You can separate them. The code is deployed with a feature flag off, and released later, to a few users first and then to all.
+
+This lowers the risk. The deployment is small and boring, and you can undo the release by switching a flag.
 
 ### [basic] What is a rolling update? {#rolling-q}
 
-A strategy that replaces the running instances gradually: a new instance is started, and when it is ready an old one is stopped, until all run the new version. It needs no extra environment and causes no downtime, provided there is a correct readiness probe and graceful shutdown. Its limits are that two versions run side by side during the update, so they must be compatible, and that a rollback is another rolling update.
+It is a strategy that replaces the running instances gradually. A new instance starts. When it is ready, an old one stops. This repeats until all instances run the new version.
+
+It needs no extra environment and causes no downtime, as long as the readiness probe is correct and shutdown is graceful.
+
+Its limits:
+
+- Two versions run side by side during the update, so they must be compatible.
+- A rollback is another rolling update.
 
 ### [basic] What is blue-green deployment? {#blue-green-q}
 
-Two identical environments. Blue serves production with the current version, and the new version is deployed to green and tested there without user traffic. Then the router sends all traffic to green in one step. The old environment stays available, so a rollback means switching back, which takes seconds. The cost is running two environments, and the shared database must be compatible with both versions.
+It uses two identical environments.
+
+1. Blue serves production with the current version.
+2. The new version is deployed to green and tested there, without user traffic.
+3. The router sends all traffic to green in one step.
+
+The old environment stays available, so a rollback means switching back, which takes seconds. The cost is running two environments. The shared database must also work with both versions.
 
 ### [basic] What is a canary release? {#canary-q}
 
-A strategy that sends a small percentage of real traffic to the new version while most users stay on the stable one. If the error rate, latency and business metrics of the canary stay healthy, the percentage grows in steps up to 100. If they get worse, the traffic is set back to zero. Its main benefit is a small blast radius with real production data.
+It is a strategy that sends a small percentage of real traffic to the new version, while most users stay on the stable one.
+
+- If the canary's error rate, latency and business metrics stay healthy, the percentage grows in steps up to 100.
+- If they get worse, the traffic share goes back to zero.
+
+Its main benefit is a small blast radius, using real production data.
 
 ### [basic] Which strategy has downtime, and when is that acceptable? {#recreate-q}
 
-Recreate: all old instances are stopped before the new ones start, so there is a gap. It is acceptable for batch jobs, for non-production environments, or when two versions cannot coexist, for example after an incompatible schema change, and the work can be done in a maintenance window.
+**Recreate.** All old instances stop before the new ones start, so there is a gap.
+
+It is acceptable:
+
+- for batch jobs,
+- for environments that are not production,
+- when two versions cannot run together, for example after an incompatible schema change, and the work can be done in a maintenance window.
 
 ### [intermediate] How do you achieve a rolling update with no dropped requests on Kubernetes? {#zero-downtime-q}
 
-Four things. A correct **readiness probe**, so a pod gets traffic only when it can serve it. **maxUnavailable: 0** with a **maxSurge** of at least one, so capacity never falls. **Graceful shutdown**: on SIGTERM the application stops accepting new requests and finishes the current ones, with a short `preStop` sleep so the load balancer and endpoints are updated first, and a termination grace period longer than the shutdown timeout. Add a PodDisruptionBudget against node drains, and make the versions compatible.
+Four things:
+
+1. **A correct readiness probe**, so a pod gets traffic only when it can serve it.
+2. **`maxUnavailable: 0` with a `maxSurge` of at least one**, so capacity never falls.
+3. **Graceful shutdown.** On SIGTERM, the application stops accepting new requests and finishes the current ones. A short `preStop` sleep lets the load balancer and the endpoints update first. The termination grace period is longer than the shutdown timeout.
+4. **A PodDisruptionBudget**, against node drains.
+
+Also make sure the two versions are compatible.
 
 ### [intermediate] What do maxSurge and maxUnavailable mean? {#surge-q}
 
-They set the pace of a rolling update. `maxSurge` is how many pods above the desired count may exist during the update (extra capacity), and `maxUnavailable` is how many pods may be missing. With 4 replicas, `maxSurge: 1` and `maxUnavailable: 0` means the controller starts one new pod, waits until it is ready, then removes one old pod, so there are always at least 4 ready pods. Higher values make the rollout faster and riskier.
+They set the pace of a rolling update.
+
+- `maxSurge` is how many pods may exist above the desired count during the update. It is extra capacity.
+- `maxUnavailable` is how many pods may be missing.
+
+Example: with 4 replicas, `maxSurge: 1` and `maxUnavailable: 0`, the controller starts one new pod and waits until it is ready. Then it removes one old pod. So there are always at least 4 ready pods.
+
+Higher values make the rollout faster, and riskier.
 
 ### [intermediate] What happens if the new version never becomes ready during a rolling update? {#stuck-q}
 
-The new pods never pass the readiness probe, so they receive no traffic, and the controller does not remove more old pods, because that would exceed the allowed unavailability. The rollout stalls, and the old version keeps serving. You see it in `kubectl rollout status`, and after `progressDeadlineSeconds` the Deployment is marked as failed. Then you run `kubectl rollout undo` or fix and redeploy. It works only if the probe checks something meaningful.
+The rollout stops, and the old version keeps serving. Here is why:
+
+1. The new pods never pass the readiness probe, so they get no traffic.
+2. The controller does not remove more old pods, because that would go over the allowed number of missing pods.
+
+You see this in `kubectl rollout status`. After `progressDeadlineSeconds`, the Deployment is marked as failed. Then you run `kubectl rollout undo`, or fix the bug and deploy again.
+
+This only works if the probe checks something meaningful.
 
 ### [intermediate] Compare blue-green and canary. {#compare-q}
 
-Blue-green moves **all** traffic at once between two full environments, so the cut-over and the rollback are instant, and users see no mixed versions, but it costs double infrastructure and exposes everyone at the same moment. Canary moves traffic **gradually**, so a bad release affects few users and gets real-world validation, but it takes longer, needs good metrics and traffic, and has two versions live. Choose blue-green when you need an instant, clean switch, and canary when you want to limit the risk and learn from real usage.
+- **Blue-green** moves **all** traffic at once between two full environments. The switch and the rollback are instant, and users see no mixed versions. But it costs double infrastructure, and everyone meets the new version at the same moment.
+- **Canary** moves traffic **gradually**. A bad release affects few users, and you get proof from real use. But it takes longer, needs good metrics and enough traffic, and two versions are live at once.
+
+Choose blue-green when you need an instant, clean switch. Choose canary when you want to limit the risk and learn from real usage.
 
 ### [intermediate] How do you decide that a canary is healthy? {#canary-metrics-q}
 
-Compare the canary with the stable version at the same time, on the same traffic, using the golden signals (error rate, latency percentiles, saturation) and a business metric such as payment success rate. Define the thresholds and the observation time before the release, and let a tool such as Argo Rollouts or Flagger evaluate them automatically and either promote or abort. Make sure there is enough traffic for the difference to be statistically meaningful.
+Compare the canary with the stable version at the same time, on the same traffic.
+
+- Use the golden signals: error rate, latency percentiles and saturation.
+- Add a business metric, such as the payment success rate.
+- Agree the thresholds and the observation time before the release.
+- Let a tool such as Argo Rollouts or Flagger check them automatically, and either promote or abort.
+
+Make sure there is enough traffic for the difference to be statistically meaningful.
 
 ### [intermediate] Why is a database migration the hard part of a zero-downtime release? {#db-hard-q}
 
-Because the old and the new application versions run at the same time against the same database, and the database cannot be switched at the same instant as the application. A migration that renames or drops something breaks the old version immediately, and one that is not reversible blocks the rollback. The solution is to make each schema change backward compatible and split it into steps (expand and contract) across several releases.
+Because the old and the new versions run at the same time against the same database. You cannot switch the database at the same instant as the application.
+
+- A migration that renames or drops something breaks the old version at once.
+- A migration that cannot be reversed blocks the rollback.
+
+The solution is to make each schema change backward compatible, and split it into steps (expand and contract) across several releases.
 
 ### [intermediate] Explain the expand and contract pattern with an example. {#expand-contract-q}
 
-To rename `name` to `full_name`: (1) **expand**: add `full_name` (nullable) and keep `name`; (2) deploy code that writes both columns and reads `full_name` with a fallback, and backfill existing rows in batches; (3) when the data is complete and the old version cannot return, deploy code that uses only `full_name`; (4) **contract**: in a later release drop `name`. At each step the previous version still works, so every step can be rolled back on its own.
+Example: rename `name` to `full_name`.
+
+1. **Expand.** Add `full_name` as a nullable column, and keep `name`.
+2. Deploy code that writes both columns and reads `full_name`, falling back to `name`. Backfill the existing rows in batches.
+3. When the data is complete and the old version cannot return, deploy code that uses only `full_name`.
+4. **Contract.** In a later release, drop `name`.
+
+At each step the previous version still works, so you can roll back every step on its own.
 
 ### [intermediate] What is shadow traffic and what is the risk? {#shadow-q}
 
-A copy of production requests is sent to a new version whose responses are discarded, so the team can compare behaviour and performance under real load with no user impact. The risk is **side effects**: the shadow instance must not charge cards, send emails or write to shared data. Use read-only paths, stubs, or an isolated data store, and watch the extra load.
+Shadow traffic is a copy of production requests sent to a new version, whose answers are thrown away. The team can compare behaviour and performance under real load, with no impact on users.
+
+The risk is **side effects**. The shadow instance must not charge cards, send emails or write to shared data. Use read-only paths, stubs or a separate data store, and watch the extra load.
 
 ### [intermediate] How do feature flags help a deployment strategy, and what problems do they bring? {#flags-q}
 
-They separate deploy from release, allow a gradual rollout by user or percentage, and are the fastest rollback because switching a flag needs no deployment. The problems: more combinations to test, leftover flags that become permanent clutter, flag logic scattered through the code, and risk from changing a flag without control. Give every flag an owner and an expiry, test both states, centralise the decision and audit changes.
+How they help:
+
+- They separate deploy from release.
+- They allow a gradual rollout, by user or by percentage.
+- They are the fastest rollback, because switching a flag needs no deployment.
+
+The problems:
+
+- There are more combinations to test.
+- Old flags stay behind as permanent clutter.
+- Flag checks get scattered through the code.
+- Changing a flag without control is risky.
+
+So give every flag an owner and an expiry date, test both states, keep the decision in one place, and audit changes.
 
 ### [deep] Design the release process of a payment service for a bank, with a rollback plan. {#design-q}
 
-The pipeline builds one signed image and deploys it to test, where integration and contract tests run. After the approval and inside the release window, the same image is released as a **canary** to a small share of traffic, or to internal users first, with a feature flag keeping the new behaviour off. An automatic analysis compares the canary with the stable version on error rate, latency, payment success and duplicate or declined rates, and promotes in steps. Database changes are made earlier with expand and contract, so the old version always works. Shutdown is graceful and requests carry idempotency keys, so in-flight payments are completed or safely retried. A threshold breach sets traffic back to the stable version automatically and switches the flag off, and the rollback has been rehearsed. Every step and the metrics are stored as audit evidence.
+1. **Build and test.** The pipeline builds one signed image and deploys it to test. Integration and contract tests run there.
+2. **Canary.** After the approval, and inside the release window, the same image goes out as a **canary** to a small share of traffic, or to internal users first. A feature flag keeps the new behaviour off.
+3. **Analysis.** An automatic analysis compares the canary with the stable version. It checks the error rate, latency, payment success, and the rates of duplicate or declined payments. It promotes in steps.
+4. **Database.** Schema changes are made earlier with expand and contract, so the old version always works.
+5. **Payments in progress.** Shutdown is graceful, and requests carry idempotency keys. Payments in progress are completed or safely retried.
+6. **Rollback.** If a threshold is crossed, traffic goes back to the stable version automatically, and the flag is switched off. The rollback has been rehearsed.
+7. **Audit.** Every step and its metrics are stored as audit evidence.
 
 ### [deep] What happens to in-flight requests and messages during a deployment, and how do you protect them? {#in-flight-q}
 
-When an instance is stopped, requests in progress can be cut, and messages being processed can be lost or processed twice. Protect them with graceful shutdown (stop accepting new work, finish the current work, with a grace period longer than the longest normal request), a `preStop` delay so the load balancer stops sending traffic first, retries by clients with **idempotency keys** so that a repeated request is harmless, and for messaging, acknowledge after processing and make consumers **idempotent**, because at-least-once delivery can repeat a message. Long jobs should be resumable or handled by a separate worker with its own drain procedure.
+When an instance stops, requests in progress can be cut off. Messages being processed can be lost, or processed twice.
+
+How to protect them:
+
+- **Graceful shutdown.** Stop accepting new work, and finish the current work. The grace period is longer than the longest normal request.
+- **A `preStop` delay**, so the load balancer stops sending traffic first.
+- **Client retries with idempotency keys**, so a repeated request does no harm.
+- **For messaging**, acknowledge a message only after processing it, and make consumers **idempotent**. At-least-once delivery can deliver a message twice.
+- **Long jobs** should be resumable, or run in a separate worker with its own drain procedure.
 
 ### [deep] How would you roll out a change that is not backward compatible, such as a new message format? {#incompatible-q}
 
-Make it compatible in stages. First deploy **consumers** that understand both the old and the new format (tolerant readers that ignore unknown fields). Then deploy the **producers** that start sending the new format, ideally behind a flag, and watch. Only after all old producers and messages are gone, remove the support for the old format. For a REST API, use versioning or add fields and endpoints instead of changing them. If a change truly cannot be staged, use a planned maintenance window with a recreate strategy and a tested fallback.
+Make it compatible in stages.
+
+1. Deploy **consumers** that understand both the old and the new format. These are tolerant readers that ignore unknown fields.
+2. Deploy the **producers** that start sending the new format, ideally behind a flag, and watch.
+3. Only after all old producers and old messages are gone, remove support for the old format.
+
+For a REST API, use versioning, or add fields and endpoints instead of changing them.
+
+If a change truly cannot be staged, use a planned maintenance window, the recreate strategy and a tested fallback.
 
 ### [deep] How do progressive delivery tools such as Argo Rollouts work? {#progressive-q}
 
-A Rollout resource replaces the Deployment and describes the strategy as steps: set the weight to 5 percent, pause or analyse for ten minutes, go to 25 percent, and so on. The controller creates the new ReplicaSet and shifts traffic through an ingress, a service mesh or a gateway that supports weights. An **AnalysisTemplate** queries metrics (for example from Prometheus) and decides whether the step passed. If a check fails, the controller aborts and returns the traffic to the stable version automatically, and if it passes, the rollout continues until the new version is fully promoted.
+- A **Rollout** resource replaces the Deployment. It describes the strategy as steps: set the weight to 5 percent, pause or analyse for ten minutes, go to 25 percent, and so on.
+- The **controller** creates the new ReplicaSet. It shifts traffic through an ingress, a service mesh or a gateway that supports weights.
+- An **AnalysisTemplate** queries metrics, for example from Prometheus, and decides whether the step passed.
+
+If a check fails, the controller aborts and sends the traffic back to the stable version automatically. If it passes, the rollout goes on until the new version is fully promoted.
 
 ### [coding] Write the rolling-update settings and probes of a Spring Boot Deployment that never drops capacity and shuts down gracefully. {#coding-rolling}
 
@@ -283,7 +448,13 @@ spring.lifecycle.timeout-per-shutdown-phase=30s
 management.endpoint.health.probes.enabled=true
 ```
 
-Explain: `maxUnavailable: 0` with `maxSurge: 1` keeps four ready pods all the time; `minReadySeconds` makes a new pod prove itself before an old one is removed; readiness decides who gets traffic and liveness restarts a stuck process, so they use different endpoints; the `preStop` sleep gives the endpoints time to be removed before the process receives SIGTERM; and the grace period (45 s) is longer than the 5 s sleep plus the 30 s shutdown phase, so Spring can finish in-flight requests.
+How it works:
+
+- `maxUnavailable: 0` with `maxSurge: 1` keeps four ready pods all the time.
+- `minReadySeconds` makes a new pod prove itself before an old one is removed.
+- Readiness decides who gets traffic. Liveness restarts a stuck process. So they use different endpoints.
+- The `preStop` sleep gives the endpoints time to be removed before the process receives SIGTERM.
+- The grace period (45 s) is longer than the 5 s sleep plus the 30 s shutdown phase. So Spring can finish the requests in progress.
 
 ### [coding] Write an Argo Rollouts canary that goes 10, 30 and 60 percent with analysis between the steps. {#coding-canary}
 
@@ -335,7 +506,14 @@ spec:
             / sum(rate(payments_attempted_total{app="payments",version="canary"}[2m]))
 ```
 
-Explain: the weights are applied through the configured traffic router; after the first pause an analysis queries the **business** success rate of the canary and, if it falls below 99.5 percent more than once, the rollout **aborts** and the traffic returns to the stable version automatically; the pauses give metrics time to accumulate; and when the last step passes, the canary is promoted to be the stable version. A manual `kubectl argo rollouts abort payments` is always available.
+How it works:
+
+- The configured traffic router applies the weights.
+- After the first pause, an analysis queries the canary's **business** success rate. If it falls below 99.5 percent more than once, the rollout **aborts**, and the traffic goes back to the stable version automatically.
+- The pauses give the metrics time to build up.
+- When the last step passes, the canary is promoted to be the stable version.
+
+A manual `kubectl argo rollouts abort payments` is always available.
 
 ### [coding] Write the two migrations (expand and contract) for renaming `customer.name` to `full_name` with Flyway. {#coding-migration}
 
@@ -350,4 +528,14 @@ ALTER TABLE customer ADD COLUMN full_name VARCHAR(200) NULL;
 ALTER TABLE customer DROP COLUMN name;
 ```
 
-Explain the releases around them: **release N** runs V12, and the code writes both `name` and `full_name` and reads `full_name`, falling back to `name`; a batch job fills the old rows; **release N+1** reads and writes only `full_name` once the backfill is verified; **release N+2** runs V13 and removes the old column. The column is nullable so the old version, which does not know it, can still insert rows; the drop happens in a later release so a rollback of N+1 still finds the old column; and the migration is a separate, earlier pipeline step so a failure stops the release before any traffic moves.
+The releases around them:
+
+1. **Release N** runs V12. The code writes both `name` and `full_name`, and reads `full_name`, falling back to `name`. A batch job fills in the old rows.
+2. **Release N+1** reads and writes only `full_name`, once the backfill is checked.
+3. **Release N+2** runs V13 and removes the old column.
+
+Why it is built this way:
+
+- The column is nullable, so the old version, which does not know about it, can still insert rows.
+- The drop comes in a later release, so a rollback of N+1 still finds the old column.
+- The migration is a separate, earlier pipeline step. If it fails, the release stops before any traffic moves.
