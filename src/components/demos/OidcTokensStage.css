@@ -1,0 +1,27 @@
+/* ---- OIDC tokens stage (OidcTokensStage): two decoded tokens and the receivers they are sent to ---- */
+.ot-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; min-height: 2.1rem; }
+.ot-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
+.ot-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
+.ot-token { fill: rgba(255, 255, 255, 0.95); stroke-width: 1.75; transition: stroke-width 0.3s; }
+.ot-token-id { stroke: var(--color-pen); }
+.ot-token-at { stroke: var(--color-warn); }
+.ot-token.is-focus { stroke-width: 3; }
+.ot-title { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.ot-tag { font: 700 11px system-ui, sans-serif; fill: #6b7687; }
+.ot-claim { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.ot-claim.tone-ok { fill: var(--color-ok); font-weight: 700; }
+.ot-claim.tone-bad { fill: var(--color-bad); font-weight: 700; }
+.ot-claim.tone-new { fill: var(--color-pen); font-weight: 700; }
+.ot-hl { stroke: none; }
+.ot-hl.tone-ok { fill: var(--color-ok-soft); }
+.ot-hl.tone-bad { fill: var(--color-bad-soft); }
+.ot-hl.tone-new { fill: var(--color-pen-soft); }
+.ot-recv { fill: rgba(255, 255, 255, 0.95); stroke: #b9c7d9; stroke-width: 1.75; }
+.ot-recv.tone-ok { stroke: var(--color-ok); fill: var(--color-ok-soft); }
+.ot-recv.tone-bad { stroke: var(--color-bad); fill: var(--color-bad-soft); }
+.ot-recv.tone-warn { stroke: var(--color-warn); fill: var(--color-warn-soft); }
+.ot-icon { color: var(--color-pen); }
+.ot-recv-line { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #4a5568; }
+.ot-recv-line.tone-ok { fill: var(--color-ok); font-weight: 700; }
+.ot-recv-line.tone-bad { fill: var(--color-bad); font-weight: 700; }
+.ot-label { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }

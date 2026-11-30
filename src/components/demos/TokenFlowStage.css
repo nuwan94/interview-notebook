@@ -1,0 +1,20 @@
+/* ---- token flow stage (TokenFlowStage): parties as lanes, messages in time order ---- */
+.tf-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; min-height: 2.1rem; }
+.tf-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
+.tf-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
+.tf-card { fill: rgba(255, 255, 255, 0.95); stroke: #b9c7d9; stroke-width: 1.5; transition: stroke 0.3s, stroke-width 0.3s; }
+.tf-card.is-active { stroke: var(--color-pen); stroke-width: 2.5; }
+.tf-icon { color: var(--color-pen); }
+.tf-name { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.tf-hold { font: 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #4a5568; }
+.tf-hold.is-fresh { font-weight: 700; fill: var(--color-pen); }
+.tf-hold.tone-ok { fill: var(--color-ok); font-weight: 700; }
+.tf-hold.tone-bad { fill: var(--color-bad); font-weight: 700; }
+.tf-hold.tone-warn { fill: var(--color-warn); font-weight: 700; }
+.tf-life { stroke: #b9c4d3; stroke-width: 1.5; stroke-dasharray: 5 5; }
+.tf-label { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.tf-label.is-old { fill: #8794a6; font-weight: 400; }
+.tf-self { fill: #fff; stroke-width: 2; }
+.tf-self.is-old { stroke-width: 1.25; }
+.tf-self-text { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.tf-self-text.is-old { fill: #8794a6; font-weight: 400; }

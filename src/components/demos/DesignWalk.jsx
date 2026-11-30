@@ -269,11 +269,11 @@ export function Walk({ scenes, ariaLabel, icons = false, graph = false, arrays =
 
 export const SolidWalk = () => <Walk scenes={SOLID_SCENES} icons graph ariaLabel="SOLID principles walk-through" />;
 export const PatternsWalk = () => <Walk scenes={PATTERN_SCENES} icons graph ariaLabel="Design patterns walk-through" />;
-export const CryptoWalk = () => <Walk scenes={CRYPTO_SCENES} icons graph ariaLabel="Encryption walk-through" />;
-export const AuthWalk = () => <Walk scenes={AUTH_SCENES} icons graph ariaLabel="Authentication walk-through" />;
-export const OauthWalk = () => <Walk scenes={OAUTH_SCENES} icons graph ariaLabel="OAuth 2.0 walk-through" />;
-export const OidcWalk = () => <Walk scenes={OIDC_SCENES} icons graph ariaLabel="OpenID Connect walk-through" />;
-export const JwtWalk = () => <Walk scenes={JWT_SCENES} icons graph ariaLabel="JWT walk-through" />;
+export const CryptoWalk = () => <Walk scenes={CRYPTO_SCENES} ariaLabel="Encryption walk-through" />;
+export const AuthWalk = () => <Walk scenes={AUTH_SCENES} ariaLabel="Authentication walk-through" />;
+export const OauthWalk = () => <Walk scenes={OAUTH_SCENES} ariaLabel="OAuth 2.0 walk-through" />;
+export const OidcWalk = () => <Walk scenes={OIDC_SCENES} ariaLabel="OpenID Connect walk-through" />;
+export const JwtWalk = () => <Walk scenes={JWT_SCENES} ariaLabel="JWT walk-through" />;
 export const SecurityWalk = () => <Walk scenes={SECURITY_SCENES} ariaLabel="Spring Security filter chain walk-through" />;
 export const MicroserviceWalk = () => <Walk scenes={MICROSERVICE_SCENES} ariaLabel="Microservice patterns walk-through" />;
 export const SagaWalk = () => <Walk scenes={SAGA_SCENES} ariaLabel="Saga pattern walk-through" />;

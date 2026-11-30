@@ -1,0 +1,29 @@
+/* CtStage: pictures for the container lessons (Docker, Compose, Dev Containers, Kubernetes) */
+.ct-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; min-height: 2.1rem; }
+.ct-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; white-space: pre-wrap; overflow-wrap: anywhere; }
+.ct-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
+.ct-svg { display: block; width: 100%; height: auto; }
+.ct-dim { opacity: 0.32; transition: opacity 0.3s; }
+.ct-panel { fill: rgba(255, 255, 255, 0.88); stroke: #c3cfdd; stroke-width: 1.5; }
+.ct-panel.is-off { stroke-dasharray: 6 5; fill: #f5f6f8; }
+.ct-panel-title { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
+.ct-region { fill: rgba(243, 246, 250, 0.75); stroke: #9fb0c6; stroke-width: 1.4; stroke-dasharray: 6 4; }
+.ct-region.is-solid { stroke-dasharray: none; fill: rgba(255, 255, 255, 0.7); }
+.ct-region-title { font: 700 12px system-ui, sans-serif; fill: #3d4a5c; }
+.ct-card { stroke-width: 2; transition: stroke-width 0.3s; }
+.ct-card.is-focus { stroke-width: 3; }
+.ct-card.is-off { stroke-dasharray: 5 4; }
+.ct-title { font-weight: 700; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.ct-title.is-off { fill: #7b8697; }
+.ct-sub { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #4a515c; }
+.ct-strike { stroke: var(--color-bad); stroke-width: 1.75; }
+.ct-badge-text { font: 700 11px system-ui, sans-serif; fill: #fff; }
+.ct-glyph { fill: none; stroke: #4a515c; stroke-width: 1.4; stroke-linejoin: round; }
+.ct-link-label { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.ct-lane-title { font: 700 12.5px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.ct-lane-sub { font: 11px system-ui, sans-serif; fill: #4a515c; }
+.ct-track { fill: #f3f6fa; stroke: #c3cfdd; stroke-width: 1; }
+.ct-axis { stroke: #8d9bb0; stroke-width: 1.25; }
+.ct-tick { font: 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #4a515c; }
+.ct-mark-label { font: 700 11px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.ct-now { stroke: var(--color-pen); stroke-width: 1.5; stroke-dasharray: 4 4; }
