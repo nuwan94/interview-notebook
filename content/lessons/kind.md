@@ -6,34 +6,49 @@ summary: What kind is and how it runs Kubernetes nodes as Docker containers: cre
 tags: [kind, Kubernetes, Docker, Local development, CI, Testing]
 order: 47
 topic: Containers / Kubernetes
-updated: 2026-11-14
+updated: 2026-11-24
 subnav: true
 ---
 
-You should test a Deployment, a Helm chart or a rollout on a real Kubernetes API before it reaches a shared cluster, but nobody wants a cloud cluster for every pull request. **kind** (*Kubernetes IN Docker*) creates a real, conformant Kubernetes cluster in seconds on any machine that has Docker, by running each node as a container. Interviews ask *what is kind, how is it different from minikube, how do you get your own image into it, how do you reach a service, and what is it not good for?* This lesson assumes [Docker](lesson:docker) and [Kubernetes](lesson:kubernetes); its sibling is [minikube](lesson:minikube). Play the three scenes: the cluster of containers, images and access, and testing in CI.
+You should test a Deployment, a Helm chart or a rollout on a real Kubernetes API before it reaches a shared cluster. But nobody wants a cloud cluster for every pull request.
+
+**kind** (*Kubernetes IN Docker*) solves this. It runs each Kubernetes node as a Docker container. So on any machine with Docker, it creates a real Kubernetes cluster in about a minute.
+
+Interviews ask questions like these:
+
+- What is kind, and how is it different from minikube?
+- How do you get your own image into it?
+- How do you reach a service in it?
+- What is it not good for?
+
+This lesson assumes you know [Docker](lesson:docker) and [Kubernetes](lesson:kubernetes). Its sibling lesson is [minikube](lesson:minikube). The animation has three scenes: a cluster made of containers, images and access, and testing in CI.
 
 ```demo
 name: kind-walk
 ```
 
-> **One sentence to remember:** *kind runs each Kubernetes node as a Docker container, so a whole multi-node cluster is created and thrown away in about a minute with one command: ideal for CI and for testing manifests and operators, but not a production platform.*
+> **One sentence to remember:** *kind runs each Kubernetes node as a Docker container, so you can create and throw away a real cluster in a minute.*
 
 ## What kind is {#what}
 
-kind was created by the Kubernetes project (a SIG Testing tool) to test Kubernetes itself. It runs a real kubeadm-bootstrapped cluster, so the API server, scheduler, etcd and kubelet are the genuine components, and conformance tests pass. It needs only **Docker** (or Podman, experimentally) and the single `kind` binary.
+The Kubernetes project built kind to test Kubernetes itself. It is a tool of SIG Testing (a special interest group of the project).
+
+kind sets up a real cluster with kubeadm, the official setup tool. So the API server, scheduler, etcd and kubelet are the genuine parts, and the official conformance tests pass.
+
+You need only **Docker** and the single `kind` program. Podman also works, but support for it is still experimental.
 
 ![kind architecture: a node container running systemd, containerd and the Kubernetes components inside Docker](images/kind-diagram.png "Each kind node is a container running systemd, a container runtime and the Kubernetes components. The diagram is older: the default network plugin today is kindnet rather than Weave. | Kubernetes SIGs, kind documentation, Apache-2.0 | https://github.com/kubernetes-sigs/kind")
 
 | Part | What it does |
 | --- | --- |
-| **Node image** (`kindest/node:vX.Y.Z`) | contains systemd, containerd and the Kubernetes binaries for one version |
-| **Node container** | one Docker container per Kubernetes node (control plane or worker) |
-| **kubeadm** | bootstraps the control plane inside the node container |
-| **kindnet** | the default CNI (pod networking) |
-| **local-path provisioner** | the default `standard` StorageClass, which stores volumes on the node |
-| **kubeconfig context** | `kind-<cluster-name>`, written for you |
+| **Node image** (`kindest/node:vX.Y.Z`) | It holds systemd, containerd and the Kubernetes programs for one Kubernetes version. |
+| **Node container** | There is one Docker container for each Kubernetes node, control plane or worker. |
+| **kubeadm** | It sets up the control plane inside the node container. |
+| **kindnet** | It is the default CNI, the plugin that gives Pods their network. |
+| **local-path provisioner** | It provides the default `standard` StorageClass, which keeps volumes in a folder on the node. |
+| **kubeconfig context** | kind writes the context `kind-<cluster-name>` for you. |
 
-Nodes are containers, so creating a cluster is pulling one image and starting a few containers; there is no virtual machine to boot, which is why kind is faster and lighter than VM-based tools.
+The nodes are containers. So creating a cluster means pulling one image and starting a few containers. There is no virtual machine to boot, which is why kind is faster and lighter than tools that use VMs.
 
 ## Basic commands {#commands}
 
@@ -47,11 +62,11 @@ kind export logs ./logs --name dev                # collect logs for debugging
 kind delete cluster --name dev
 ```
 
-Pin the node image to the Kubernetes version you run in production (`kindest/node:v1.31.x`), so you test against the same API.
+Fix the node image to the Kubernetes version you run in production (`kindest/node:v1.31.x`). Then you test against the same API.
 
 ## Multi-node and configuration {#config}
 
-A config file defines the topology, port mappings and patches:
+A config file describes the nodes, the port mappings and any patches:
 
 ```yaml
 # kind-config.yaml
@@ -81,21 +96,26 @@ nodes:
 kind create cluster --config kind-config.yaml
 ```
 
-- Several `control-plane` nodes create a **high-availability** control plane, and kind adds a small load balancer container in front.
-- Workers let you test scheduling, **topology spread**, **affinity**, taints, `PodDisruptionBudget`s and rolling updates across nodes. See [Kubernetes](lesson:kubernetes).
-- `containerdConfigPatches` configure registries; `kubeadmConfigPatches` change cluster settings; `featureGates` enable alpha features for testing.
+- Several `control-plane` nodes give a **high-availability** control plane. kind adds a small load balancer container in front of them.
+- Worker nodes let you test scheduling, **topology spread**, **affinity**, taints, `PodDisruptionBudget`s and rolling updates across nodes. See [Kubernetes](lesson:kubernetes).
+- `containerdConfigPatches` set up registries. `kubeadmConfigPatches` change cluster settings. `featureGates` turn on alpha features for testing.
 
 ## Getting your image into the cluster {#images}
 
-The nodes have their **own container runtime** (containerd inside each node container), so images in your host Docker are not visible. Options:
+Each node has its **own container runtime**: containerd, running inside the node container. So the images in your laptop's Docker are not visible to the cluster. You have three options:
 
 | Option | How | Notes |
 | --- | --- | --- |
-| **Load** | `kind load docker-image app:dev` | copies the image into every node; simple, repeat after each build |
-| **Local registry** | run a `registry:2` container on the `kind` network and push to `localhost:5001/app` | scales to many images; needs a containerd patch |
-| **Public or private registry** | normal pull | needs network access and credentials (image pull secrets) |
+| **Load** | `kind load docker-image app:dev` | It copies the image into every node. It is simple, but you repeat it after each build. |
+| **Local registry** | Run a `registry:2` container on the `kind` network and push to `localhost:5001/app`. | It works well for many images. It needs a containerd patch. |
+| **Public or private registry** | A normal pull. | It needs network access and credentials (image pull secrets). |
 
-Use an explicit tag (`app:dev`, or a version), not `latest`. With `latest` Kubernetes defaults to `imagePullPolicy: Always` and tries to pull from a registry; with a fixed tag the default is `IfNotPresent`, which uses the loaded image. A Pod stuck in `ErrImagePull` or `ImagePullBackOff` for a locally built image almost always means the image was not loaded or the policy forces a pull.
+Use a clear tag such as `app:dev` or a version number, not `latest`. The reason is the default pull policy:
+
+- With `latest`, Kubernetes uses `imagePullPolicy: Always` and tries to pull from a registry.
+- With a fixed tag, the default is `IfNotPresent`, which uses the image you loaded.
+
+So when a Pod for a local image is stuck in `ErrImagePull` or `ImagePullBackOff`, the cause is almost always one of two things. The image was not loaded, or the pull policy forces a pull.
 
 ```yaml
 containers:
@@ -106,22 +126,22 @@ containers:
 
 ## Reaching your applications {#access}
 
-kind does not publish node ports to your machine by default. Choose a way:
+By default, kind does not open node ports on your machine. Choose one of these ways in:
 
-1. **`kubectl port-forward svc/payments 8080:80`**: simplest, for a single service.
-2. **Ingress with `extraPortMappings`**: create the cluster as above, then install an ingress controller (ingress-nginx has a kind-specific manifest) and use `Ingress` rules with hostnames such as `payments.localtest.me` (a public DNS name that resolves to 127.0.0.1) or entries in your hosts file.
-3. **NodePort** with an `extraPortMappings` entry for that port.
-4. **LoadBalancer**: Services stay `Pending` because there is no cloud. Install **MetalLB** or the official **cloud-provider-kind**, which assigns addresses and forwards traffic.
+1. **`kubectl port-forward svc/payments 8080:80`** is the simplest way to reach a single service.
+2. **Ingress with `extraPortMappings`.** Create the cluster as above, then install an ingress controller (ingress-nginx has a manifest made for kind). Write `Ingress` rules with host names such as `payments.localtest.me`, a public DNS name that points to 127.0.0.1. Or add the names to your hosts file.
+3. **NodePort**, with an `extraPortMappings` entry for that port.
+4. **LoadBalancer.** These Services stay `Pending`, because there is no cloud. Install **MetalLB** or the official **cloud-provider-kind**. Either one gives out addresses and forwards traffic.
 
 ## Storage and networking {#storage}
 
-- Volumes use the `standard` StorageClass (local-path): a `PersistentVolumeClaim` is bound to a directory on the node that scheduled the Pod, so data is lost when the cluster is deleted, and a Pod that moves nodes does not take its data along.
-- Pods get addresses from the pod subnet and Services from the service subnet via **kindnet**. For network policy testing, create the cluster with the default CNI disabled and install Calico or Cilium.
-- Because the nodes are containers on a Docker network, Pods can reach the internet through your host's connection, and reach other Docker containers on the `kind` network by IP.
+- Volumes use the `standard` StorageClass (local-path). A `PersistentVolumeClaim` is bound to a folder on the node that runs the Pod. So the data is lost when you delete the cluster. A Pod that moves to another node does not take its data with it.
+- **kindnet** gives Pods addresses from the pod subnet, and Services from the service subnet. To test network policies, create the cluster with the default CNI turned off, and install Calico or Cilium.
+- The nodes are containers on a Docker network. So Pods reach the internet through your machine's connection. They can also reach other Docker containers on the `kind` network by IP address.
 
 ## kind in CI {#ci}
 
-kind is the standard choice for Kubernetes tests in CI because clusters are fast, disposable and need only Docker, which hosted runners provide.
+kind is the standard choice for Kubernetes tests in CI. Its clusters are fast and disposable, and they need only Docker, which hosted CI runners already have.
 
 ```yaml
 # .github/workflows/e2e.yaml
@@ -142,35 +162,44 @@ jobs:
       - run: ./scripts/smoke-test.sh
 ```
 
-A typical pipeline: create the cluster, load the image built in the same job, install the chart or manifests, wait for readiness, run end-to-end tests, and let the runner discard everything. Use `kind export logs` as a failure artefact. This tests the **Kubernetes manifests and Helm chart**, which unit tests and Testcontainers do not.
+A typical pipeline has these steps:
+
+1. Create the cluster.
+2. Load the image built earlier in the same job.
+3. Install the Helm chart or the manifests.
+4. Wait until the Pods are ready.
+5. Run the end-to-end tests.
+6. Let the runner throw everything away.
+
+Save the output of `kind export logs` when a run fails. This kind of test checks your **Kubernetes manifests and Helm chart**. Unit tests and Testcontainers do not check those.
 
 ## What kind is not {#limits}
 
-- **Not for production**: single host, no real high availability, no cloud integrations, local-path storage.
-- **Resource-bound**: every node is a container using your CPU and memory; many nodes on a laptop are slow. Performance numbers from kind are not meaningful.
-- **No cloud features**: no cloud load balancers, cloud storage classes or IAM; you substitute with MetalLB, local storage and test doubles.
-- **Docker dependency**: Docker Desktop settings (memory, file sharing) affect it; rootless Docker and Podman have extra requirements.
-- Version `0.x` software: pin the version in CI.
+- **It is not for production.** It runs on one host, has no real high availability, no cloud integration, and only local-path storage.
+- **It is limited by your machine.** Every node is a container that uses your CPU and memory. Many nodes on a laptop are slow. Performance numbers from kind mean nothing.
+- **It has no cloud features.** There are no cloud load balancers, cloud storage classes or IAM. You replace them with MetalLB, local storage and test doubles.
+- **It depends on Docker.** Docker Desktop settings (memory, file sharing) affect it. Rootless Docker and Podman have extra requirements.
+- **It is still version `0.x`.** Pin the version in CI.
 
 ## kind, minikube and other local options {#compare}
 
 | Tool | How it runs | Strengths | Weaknesses |
 | --- | --- | --- | --- |
-| **kind** | nodes as Docker containers | fast, multi-node, CI friendly, tests Kubernetes itself | no addons catalogue, you wire ingress and LoadBalancer yourself |
-| **[minikube](lesson:minikube)** | a VM or container via drivers | rich addons, dashboard, tunnel, many drivers, good for learning | slower, heavier; multi-node works but less CI oriented |
-| **k3d** | k3s (lightweight Kubernetes) in Docker | very fast and small, built-in registry support | k3s differs from upstream in some components |
-| **Docker Desktop Kubernetes** | single-node cluster built into Docker Desktop | zero setup | one node, fixed version, tied to the desktop app |
-| **MicroK8s, k3s** | packaged lightweight distributions | also run on edge and servers | not primarily test-cluster tools |
+| **kind** | Nodes are Docker containers. | It is fast, does multi-node, suits CI and tests Kubernetes itself. | It has no addons. You set up ingress and LoadBalancer yourself. |
+| **[minikube](lesson:minikube)** | A VM or a container, through drivers. | It has many addons, a dashboard, a tunnel and many drivers. It is good for learning. | It is slower and heavier. Multi-node works, but it is less aimed at CI. |
+| **k3d** | k3s (a lightweight Kubernetes) in Docker. | It is very fast and small, with built-in registry support. | Some parts of k3s differ from standard Kubernetes. |
+| **Docker Desktop Kubernetes** | A one-node cluster inside Docker Desktop. | It needs no setup. | It has one node and a fixed version, and it is tied to the desktop app. |
+| **MicroK8s, k3s** | Packaged lightweight distributions. | They also run on edge devices and servers. | They are not mainly test-cluster tools. |
 
-Rule of thumb: **kind for CI and for testing cluster behaviour (multi-node, rollouts, operators)**, **minikube for a friendly learning and development cluster with addons**.
+Rule of thumb: use **kind for CI and for testing how the cluster behaves** (several nodes, rollouts, operators). Use **minikube for a friendly learning and development cluster with addons**.
 
 ## kind in a Spring Boot workflow {#spring}
 
-1. Build the image (`./mvnw spring-boot:build-image` or a Dockerfile; see [Docker](lesson:docker)).
-2. `kind load docker-image bank/payments:dev`.
-3. Apply the Deployment, Service and ConfigMap (see the YAML in the [Kubernetes lesson](lesson:kubernetes#yaml)), with readiness and liveness probes pointing at the Actuator health groups ([observability](lesson:spring-observability)).
-4. `kubectl port-forward` or an Ingress to call it; `kubectl rollout restart` after each new image.
-5. Use more nodes and `kubectl drain` to see how your service survives a node loss and how a `PodDisruptionBudget` behaves.
+1. Build the image with `./mvnw spring-boot:build-image` or a Dockerfile (see [Docker](lesson:docker)).
+2. Run `kind load docker-image bank/payments:dev`.
+3. Apply the Deployment, Service and ConfigMap (see the YAML in the [Kubernetes lesson](lesson:kubernetes#yaml)). Point the readiness and liveness probes at the Actuator health groups ([observability](lesson:spring-observability)).
+4. Call the service through `kubectl port-forward` or an Ingress. Run `kubectl rollout restart` after each new image.
+5. Add more nodes and run `kubectl drain`. You see how your service survives losing a node, and how a `PodDisruptionBudget` behaves.
 
 Try it in the lab: [kind: a Kubernetes cluster inside Docker](lab:kind-cluster-lifecycle).
 
@@ -178,65 +207,122 @@ Try it in the lab: [kind: a Kubernetes cluster inside Docker](lab:kind-cluster-l
 
 | Need | Do |
 | --- | --- |
-| create a cluster | `kind create cluster --name dev` |
-| match the production version | `--image kindest/node:v1.31.x` |
-| multiple nodes or port mappings | `--config kind-config.yaml` |
-| use a locally built image | `kind load docker-image app:dev` (fixed tag, `IfNotPresent`) |
-| reach a service | `kubectl port-forward`, or Ingress with `extraPortMappings` |
-| `LoadBalancer` stays pending | install MetalLB or cloud-provider-kind |
-| debug a failing cluster | `kind export logs`, `docker ps`, `docker logs <node>` |
-| clean up | `kind delete cluster --name dev` |
-| run in CI | `helm/kind-action`, then load the image, deploy and test |
+| Create a cluster | `kind create cluster --name dev` |
+| Match the production version | `--image kindest/node:v1.31.x` |
+| Several nodes or port mappings | `--config kind-config.yaml` |
+| Use a locally built image | `kind load docker-image app:dev`, with a fixed tag and `IfNotPresent` |
+| Reach a service | `kubectl port-forward`, or Ingress with `extraPortMappings` |
+| `LoadBalancer` stays pending | Install MetalLB or cloud-provider-kind. |
+| Debug a broken cluster | `kind export logs`, `docker ps`, `docker logs <node>` |
+| Clean up | `kind delete cluster --name dev` |
+| Run in CI | `helm/kind-action`, then load the image, deploy and test |
 
 ## Interview questions {#questions}
 
 ### [basic] What is kind and how does it work? {#what-q}
 
-kind (Kubernetes IN Docker) creates a real Kubernetes cluster by running each node as a Docker container. The node image contains systemd, containerd and the Kubernetes binaries; kubeadm bootstraps the control plane inside it. It needs only Docker, starts in under a minute and was designed for testing Kubernetes and for CI.
+kind (Kubernetes IN Docker) creates a real Kubernetes cluster by running each node as a Docker container.
+
+- The node image holds systemd, containerd and the Kubernetes programs.
+- kubeadm sets up the control plane inside that container.
+
+It needs only Docker and starts in under a minute. It was designed for testing Kubernetes and for CI.
 
 ### [basic] What are the typical uses of kind? {#uses-q}
 
-Testing manifests, Helm charts, operators and controllers against a real API; running end-to-end tests in CI with a fresh cluster per run; trying Kubernetes features such as multi-node scheduling, rollouts and disruption budgets locally; and reproducing issues on a specific Kubernetes version.
+Four main uses:
+
+1. Testing manifests, Helm charts, operators and controllers against a real Kubernetes API.
+2. Running end-to-end tests in CI, with a fresh cluster for each run.
+3. Trying Kubernetes features locally, such as multi-node scheduling, rollouts and disruption budgets.
+4. Reproducing a problem on one exact Kubernetes version.
 
 ### [basic] How do you create a multi-node kind cluster? {#multinode-q}
 
-Write a config file with the node roles (`control-plane` and several `worker` entries, optionally several control planes for HA) and run `kind create cluster --config kind-config.yaml`. Each node becomes a container named `<cluster>-control-plane`, `<cluster>-worker`, and so on.
+With a config file. List the node roles in it: one `control-plane` entry and several `worker` entries. For high availability, add several control planes.
+
+Then run `kind create cluster --config kind-config.yaml`. Each node becomes a container named `<cluster>-control-plane`, `<cluster>-worker`, and so on.
 
 ### [basic] How do you use a locally built image in kind? {#load-q}
 
-The nodes do not share your host's Docker images, so run `kind load docker-image name:tag` to copy the image into every node (or push to a local registry connected to the kind network). Use a specific tag and `imagePullPolicy: IfNotPresent`; with `latest` Kubernetes tries to pull from a registry and the Pod fails with `ErrImagePull`.
+Run `kind load docker-image name:tag`. It copies the image into every node, because the nodes do not share your laptop's Docker images. Another way is to push it to a local registry connected to the kind network.
+
+Use a fixed tag and `imagePullPolicy: IfNotPresent`. With `latest`, Kubernetes tries to pull from a registry and the Pod fails with `ErrImagePull`.
 
 ### [intermediate] How do you access a service running in kind from your browser? {#access-q}
 
-For a quick check use `kubectl port-forward`. For ingress-like access create the cluster with `extraPortMappings` for ports 80 and 443 on a node labelled `ingress-ready=true`, install ingress-nginx and use Ingress rules with local hostnames. NodePort services also work through a port mapping. LoadBalancer services need MetalLB or cloud-provider-kind.
+It depends on what you need:
+
+- **A quick check:** use `kubectl port-forward`.
+- **Ingress:** create the cluster with `extraPortMappings` for ports 80 and 443 on a node labelled `ingress-ready=true`. Install ingress-nginx and write Ingress rules with local host names.
+- **NodePort:** add a port mapping for that port.
+- **LoadBalancer:** install MetalLB or cloud-provider-kind.
 
 ### [intermediate] Why does a LoadBalancer Service stay in Pending on kind? {#lb-q}
 
-LoadBalancer Services are fulfilled by a cloud controller that creates an external load balancer, and kind has none. Install MetalLB (give it an address range from the Docker network) or run cloud-provider-kind, which assigns external IPs and forwards traffic from your host.
+Because kind has no cloud controller. In the cloud, a cloud controller sees a LoadBalancer Service and creates an external load balancer for it.
+
+The fix is one of two tools:
+
+- **MetalLB.** Give it a range of addresses from the Docker network.
+- **cloud-provider-kind.** It gives out external IPs and forwards traffic from your machine.
 
 ### [intermediate] What is the difference between kind and minikube? {#vs-minikube-q}
 
-kind runs nodes as containers (Docker only), is very fast, supports multi-node and HA easily and is built for tests and CI, but gives you a bare cluster. minikube runs the cluster in a VM or container through drivers and bundles addons (ingress, dashboard, metrics-server, registry, tunnel) with a friendlier developer experience, at a higher resource cost. Both run real Kubernetes.
+Both run real Kubernetes. They are built for different jobs.
+
+- **kind** runs nodes as containers (Docker only). It is very fast, and multi-node and high-availability clusters are easy. It is built for tests and CI, but it gives you a bare cluster.
+- **minikube** runs the cluster in a VM or a container through drivers. It comes with addons such as ingress, dashboard, metrics-server, registry and tunnel. It is friendlier for developers, but it uses more resources.
 
 ### [intermediate] How would you use kind in a CI pipeline? {#ci-q}
 
-Start a cluster with a CI action (for example `helm/kind-action`) pinned to the production Kubernetes version, build the image in the job and `kind load` it, install the Helm chart or manifests and wait for readiness, run smoke and end-to-end tests, export logs on failure, and let the runner discard the cluster. It validates manifests, probes, configuration and rollouts that unit tests cannot.
+Create a fresh cluster for each run, deploy into it, test, and throw it away. The steps:
+
+1. Start a cluster with a CI action such as `helm/kind-action`, pinned to the production Kubernetes version.
+2. Build the image in the job and `kind load` it.
+3. Install the Helm chart or manifests, and wait until the Pods are ready.
+4. Run smoke tests and end-to-end tests.
+5. Export the logs if a step fails.
+6. Let the runner throw the cluster away.
+
+This checks the manifests, probes, configuration and rollouts, which unit tests cannot.
 
 ### [intermediate] How does persistent storage behave in kind? {#storage-q}
 
-The default StorageClass uses a local-path provisioner that creates a directory on the node where the Pod is scheduled. Data persists across Pod restarts on that node, but is lost when the cluster is deleted, and a Pod rescheduled to another node does not find its data. It is enough to test PVC usage and StatefulSets, not storage failover.
+It is a folder on one node. The default StorageClass uses a local-path provisioner, which creates a folder on the node where the Pod runs.
+
+- The data survives Pod restarts on that node.
+- The data is lost when you delete the cluster.
+- If the Pod moves to another node, it does not find its data.
+
+This is enough to test PVCs and StatefulSets. It is not enough to test storage failover.
 
 ### [intermediate] What are the limitations of kind? {#limits-q}
 
-It is not a production platform: single host, no cloud load balancers or storage, results depend on your machine's resources, and the project is still version 0.x. Network policies need a CNI that enforces them. For performance or multi-region behaviour you need a real cluster.
+It is not a production platform. The main limits:
+
+- It runs on one host.
+- It has no cloud load balancers or cloud storage.
+- Its results depend on your machine's resources.
+- The project is still version 0.x.
+- Network policies need a CNI that enforces them.
+
+To test performance or multi-region behaviour, you need a real cluster.
 
 ### [deep] How would you test a node failure and a PodDisruptionBudget with kind? {#drain-q}
 
-Create a cluster with several workers and a Deployment with replicas spread by `topologySpreadConstraints`, plus a `PodDisruptionBudget` with `minAvailable: 2`. Run `kubectl drain kind-worker --ignore-daemonsets --delete-emptydir-data` and watch evictions respect the budget and Pods reschedule on other nodes; `docker stop kind-worker` simulates an abrupt node loss and shows how long Kubernetes takes to mark the node `NotReady` and replace Pods.
+Create a cluster with several workers, then drain one node and stop another.
+
+1. Create a Deployment whose replicas are spread across nodes with `topologySpreadConstraints`.
+2. Add a `PodDisruptionBudget` with `minAvailable: 2`.
+3. Run `kubectl drain kind-worker --ignore-daemonsets --delete-emptydir-data`. Watch the evictions respect the budget, and watch the Pods move to other nodes.
+4. Run `docker stop kind-worker` to simulate a sudden node loss. You see how long Kubernetes takes to mark the node `NotReady` and replace its Pods.
 
 ### [deep] Why does the kind node image version matter? {#node-image-q}
 
-The node image fixes the Kubernetes version (and the containerd version) of the cluster. Testing on a different minor version than production can hide removed APIs or changed defaults. Pin `kindest/node:vX.Y.Z` to production's version, and test upgrades by running two clusters of different versions.
+Because the node image fixes the Kubernetes version (and the containerd version) of the cluster.
+
+If you test on a different minor version than production, you may miss APIs that were removed or defaults that changed. So pin `kindest/node:vX.Y.Z` to the production version. To test an upgrade, run two clusters with different versions.
 
 ### [coding] Write a kind config with one control plane, two workers and ports 80 and 443 published. {#coding-config}
 
@@ -258,7 +344,11 @@ nodes:
   - role: worker
 ```
 
-Explain that the control plane is labelled so an ingress controller can run there, the port mappings forward host ports 80 and 443 to it, and the two workers allow scheduling and drain experiments.
+What to explain:
+
+- The control plane has the label `ingress-ready=true`, so an ingress controller can run there.
+- The port mappings forward ports 80 and 443 on your machine to that node.
+- The two workers let you try scheduling and drains.
 
 ### [coding] Deploy a locally built Spring Boot image to kind and call it. {#coding-deploy}
 
@@ -273,4 +363,8 @@ kubectl port-forward svc/payments 8080:80 &
 curl http://localhost:8080/actuator/health
 ```
 
-Explain that `kind load` makes the image available to the nodes, the fixed tag plus `IfNotPresent` prevents a registry pull, and `port-forward` provides access without an ingress.
+What to explain:
+
+- `kind load` makes the image available to the nodes.
+- The fixed tag plus `IfNotPresent` stops a registry pull.
+- `port-forward` gives access without an ingress.

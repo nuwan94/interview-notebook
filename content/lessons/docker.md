@@ -6,39 +6,43 @@ summary: What a container really is, image layers and caching, writing a good Do
 tags: [Docker, Containers, DevOps]
 order: 42
 topic: Containers / Docker
-updated: 2026-11-13
+updated: 2026-11-30
 subnav: true
 ---
 
-Every modern Java or Spring Boot service ships as a container image, so an interviewer will ask what an image is, how layers and caching work, how you would write a Dockerfile for a Spring Boot app, and what goes wrong with the JVM in a container. The next lesson, [Kubernetes](lesson:kubernetes), runs these images at scale; the services themselves come from [Spring Boot](lesson:spring-boot) and the [microservice patterns](lesson:microservice-patterns). Play the four scenes: image layers and cache, image versus container, networking and Compose, and multi-stage builds.
+Almost every Java or Spring Boot service ships as a container image. So interviewers ask what an image is, how layers and caching work, how you would write a Dockerfile for a Spring Boot app, and what goes wrong with the JVM inside a container. The next lesson, [Kubernetes](lesson:kubernetes), runs these images at scale. The services themselves come from [Spring Boot](lesson:spring-boot) and the [microservice patterns](lesson:microservice-patterns). Play the four scenes: image layers and cache, image versus container, networking and Compose, and multi-stage builds.
 
 ```demo
 name: docker-walk
 ```
 
-> **One sentence to remember:** *an image is an immutable, layered package of your app and its file system; a container is a running process started from an image with a thin writable layer, isolated by namespaces and limited by cgroups; build small, cache-friendly, non-root images and keep data in volumes.*
+> **One sentence to remember:** *An image is a read-only package of your app, and a container is a running copy of it, so build small images, order the Dockerfile for the cache, and keep data in volumes.*
 
 ## What a container is {#container}
 
-A container is **not a small virtual machine**. It is an ordinary Linux process (or group of processes) that the kernel isolates:
+A container is **not a small virtual machine**. It is an ordinary Linux process, or a small group of processes, that the kernel keeps apart from everything else. Three kernel features do the work:
 
 | Mechanism | What it does |
 | --- | --- |
-| **namespaces** | give the process its own view of process ids, network, mounts, hostname, users |
-| **cgroups** | limit and account for CPU, memory and I/O |
-| **union file system** (overlayfs) | stacks read-only image layers with a writable layer |
+| **namespaces** | Give the process its own view of process ids, network, mounts, hostname and users. |
+| **cgroups** | Limit and count how much CPU, memory and disk I/O the process uses. |
+| **union file system** (overlayfs) | Stacks the read-only image layers and adds one writable layer on top. |
+
+A virtual machine and a container compare like this:
 
 | | Virtual machine | Container |
 | --- | --- | --- |
-| Isolation | own kernel, hypervisor | shared host kernel, namespaces |
-| Start time | seconds to minutes | milliseconds to seconds |
-| Size | GBs | MBs |
-| Overhead | high | low |
-| Isolation strength | stronger | weaker (kernel is shared) |
+| Isolation | It has its own kernel, run by a hypervisor. | It shares the host kernel and is walled off by namespaces. |
+| Start time | Seconds to minutes. | Milliseconds to seconds. |
+| Size | Gigabytes. | Megabytes. |
+| Overhead | High. | Low. |
+| Isolation strength | Stronger. | Weaker, because the kernel is shared. |
 
 ## Images, layers and registries {#images}
 
-An image is built from **layers**; each layer is a read-only diff. Layers are content-addressed (sha256), cached and shared between images. An image is referenced as `registry/repository:tag` (for example `eclipse-temurin:21-jre`) or, unambiguously, by **digest** (`@sha256:...`). Tags are mutable (`latest` can point to anything tomorrow); digests are not, so pin a digest for reproducible production builds.
+An image is built from **layers**. Each layer is a read-only set of file changes. A layer is named by the hash of its content (sha256), so Docker can cache it and share it between images.
+
+An image is named `registry/repository:tag`, for example `eclipse-temurin:21-jre`. You can also name it by its **digest** (`@sha256:...`). A tag can be moved: `latest` may point to a different image tomorrow. A digest never changes. So pin a digest when you need the same build every time in production.
 
 ## The Dockerfile {#dockerfile}
 
@@ -60,30 +64,46 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 ```
 
-| Instruction | Purpose | Notes |
+Each instruction does one job:
+
+| Instruction | What it does | Notes |
 | --- | --- | --- |
-| `FROM` | base image (starts a stage) | pick small, maintained images (`-jre`, `-slim`, distroless) |
-| `WORKDIR` | working directory | creates it if missing |
-| `COPY` / `ADD` | copy files in | prefer `COPY`; `ADD` also fetches URLs and unpacks archives |
-| `RUN` | execute during build, creates a layer | chain related commands, clean caches in the same `RUN` |
-| `ENV` | environment variable, in image and at run time | not for secrets |
-| `ARG` | build-time variable only | visible in image history, not for secrets |
-| `EXPOSE` | documents the port | does **not** publish it |
-| `USER` | user to run as | use a non-root user |
-| `HEALTHCHECK` | command that reports health | Kubernetes uses its own probes |
-| `ENTRYPOINT` / `CMD` | what runs at start | use the **exec form** (JSON array) |
+| `FROM` | Picks the base image and starts a stage. | Pick small, maintained images such as `-jre`, `-slim` or distroless. |
+| `WORKDIR` | Sets the working folder. | It creates the folder if it is missing. |
+| `COPY` / `ADD` | Copies files into the image. | Prefer `COPY`. `ADD` can also download URLs and unpack archives. |
+| `RUN` | Runs a command while building and makes a layer. | Chain related commands and clean caches in the same `RUN`. |
+| `ENV` | Sets an environment variable, in the image and at run time. | Do not use it for secrets. |
+| `ARG` | Sets a variable for the build only. | It shows in the image history, so do not use it for secrets. |
+| `EXPOSE` | Documents the port the app listens on. | It does **not** publish the port. |
+| `USER` | Sets the user the app runs as. | Use a user that is not root. |
+| `HEALTHCHECK` | Gives Docker a command that reports health. | Kubernetes ignores it and uses its own probes. |
+| `ENTRYPOINT` / `CMD` | Sets what runs at start. | Use the **exec form**, which is a JSON array. |
 
-**CMD versus ENTRYPOINT:** `ENTRYPOINT` is the fixed executable; `CMD` is its default arguments, overridden by arguments to `docker run`. For a service: `ENTRYPOINT ["java", "-jar", "app.jar"]`.
+**CMD and ENTRYPOINT.** `ENTRYPOINT` is the program that always runs. `CMD` gives it default arguments, and arguments to `docker run` replace them. For a service, write `ENTRYPOINT ["java", "-jar", "app.jar"]`.
 
-**Shell form versus exec form:** `CMD java -jar app.jar` runs through `/bin/sh -c`, so the shell is PID 1 and may not forward `SIGTERM` to the JVM; `CMD ["java", "-jar", "app.jar"]` makes the JVM PID 1 so it shuts down gracefully.
+**Shell form and exec form.** `CMD java -jar app.jar` runs through `/bin/sh -c`, so the shell becomes PID 1 and may not pass `SIGTERM` on to the JVM. `CMD ["java", "-jar", "app.jar"]` makes the JVM itself PID 1, so it can shut down cleanly.
 
 ## Layer caching {#caching}
 
-Docker reuses cached layers until the first instruction whose inputs changed, then rebuilds everything after it. Order instructions from **least to most frequently changing**: base image, system packages, dependency descriptors (`pom.xml`), dependency download, then your source. Add a `.dockerignore` (`target/`, `.git`, `.env`) so the build context is small and irrelevant changes do not bust the cache.
+Docker reuses a cached layer until it meets the first instruction whose inputs changed. From there it rebuilds every later layer. So list the instructions from the one that changes least to the one that changes most:
+
+1. The base image.
+2. System packages.
+3. The dependency file (`pom.xml`).
+4. The dependency download.
+5. Your source code.
+
+Add a `.dockerignore` with `target/`, `.git` and `.env`. It keeps the build context small, and files you do not need cannot break the cache.
 
 ## Multi-stage builds {#multistage}
 
-Use a first stage with the full JDK and Maven to build, and a second, small stage that copies only the artefact. The result is smaller, faster to pull, has fewer vulnerabilities and does not contain your source or build tools. Spring Boot alternatives: `./mvnw spring-boot:build-image` (Cloud Native Buildpacks, no Dockerfile), **layered jars** (`java -Djarmode=tools extract --layers`, dependencies in their own cached layer) and **Jib** (builds without a Docker daemon).
+A multi-stage build uses two stages. The first stage has the full JDK and Maven, and it builds the jar. The second stage is small, and it copies only the jar. The final image is smaller, pulls faster, has fewer known vulnerabilities and holds no source code or build tools.
+
+Spring Boot gives you three other ways to build an image:
+
+- `./mvnw spring-boot:build-image` uses Cloud Native Buildpacks and needs no Dockerfile.
+- **Layered jars** (`java -Djarmode=tools extract --layers`) put the dependencies in their own cached layer.
+- **Jib** builds an image without a Docker daemon.
 
 ## Running containers {#running}
 
@@ -98,31 +118,31 @@ docker stop payments        # SIGTERM, then SIGKILL after 10 s
 docker rm payments
 ```
 
-`docker stop` sends `SIGTERM` and then `SIGKILL` after a grace period; `docker kill` sends `SIGKILL` immediately. A container lives as long as its main process; if PID 1 exits, the container stops.
+`docker stop` sends `SIGTERM`, waits for a grace period, and then sends `SIGKILL`. `docker kill` sends `SIGKILL` at once. A container lives only as long as its main process. When PID 1 exits, the container stops.
 
 ## Storage {#storage}
 
-| Type | Where | Survives `docker rm`? | Use |
+| Type | Where it lives | Survives `docker rm`? | Use it for |
 | --- | --- | --- | --- |
-| writable layer | inside the container | no | scratch only |
-| **volume** | managed by Docker | yes | databases, persistent data |
-| **bind mount** | a host folder | yes (it is the host's) | local development (live source) |
-| **tmpfs** | memory | no | temporary secrets, caches |
+| writable layer | Inside the container. | No. | Scratch files only. |
+| **volume** | In storage that Docker manages. | Yes. | Databases and other data you keep. |
+| **bind mount** | A folder on the host. | Yes, because the folder belongs to the host. | Local development, so you see your source live. |
+| **tmpfs** | In memory. | No. | Temporary secrets and caches. |
 
 ## Networking {#networking}
 
-| Driver | Behaviour |
+| Driver | How it behaves |
 | --- | --- |
-| `bridge` (default) | private network on the host; containers get internal IPs; publish ports with `-p host:container` |
-| user-defined bridge / Compose network | adds automatic DNS: containers reach each other **by name** |
-| `host` | shares the host network stack (no isolation, no port mapping) |
-| `none` | no networking |
+| `bridge` (default) | A private network on the host. Containers get internal IPs. You publish ports with `-p host:container`. |
+| user-defined bridge or Compose network | Adds DNS, so containers reach each other **by name**. |
+| `host` | The container uses the host network directly. There is no isolation and no port mapping. |
+| `none` | The container has no network. |
 
-Inside a container `localhost` is the container itself, so an app talks to its database at `db:5432` (the service name), not `localhost:5432`. Only ports you publish with `-p` are reachable from outside the Docker host.
+Inside a container, `localhost` means the container itself. So an app reaches its database at `db:5432`, using the service name, and not at `localhost:5432`. Only the ports you publish with `-p` can be reached from outside the Docker host.
 
 ## Docker Compose {#compose}
 
-Compose describes a multi-container application in `compose.yaml` and starts it with one command.
+Compose describes a multi-container app in one `compose.yaml` file and starts it with one command.
 
 ```yaml
 services:
@@ -146,23 +166,25 @@ volumes:
   pgdata:
 ```
 
-`docker compose up -d`, `docker compose logs -f app`, `docker compose down` (add `-v` to delete volumes). `depends_on` alone only orders startup; use `condition: service_healthy` or make the app retry. Compose is for local development and tests; production uses an orchestrator ([Kubernetes](lesson:kubernetes)).
+The everyday commands are `docker compose up -d`, `docker compose logs -f app` and `docker compose down`. Add `-v` to `down` to delete the volumes too.
+
+`depends_on` on its own only sets the start order. To wait until the database is ready, use `condition: service_healthy`, or make the app retry its connection. Compose is for local development and tests. Production uses an orchestrator such as [Kubernetes](lesson:kubernetes).
 
 ## The JVM in a container {#jvm}
 
-- Modern JVMs (Java 10+, and 8u191+) are **container-aware**: they read the cgroup memory and CPU limits instead of the host's.
-- Set heap by **percentage**: `-XX:MaxRAMPercentage=75`. A heap equal to the whole limit leaves no room for **non-heap memory** (metaspace, thread stacks, direct buffers, code cache), so the kernel kills the container: `OOMKilled`, exit code **137**.
-- CPU limits decide how many processors the JVM sees (`availableProcessors`), which sizes GC and common thread pools; a limit under 1 CPU can make the JVM pick the serial collector.
-- Startup is slow compared with native apps: consider class data sharing, layered jars, and [native images](lesson:spring-boot-3).
-- Log to **stdout and stderr**, not files; the platform collects them.
+- Modern JVMs (Java 10 and later, and 8u191 and later) are **container-aware**. They read the memory and CPU limits of the cgroup and ignore the size of the host.
+- Set the heap as a **percentage**: `-XX:MaxRAMPercentage=75`. If the heap takes the whole limit, nothing is left for **non-heap memory**: metaspace, thread stacks, direct buffers and the code cache. Then the kernel kills the container. This is `OOMKilled`, exit code **137**.
+- The CPU limit decides how many processors the JVM sees (`availableProcessors`). That number sizes the garbage collector and the common thread pools. With a limit under 1 CPU, the JVM can pick the serial collector.
+- A JVM starts slowly compared with a native app. You can use class data sharing, layered jars or [native images](lesson:spring-boot-3).
+- Log to **stdout and stderr**, not to files. The platform collects those streams.
 
 ## Image security {#security}
 
-- Run as a **non-root** user; add `--read-only` and drop capabilities where possible.
-- Use minimal, maintained base images (JRE-only, distroless) and **pin versions or digests**.
-- **Never put secrets** in the image, `ENV`, `ARG` or layers (they stay in history); inject them at run time.
-- Scan images for vulnerabilities in CI (Trivy, Grype) and rebuild regularly.
-- Use multi-stage builds so compilers and source are not shipped.
+- Run as a user that is **not root**. Add `--read-only` and drop Linux capabilities where you can.
+- Use small, maintained base images, such as JRE-only or distroless. **Pin versions or digests.**
+- **Never put secrets** in the image, in `ENV`, in `ARG` or in a layer. They stay in the history. Give them to the container at run time.
+- Scan images for known vulnerabilities in CI with a tool such as Trivy or Grype, and rebuild often.
+- Use multi-stage builds, so compilers and source code do not ship.
 
 Try it in the lab: [Dockerfile layers, the build cache and multi-stage builds](lab:docker-layers-cache).
 
@@ -184,103 +206,224 @@ Try it in the lab: [Dockerfile layers, the build cache and multi-stage builds](l
 
 ### [basic] What is Docker and what problem does it solve? {#what-is-docker}
 
-A platform for packaging an application with its dependencies into an image that runs the same way on a laptop, in CI and in production. It removes "works on my machine" problems, makes deployments repeatable, and lets many isolated services share one host efficiently.
+Docker packs an app and everything it needs into an image. That image runs the same way on a laptop, in CI and in production.
+
+- It ends "works on my machine" problems.
+- It makes deployments repeatable.
+- Many isolated services can share one host cheaply.
 
 ### [basic] What is the difference between an image and a container? {#image-vs-container}
 
-An image is an immutable, layered template (the file system and metadata). A container is a running instance of an image: a process with a thin writable layer on top. You can start many containers from one image; deleting a container does not delete the image.
+An image is a read-only template. A container is a running copy of it.
+
+- The image holds the file system and the settings. It never changes.
+- The container is a process with a thin writable layer on top of the image.
+- You can start many containers from one image.
+- Deleting a container does not delete the image.
 
 ### [basic] What is the difference between a container and a virtual machine? {#container-vs-vm}
 
-A VM virtualises hardware and runs its own full OS kernel on a hypervisor. A container shares the host kernel and is isolated with namespaces and cgroups, so it starts in seconds, uses less memory and is smaller, but is isolated less strongly than a VM.
+A virtual machine runs its own operating system. A container shares the host kernel.
+
+- A VM virtualises the hardware and runs a full kernel on a hypervisor.
+- A container is walled off with namespaces and cgroups.
+- So a container starts in seconds, uses less memory and is smaller.
+- The wall around a container is thinner, so its isolation is weaker than a VM's.
 
 ### [basic] What are Docker layers and why do they matter? {#layers-q}
 
-Each file-system-changing instruction creates a read-only layer identified by a hash. Layers are cached and shared between images, which makes builds and pulls fast and storage efficient. Instruction order therefore determines how much is rebuilt after a change.
+A layer is a read-only set of file changes. Every instruction that changes files creates one, and a hash names it.
+
+- Docker caches layers and shares them between images.
+- So builds and pulls are fast, and storage is used well.
+- The order of the instructions decides how much is rebuilt after a change.
 
 ### [basic] What is the difference between CMD and ENTRYPOINT? {#cmd-vs-entrypoint}
 
-`ENTRYPOINT` defines the executable that always runs; `CMD` supplies default arguments (or a default command if there is no entrypoint) and is replaced by arguments given to `docker run`. Typical service: `ENTRYPOINT ["java", "-jar", "app.jar"]` and optionally `CMD` for default flags.
+`ENTRYPOINT` is the program that always runs. `CMD` is its default arguments.
+
+- With no entrypoint, `CMD` is the default command.
+- Arguments to `docker run` replace `CMD`, but not `ENTRYPOINT`.
+- A typical service uses `ENTRYPOINT ["java", "-jar", "app.jar"]`, and `CMD` only for default flags.
 
 ### [basic] What is the difference between COPY and ADD? {#copy-vs-add}
 
-`COPY` copies local files into the image. `ADD` does the same and can also download a URL and auto-extract local tar archives, which makes it less predictable. Use `COPY` unless you need those extras.
+`COPY` only copies local files. `ADD` copies too, and it can also do two extra things.
+
+- It can download a URL.
+- It can unpack a local tar archive.
+
+Those extras make `ADD` less predictable, so use `COPY` unless you need them.
 
 ### [basic] Does EXPOSE publish a port? {#expose}
 
-No. `EXPOSE` only documents which port the container listens on. To make it reachable from the host you publish it with `-p 8080:8080` (or `-P`) at run time, or `ports:` in Compose.
+No. `EXPOSE` only documents which port the container listens on.
+
+- To reach the port from the host, publish it at run time with `-p 8080:8080` (or `-P`).
+- In Compose, use `ports:`.
 
 ### [basic] How do you persist data from a container? {#persist}
 
-Use a **volume** (`-v pgdata:/var/lib/postgresql/data`) or a bind mount. The container's writable layer is deleted with the container, so data written there is lost.
+Use a **volume** (`-v pgdata:/var/lib/postgresql/data`) or a bind mount. The writable layer is deleted together with the container, so anything written there is lost.
 
 ### [basic] What is the difference between a volume and a bind mount? {#volume-vs-bind}
 
-A volume is created and managed by Docker in its own storage area, independent of the host directory layout, and is the preferred way to persist data. A bind mount maps an existing host path into the container, convenient for development but tied to the host's structure and permissions.
+A volume is managed by Docker. A bind mount is a folder on the host.
+
+- A volume lives in Docker's own storage and does not depend on the host folder layout. It is the preferred way to keep data.
+- A bind mount maps an existing host path into the container. It is handy for development, but it depends on the host's folders and permissions.
 
 ### [basic] What is Docker Compose? {#what-is-compose}
 
-A tool and YAML format for defining and running several containers (services, networks, volumes) together, for example an app, a database and a cache, with `docker compose up`. Good for local development and integration tests, not a production orchestrator.
+Compose is a tool and a YAML format that starts several containers together. For example, it can run an app, a database and a cache with one `docker compose up`. It suits local development and integration tests. It is not a production orchestrator.
 
 ### [intermediate] How does Docker's build cache work, and how do you write a cache-friendly Dockerfile? {#cache-friendly}
 
-A layer is reused if the instruction and its inputs (including copied file contents) are unchanged and every layer before it was reused. Put rarely-changing steps first: base image, dependency descriptor, dependency download, then source copy and build. Use `.dockerignore`, chain `RUN` commands that belong together, and use BuildKit cache mounts for package caches.
+Docker reuses a layer when the instruction and its inputs are unchanged, and every layer before it was reused. Inputs include the contents of copied files.
+
+To write a cache-friendly Dockerfile:
+
+1. Put the steps that rarely change first: the base image, the dependency file, the dependency download.
+2. Copy your source and build last.
+3. Add a `.dockerignore`.
+4. Chain `RUN` commands that belong together.
+5. Use BuildKit cache mounts for package caches.
 
 ### [intermediate] What is a multi-stage build and why use it? {#multistage-q}
 
-A Dockerfile with several `FROM` stages: an early stage builds with heavy tools (JDK, Maven), and the final stage copies only the artefacts (`COPY --from=build ...`) onto a small runtime image. Benefits: smaller images, faster pulls, fewer vulnerabilities, no source or build secrets in the final image.
+A multi-stage build is a Dockerfile with several `FROM` lines. An early stage builds with heavy tools such as the JDK and Maven. The last stage copies only the result (`COPY --from=build ...`) onto a small runtime image.
+
+The benefits are:
+
+- A smaller image.
+- Faster pulls.
+- Fewer vulnerabilities.
+- No source code or build secrets in the final image.
 
 ### [intermediate] Why use the exec form of CMD or ENTRYPOINT? {#exec-form}
 
-In shell form (`CMD java -jar app.jar`) Docker starts `/bin/sh -c ...`, so the shell is PID 1 and may not pass `SIGTERM` to the JVM; the app is killed after the grace period without shutting down cleanly. In exec form (`["java", "-jar", "app.jar"]`) the JVM is PID 1 and receives signals, so Spring Boot's graceful shutdown works.
+With the exec form, the JVM receives stop signals. With the shell form, it does not.
+
+- In shell form (`CMD java -jar app.jar`), Docker starts `/bin/sh -c ...`. The shell is PID 1 and may not pass `SIGTERM` on. After the grace period, the app is killed with no clean shutdown.
+- In exec form (`["java", "-jar", "app.jar"]`), the JVM is PID 1 and gets the signals. So Spring Boot's graceful shutdown works.
 
 ### [intermediate] How do containers on the same host talk to each other? {#container-networking}
 
-On a user-defined bridge network (and in Compose) Docker provides DNS, so containers address each other by service or container name (`db:5432`). On the default bridge you would need IPs or legacy links. `localhost` inside a container refers to the container itself, so using it for another service is a common mistake.
+They talk by name over a user-defined network.
+
+- On a user-defined bridge network, and in Compose, Docker provides DNS. A container reaches another one by its service or container name, such as `db:5432`.
+- On the default bridge, you would need IP addresses or old-style links.
+- `localhost` inside a container means the container itself. Using it to reach another service is a common mistake.
 
 ### [intermediate] A container exits immediately after start. How do you debug it? {#debug-exit}
 
-`docker ps -a` to see the exit code, `docker logs <name>` for output, `docker inspect` for configuration. Typical causes: the main process finished or crashed, a missing environment variable or config, a wrong `CMD`, the process running as a background daemon (a container lives only as long as PID 1), or a permission problem for the non-root user. Override the entrypoint (`--entrypoint sh`) to explore the image.
+Start with three commands:
+
+1. `docker ps -a` shows the exit code.
+2. `docker logs <name>` shows the output.
+3. `docker inspect` shows the configuration.
+
+The usual causes are:
+
+- The main process finished or crashed.
+- A setting or environment variable is missing.
+- The `CMD` is wrong.
+- The process went to the background as a daemon. A container lives only as long as PID 1.
+- The non-root user lacks a permission.
+
+Override the entrypoint with `--entrypoint sh` to explore the image.
 
 ### [intermediate] Why does a Java app get OOMKilled although -Xmx is below the container limit? {#oomkilled}
 
-The JVM uses more than heap: metaspace, thread stacks, direct and mapped buffers, code cache, GC structures and native libraries. If heap plus non-heap exceeds the cgroup memory limit, the kernel's OOM killer ends the process (exit code 137). Use `-XX:MaxRAMPercentage` (commonly 50 to 75), leave headroom, and monitor non-heap memory.
+The JVM uses more memory than the heap: metaspace, thread stacks, direct and mapped buffers, the code cache, garbage collector structures and native libraries. If the heap plus all of that goes over the cgroup limit, the kernel's OOM killer ends the process. The exit code is 137.
+
+To prevent it:
+
+- Use `-XX:MaxRAMPercentage`, commonly 50 to 75.
+- Leave headroom.
+- Watch the non-heap memory.
 
 ### [intermediate] How do you keep secrets out of a Docker image? {#secrets}
 
-Never bake them into `ENV`, `ARG`, copied files or any layer, because layers keep history and can be pulled by anyone with image access. Provide them at run time: environment variables from the orchestrator's secret store, mounted secret files, or BuildKit secret mounts (`RUN --mount=type=secret`) for build-time needs. Add `.env` to `.dockerignore`.
+Never put them in `ENV`, `ARG`, copied files or any layer. Layers keep history, and anyone who can pull the image can read it.
+
+Give secrets to the container at run time instead:
+
+- Environment variables from the orchestrator's secret store.
+- Mounted secret files.
+- BuildKit secret mounts (`RUN --mount=type=secret`) when the build needs one.
+
+Also add `.env` to `.dockerignore`.
 
 ### [intermediate] What is the difference between ARG and ENV? {#arg-vs-env}
 
-`ARG` exists only during the build and is not available to the running container (but is visible in `docker history`). `ENV` is stored in the image and set in every container started from it. Neither is suitable for secrets.
+`ARG` lives only during the build. The running container does not have it, but it is visible in `docker history`. `ENV` is stored in the image and is set in every container started from it. Neither is safe for secrets.
 
 ### [intermediate] What does depends_on do in Compose, and what does it not do? {#depends-on}
 
-It controls start order only. It does not wait for the dependency to be **ready**. Use a `healthcheck` with `depends_on: condition: service_healthy`, or make the application retry its connection on startup.
+It sets the start order and nothing more. It does not wait for the dependency to be **ready**.
+
+To wait for readiness, add a `healthcheck` and use `depends_on` with `condition: service_healthy`. Or make the app retry its connection on startup.
 
 ### [intermediate] What is the difference between docker stop and docker kill? {#stop-vs-kill}
 
-`stop` sends `SIGTERM`, waits (10 s by default), then `SIGKILL`. `kill` sends `SIGKILL` immediately (or another signal with `-s`). Prefer `stop` so the application can finish in-flight work.
+`stop` is polite and `kill` is not.
+
+- `stop` sends `SIGTERM`, waits (10 seconds by default), then sends `SIGKILL`.
+- `kill` sends `SIGKILL` at once, or another signal if you pass `-s`.
+
+Prefer `stop`, so the app can finish the work it is doing.
 
 ### [deep] How do namespaces and cgroups provide container isolation? {#namespaces-cgroups}
 
-Namespaces give a process its own view of system resources (PID, network, mount, UTS, IPC, user). Cgroups limit and meter what it can consume (CPU, memory, I/O, pids). Together with a layered root file system they create the illusion of a separate machine while all containers share one kernel, which is also why a kernel vulnerability can affect all of them.
+Namespaces control what a process can see. Cgroups control what it can use.
+
+- A namespace gives the process its own view of one kind of resource: PIDs, network, mounts, hostname (UTS), IPC and users.
+- A cgroup limits and counts CPU, memory, I/O and the number of processes.
+- With a layered root file system, these make a process look like a separate machine.
+- All containers still share one kernel. So a kernel vulnerability can affect all of them.
 
 ### [deep] How does the overlay file system implement layers and copy-on-write? {#overlayfs}
 
-The read-only image layers are merged with a writable upper layer into one view. Reading a file finds it in the topmost layer containing it. Writing to a file from a lower layer first copies it up into the writable layer (copy-on-write), and deleting writes a "whiteout" marker. That is why large writes to the container layer are slow and why the layer vanishes with the container.
+It merges the read-only image layers and one writable top layer into a single view.
+
+- A read finds the file in the highest layer that has it.
+- A write to a file from a lower layer first copies the file up into the writable layer. This is copy-on-write.
+- A delete writes a "whiteout" marker. The lower file is still there but hidden.
+- So heavy writes to the container layer are slow, and the layer disappears with the container.
 
 ### [deep] What makes a container image reproducible, and what undermines it? {#reproducible}
 
-Pinning base images by digest, locking dependency versions, deterministic build steps and no network fetches of floating versions. `latest` tags, `apt-get install` without versions, timestamps and unpinned plugins make two builds of the same Dockerfile differ.
+An image is reproducible when the same Dockerfile gives the same result every time.
+
+What helps:
+
+- Pin base images by digest.
+- Lock dependency versions.
+- Use deterministic build steps.
+- Avoid fetching floating versions from the network.
+
+What breaks it: `latest` tags, `apt-get install` with no versions, timestamps and unpinned plugins.
 
 ### [deep] What risks come from running a container as root? {#root-risk}
 
-If the app is compromised, the attacker has root inside the container and, with a kernel exploit, a misconfigured mount or extra capabilities (`--privileged`, the Docker socket), a path to the host. Run as a non-root user, set a read-only root file system, drop capabilities and never mount `/var/run/docker.sock` into an application container.
+If the app is hacked, the attacker is root inside the container. Add a kernel exploit, a bad mount or extra capabilities (`--privileged`, the Docker socket), and there is a path to the host.
+
+To lower the risk:
+
+- Run as a non-root user.
+- Make the root file system read-only.
+- Drop capabilities.
+- Never mount `/var/run/docker.sock` into an app container.
 
 ### [deep] What are the trade-offs of JVM images: JRE, distroless, jlink and native image? {#jvm-images}
 
-A JRE image is the simple default. Distroless images have no shell or package manager, so a smaller attack surface but harder debugging. `jlink` builds a trimmed runtime with only the needed modules. A GraalVM native image starts in milliseconds with low memory but has longer builds, reflection limits and different peak performance ([Boot 3 and Spring 6](lesson:spring-boot-3)).
+Each option trades size and speed against ease of use.
+
+- A JRE image is the simple default.
+- A distroless image has no shell and no package manager. The attack surface is smaller, but debugging is harder.
+- `jlink` builds a trimmed runtime with only the modules you need.
+- A GraalVM native image starts in milliseconds and uses little memory. But it builds slowly, limits reflection and has different peak performance ([Boot 3 and Spring 6](lesson:spring-boot-3)).
 
 ### [coding] Write a production Dockerfile for a Spring Boot service. {#coding-dockerfile}
 
@@ -301,7 +444,14 @@ EXPOSE 8080
 ENTRYPOINT ["java", "-XX:MaxRAMPercentage=75", "-jar", "app.jar"]
 ```
 
-Points to mention: multi-stage, dependency layer cached, non-root user, exec-form entrypoint, memory set by percentage, config injected at run time.
+Explain these points:
+
+- It is multi-stage, so the final image has no JDK or Maven.
+- The dependency layer is cached, because `pom.xml` is copied before `src`.
+- It runs as a non-root user.
+- The entrypoint is in exec form.
+- Memory is set by percentage.
+- Settings are injected at run time.
 
 ### [coding] Write a Compose file for the app plus PostgreSQL with a healthcheck. {#coding-compose}
 
@@ -332,7 +482,12 @@ volumes:
   pgdata:
 ```
 
-The password comes from an environment variable or `.env` (kept out of Git), the app reaches the database as `db`, and data survives `docker compose down`.
+Explain these points:
+
+- The password comes from an environment variable or a `.env` file that stays out of Git.
+- The app reaches the database as `db`.
+- The app waits until the healthcheck passes.
+- The data survives `docker compose down`, because it is in a volume.
 
 ### [coding] This Dockerfile rebuilds slowly and the image is huge. Fix it. {#coding-fix-dockerfile}
 
@@ -344,4 +499,11 @@ RUN mvn package
 CMD java -jar target/app.jar
 ```
 
-Fixes: add a `.dockerignore`; copy `pom.xml` and run `dependency:go-offline` **before** copying `src` so dependencies are cached; use a multi-stage build and ship only the JRE and the jar; run as a non-root user; replace the shell-form `CMD` with an exec-form `ENTRYPOINT`; pin the base image version.
+Explain these fixes:
+
+- Add a `.dockerignore`.
+- Copy `pom.xml` and run `dependency:go-offline` **before** copying `src`, so the dependencies are cached.
+- Use a multi-stage build and ship only the JRE and the jar.
+- Run as a non-root user.
+- Replace the shell-form `CMD` with an exec-form `ENTRYPOINT`.
+- Pin the base image version.
