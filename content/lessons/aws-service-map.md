@@ -6,11 +6,13 @@ summary: A guided map of AWS for a Java and Spring Boot developer, the global in
 tags: [AWS, Cloud, EC2, S3, Lambda, RDS, DynamoDB, IAM, VPC, SQS]
 order: 54
 topic: Cloud / AWS
-updated: 2026-11-17
+updated: 2026-11-30
 subnav: true
 ---
 
-AWS has more than two hundred services, and nobody knows them all. The skill that interviews test is a **map**: knowing roughly twenty-five services, which category each belongs to, what problem it solves, when to pick it over its look-alike, and how they combine into a real system. This lesson is that map. Each category has a lesson of its own to follow (compute, storage, databases, networking, security, messaging and operations). Play the three scenes: a web application layer by layer, an event-driven flow, and an account structure.
+AWS has more than two hundred services, and nobody knows all of them. Interviews test a **map**. You need to know about twenty-five services. For each one, know its category, the problem it solves, when to pick it over a look-alike, and how it combines with the others in a real system.
+
+This lesson is that map. Each category has a lesson of its own to follow: compute, storage, databases, networking, security, messaging and operations. Play the three scenes: a web application layer by layer, an event-driven flow, and an account structure.
 
 ```demo
 name: aws-walk
@@ -18,194 +20,204 @@ name: aws-walk
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
 
-> **One sentence to remember:** *Learn the AWS catalogue by problem, not by name: compute runs code, storage and databases keep data, networking connects and protects, security and identity decide who may do what, messaging decouples services, and operations tools watch and deploy all of it.*
+> **One sentence to remember:** *Learn AWS by the problem each service solves, and pick the most managed service that meets the need.*
 
 ## The global infrastructure {#infrastructure}
 
-- **Regions** are separate geographic areas (`ap-southeast-1` is Singapore). Services, prices and features differ by region, and data stays in a region unless you copy it. Pick the region by latency, **data residency rules**, service availability and price.
+- **Regions** are separate geographic areas. `ap-southeast-1` is Singapore. Services, prices and features differ by region, and data stays in its region unless you copy it. Choose the region by latency, **data residency rules**, service availability and price.
 - **Availability zones (AZs)** are separate data centres in a region. A multi-AZ design survives the loss of one.
 - **Edge locations** and **regional edge caches** serve CloudFront (the CDN), Route 53 and Global Accelerator close to users.
-- **Local Zones, Wavelength and Outposts** push AWS closer to a city, a mobile network or your own data centre, for latency or for data that must stay on-premises.
-- **Global services** do not belong to one region: IAM, Route 53, CloudFront, Organizations. Most others are regional.
+- **Local Zones, Wavelength and Outposts** bring AWS closer to a city, to a mobile network or to your own data centre. They are for low latency, or for data that must stay on-premises.
+- **Global services** do not belong to one region: IAM, Route 53, CloudFront and Organizations. Most other services are regional.
 
-For the concepts behind these terms see [Cloud basics](lesson:cloud-basics#regions).
+For the concepts behind these terms, see [Cloud basics](lesson:cloud-basics#regions).
 
 ## How to read the catalogue {#reading}
 
-Every service falls into a **category**, and within a category the services differ by **how much AWS manages for you**:
+Every service falls into a **category**. Inside a category, the services differ by **how much AWS manages for you**:
 
-- **Building blocks** (EC2, EBS, VPC) give you raw infrastructure. Maximum control, maximum work.
-- **Managed services** (RDS, ElastiCache, MSK) run a known technology for you: patching, backups and failover are handled.
-- **Serverless services** (Lambda, DynamoDB, SQS, S3, Fargate) have no servers to size at all: they scale by use and are billed by use.
+- **Building blocks** (EC2, EBS, VPC) give you raw infrastructure. You get the most control and the most work.
+- **Managed services** (RDS, ElastiCache, MSK) run a known technology for you. AWS handles the patching, backups and failover.
+- **Serverless services** (Lambda, DynamoDB, SQS, S3, Fargate) have no servers for you to size. They scale by use, and you are billed by use.
 
-A useful default for a product team: **choose the most managed service that meets the requirement**, and drop down a level only when you need control it does not give.
+A useful default for a product team is to **choose the most managed service that meets the requirement**. Drop down a level only when you need control that it does not give.
 
 ## The service map {#map}
 
-The picture shows the services this lesson covers, by category. Pick a category to see only its card.
+The picture shows the services in this lesson, by category. Pick a category to see only its card.
 
 ```demo
 name: aws-map
 ```
 
-The tables below add what each service is for and its Azure and Google Cloud equivalents, so that you can talk across clouds.
+The tables below add what each service is for, and its Azure and Google Cloud equivalents, so that you can talk across clouds.
 
 ### Compute {#compute}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **EC2** | virtual machines | full control, lift and shift, special hardware | Virtual Machines / Compute Engine |
-| **Auto Scaling** | adds and removes EC2 instances by policy | elastic fleets behind a load balancer | VM Scale Sets / Managed Instance Groups |
-| **Lambda** | functions run on events, billed per call | event handlers, glue, light APIs | Functions / Cloud Functions |
-| **ECS** | AWS's own container orchestrator | containers with the least overhead | Container Apps / Cloud Run |
-| **EKS** | managed Kubernetes | teams standardised on Kubernetes | AKS / GKE |
-| **Fargate** | serverless compute for ECS and EKS containers | containers with no nodes to manage | Container Apps / Cloud Run |
-| **Elastic Beanstalk, App Runner** | deploy a web app or container, AWS runs it | simple web apps, fast start | App Service / App Engine |
-| **Batch** | scheduled, queued batch jobs on managed compute | large batch and HPC workloads | Batch / Cloud Batch |
+| **EC2** | Virtual machines. | Full control, lift and shift, and special hardware. | Virtual Machines / Compute Engine |
+| **Auto Scaling** | Adds and removes EC2 instances by a policy. | Elastic fleets behind a load balancer. | VM Scale Sets / Managed Instance Groups |
+| **Lambda** | Functions that run on events and are billed per call. | Event handlers, glue code and light APIs. | Functions / Cloud Functions |
+| **ECS** | The container orchestrator of AWS itself. | Containers with the least overhead. | Container Apps / Cloud Run |
+| **EKS** | Managed Kubernetes. | Teams that standardised on Kubernetes. | AKS / GKE |
+| **Fargate** | Serverless compute for ECS and EKS containers. | Containers with no nodes to manage. | Container Apps / Cloud Run |
+| **Elastic Beanstalk, App Runner** | You deploy a web app or a container, and AWS runs it. | Simple web apps and a fast start. | App Service / App Engine |
+| **Batch** | Scheduled and queued batch jobs on managed compute. | Large batch and HPC workloads. | Batch / Cloud Batch |
 
 ### Storage {#storage}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **S3** | object storage with very high durability | files, statements, backups, data lakes, static sites | Blob Storage / Cloud Storage |
-| **S3 Glacier** | archive classes of S3 | long-term, rarely read data (retention rules) | Archive tier / Archive class |
-| **EBS** | block volumes for one EC2 instance | a VM's disk, a database on EC2 | Managed Disks / Persistent Disk |
-| **EFS** | shared NFS file system | files shared by many instances | Azure Files / Filestore |
-| **FSx** | managed Windows, Lustre, NetApp file systems | Windows shares, HPC | Azure NetApp Files |
-| **Backup** | central backup policies | a uniform backup rule across services | Backup / Backup and DR |
+| **S3** | Object storage with very high durability. | Files, statements, backups, data lakes and static sites. | Blob Storage / Cloud Storage |
+| **S3 Glacier** | The archive classes of S3. | Data that you keep for a long time and rarely read, for retention rules. | Archive tier / Archive class |
+| **EBS** | Block volumes for one EC2 instance. | The disk of a VM, or a database on EC2. | Managed Disks / Persistent Disk |
+| **EFS** | A shared NFS file system. | Files that many instances share. | Azure Files / Filestore |
+| **FSx** | Managed Windows, Lustre and NetApp file systems. | Windows shares and HPC. | Azure NetApp Files |
+| **Backup** | Central backup policies. | One backup rule across many services. | Backup / Backup and DR |
 
 ### Databases {#databases}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **RDS** | managed MySQL, PostgreSQL, Oracle, SQL Server, MariaDB | a relational database without the operating work | Azure SQL, Database for PostgreSQL / Cloud SQL |
-| **Aurora** | AWS's cloud-built MySQL and PostgreSQL compatible database | high throughput relational with fast failover | Hyperscale / AlloyDB |
-| **DynamoDB** | serverless key-value and document store | huge scale, predictable low latency, simple access patterns | Cosmos DB / Firestore, Bigtable |
-| **ElastiCache** | managed Redis and Memcached | caching, sessions, rate limits | Azure Cache for Redis / Memorystore |
-| **DocumentDB, Neptune, Keyspaces** | MongoDB-compatible, graph, Cassandra-compatible | those specific models | Cosmos DB APIs |
-| **Redshift** | data warehouse | analytics over large structured data | Synapse / BigQuery |
-| **OpenSearch Service** | managed search and log analytics | full-text search, log search | Azure AI Search / Elastic on GCP |
+| **RDS** | Managed MySQL, PostgreSQL, Oracle, SQL Server and MariaDB. | A relational database without the operating work. | Azure SQL, Database for PostgreSQL / Cloud SQL |
+| **Aurora** | A MySQL and PostgreSQL compatible database that AWS built for the cloud. | A relational database with high throughput and fast failover. | Hyperscale / AlloyDB |
+| **DynamoDB** | A serverless key-value and document store. | Huge scale, low and predictable latency, and simple access patterns. | Cosmos DB / Firestore, Bigtable |
+| **ElastiCache** | Managed Redis and Memcached. | Caching, sessions and rate limits. | Azure Cache for Redis / Memorystore |
+| **DocumentDB, Neptune, Keyspaces** | MongoDB-compatible, graph and Cassandra-compatible databases. | Those specific data models. | Cosmos DB APIs |
+| **Redshift** | A data warehouse. | Analytics over large structured data. | Synapse / BigQuery |
+| **OpenSearch Service** | Managed search and log analytics. | Full-text search and log search. | Azure AI Search / Elastic on GCP |
 
 ### Networking and content delivery {#networking}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **VPC** | your private network | subnets, routing, security groups | Virtual Network / VPC |
-| **Elastic Load Balancing** | ALB (HTTP), NLB (TCP), GWLB | spreading traffic, health checks, TLS | Application Gateway, Load Balancer / Cloud Load Balancing |
-| **Route 53** | DNS and health-checked routing | domain names, failover and latency routing | Azure DNS, Traffic Manager / Cloud DNS |
-| **CloudFront** | content delivery network | caching, TLS at the edge, shielding the origin | Front Door, CDN / Cloud CDN |
-| **API Gateway** | managed API front door | throttling, auth and routing for APIs | API Management / API Gateway, Apigee |
-| **Direct Connect, Site-to-Site VPN** | private links to a data centre | hybrid connectivity | ExpressRoute, VPN Gateway / Interconnect |
-| **Transit Gateway, PrivateLink** | hub for many VPCs, private service access | multi-VPC and multi-account networks | Virtual WAN / Private Service Connect |
+| **VPC** | Your private network. | Subnets, routing and security groups. | Virtual Network / VPC |
+| **Elastic Load Balancing** | ALB (HTTP), NLB (TCP) and GWLB. | Spreading traffic, health checks and TLS. | Application Gateway, Load Balancer / Cloud Load Balancing |
+| **Route 53** | DNS and health-checked routing. | Domain names, failover and latency routing. | Azure DNS, Traffic Manager / Cloud DNS |
+| **CloudFront** | A content delivery network. | Caching, TLS at the edge and shielding the origin. | Front Door, CDN / Cloud CDN |
+| **API Gateway** | A managed front door for APIs. | Throttling, authentication and routing for APIs. | API Management / API Gateway, Apigee |
+| **Direct Connect, Site-to-Site VPN** | Private links to a data centre. | Hybrid connectivity. | ExpressRoute, VPN Gateway / Interconnect |
+| **Transit Gateway, PrivateLink** | A hub for many VPCs, and private access to services. | Networks with many VPCs and accounts. | Virtual WAN / Private Service Connect |
 
 ### Security, identity and compliance {#security}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **IAM** | users, roles and policies | who may do what, on which resource | Entra ID and RBAC / Cloud IAM |
-| **IAM Identity Center** | single sign-on to many accounts | people logging in with the company identity | Entra ID / Cloud Identity |
-| **KMS, CloudHSM** | key management, dedicated HSMs | encryption keys, customer-managed keys | Key Vault / Cloud KMS |
-| **Secrets Manager, Parameter Store** | secrets and configuration with rotation | database passwords, API keys, settings | Key Vault / Secret Manager |
-| **Cognito** | sign-up and sign-in for your app's users | customer identity, OAuth and OIDC | Entra External ID / Identity Platform |
-| **WAF, Shield** | web application firewall, DDoS protection | blocking attacks at the edge | WAF, DDoS Protection / Cloud Armor |
-| **GuardDuty, Security Hub, Inspector, Macie** | threat detection, findings hub, vulnerability and data scans | detecting problems | Defender / Security Command Center |
-| **ACM** | certificates | free public TLS certificates for AWS endpoints | App Service Certificates / Certificate Manager |
+| **IAM** | Users, roles and policies. | Who may do what, on which resource. | Entra ID and RBAC / Cloud IAM |
+| **IAM Identity Center** | Single sign-on to many accounts. | People who sign in with the company identity. | Entra ID / Cloud Identity |
+| **KMS, CloudHSM** | Key management, and dedicated HSMs. | Encryption keys and customer-managed keys. | Key Vault / Cloud KMS |
+| **Secrets Manager, Parameter Store** | Secrets and configuration, with rotation. | Database passwords, API keys and settings. | Key Vault / Secret Manager |
+| **Cognito** | Sign-up and sign-in for the users of your app. | Customer identity, OAuth and OIDC. | Entra External ID / Identity Platform |
+| **WAF, Shield** | A web application firewall, and DDoS protection. | Blocking attacks at the edge. | WAF, DDoS Protection / Cloud Armor |
+| **GuardDuty, Security Hub, Inspector, Macie** | Threat detection, a findings hub, and scans for vulnerabilities and sensitive data. | Detecting problems. | Defender / Security Command Center |
+| **ACM** | Certificates. | Free public TLS certificates for AWS endpoints. | App Service Certificates / Certificate Manager |
 
 ### Integration and messaging {#integration}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **SQS** | message queue | buffering, decoupling, work queues | Service Bus queues / Cloud Tasks, Pub/Sub |
-| **SNS** | publish and subscribe topics | fan-out, notifications | Event Grid / Pub/Sub |
-| **EventBridge** | event bus with rules and schedules | routing events between services and SaaS | Event Grid / Eventarc |
-| **Kinesis, MSK** | streaming data, managed Kafka | ordered streams, event streaming | Event Hubs / Pub/Sub, Managed Kafka |
-| **Step Functions** | managed workflows and state machines | orchestrating steps and sagas | Logic Apps, Durable Functions / Workflows |
-| **Amazon MQ** | managed ActiveMQ and RabbitMQ | lifting existing JMS or AMQP systems | Service Bus / none direct |
+| **SQS** | A message queue. | Buffering, decoupling and work queues. | Service Bus queues / Cloud Tasks, Pub/Sub |
+| **SNS** | Publish and subscribe topics. | Fan-out and notifications. | Event Grid / Pub/Sub |
+| **EventBridge** | An event bus with rules and schedules. | Routing events between services and SaaS. | Event Grid / Eventarc |
+| **Kinesis, MSK** | Streaming data, and managed Kafka. | Ordered streams and event streaming. | Event Hubs / Pub/Sub, Managed Kafka |
+| **Step Functions** | Managed workflows and state machines. | Orchestrating steps and sagas. | Logic Apps, Durable Functions / Workflows |
+| **Amazon MQ** | Managed ActiveMQ and RabbitMQ. | Moving existing JMS or AMQP systems. | Service Bus / none direct |
 
 ### Developer and operations tools {#operations}
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **CloudFormation, CDK** | infrastructure as code | repeatable environments | ARM and Bicep / Deployment Manager |
-| **ECR** | container image registry | storing and scanning images | Container Registry / Artifact Registry |
-| **CodeBuild, CodePipeline, CodeDeploy** | build, pipeline and deployment services | AWS-native CI/CD | Azure DevOps / Cloud Build |
-| **CloudWatch** | metrics, logs, alarms, dashboards | monitoring and alerting | Azure Monitor / Cloud Monitoring |
-| **X-Ray, OpenTelemetry (ADOT)** | distributed tracing | following a request across services | Application Insights / Cloud Trace |
-| **CloudTrail** | record of API calls | audit, forensics | Activity Log / Cloud Audit Logs |
-| **Systems Manager** | patching, run commands, parameters | managing fleets without SSH | Update Management / OS Config |
+| **CloudFormation, CDK** | Infrastructure as code. | Environments that you can repeat. | ARM and Bicep / Deployment Manager |
+| **ECR** | A container image registry. | Storing and scanning images. | Container Registry / Artifact Registry |
+| **CodeBuild, CodePipeline, CodeDeploy** | Build, pipeline and deployment services. | CI/CD with AWS-native tools. | Azure DevOps / Cloud Build |
+| **CloudWatch** | Metrics, logs, alarms and dashboards. | Monitoring and alerting. | Azure Monitor / Cloud Monitoring |
+| **X-Ray, OpenTelemetry (ADOT)** | Distributed tracing. | Following a request across services. | Application Insights / Cloud Trace |
+| **CloudTrail** | A record of API calls. | Audit and forensics. | Activity Log / Cloud Audit Logs |
+| **Systems Manager** | Patching, run commands and parameters. | Managing fleets without SSH. | Update Management / OS Config |
 
 ### Analytics, AI and governance {#analytics}
 
-- **Analytics:** Athena (SQL over S3), Glue (ETL and data catalogue), EMR (Spark and Hadoop), QuickSight (dashboards), Lake Formation (data lake permissions).
-- **AI and ML:** SageMaker (build and host models), Bedrock (foundation models behind an API), Textract, Rekognition, Comprehend and Transcribe (ready-made services).
+- **Analytics:** Athena (SQL over S3), Glue (ETL and a data catalogue), EMR (Spark and Hadoop), QuickSight (dashboards) and Lake Formation (permissions for a data lake).
+- **AI and ML:** SageMaker (build and host models), Bedrock (foundation models behind an API), and the ready-made services Textract, Rekognition, Comprehend and Transcribe.
 - **Governance and cost:** Organizations (many accounts), Control Tower (a governed landing zone), Config (resource configuration and compliance), Trusted Advisor, Cost Explorer, Budgets and the Cost and Usage Report.
 
 ## Putting it together: a web application {#webapp}
 
 The first scene shows the standard layered design for a Spring Boot service:
 
-1. **Edge:** Route 53 resolves the name, CloudFront caches static content and fronts the API, and **WAF** filters the requests.
-2. **Entry:** an **Application Load Balancer** in public subnets is the only public entry. It terminates TLS with an **ACM** certificate and health-checks the targets.
-3. **Compute:** **stateless** containers on **ECS Fargate** (or EKS, or EC2 in an Auto Scaling group) in **private subnets** across at least two AZs, scaling on CPU or request count ([elasticity](lesson:cloud-basics#elasticity)).
-4. **Data:** **Aurora** or RDS with a multi-AZ standby for transactions, **ElastiCache** for hot reads, **S3** for documents, DynamoDB where access is by key at very large scale.
-5. **Identity and secrets:** each service runs under an **IAM role** (no keys), reads secrets from **Secrets Manager**, and encrypts data with **KMS**.
-6. **Observability and audit:** logs and metrics to **CloudWatch**, traces with OpenTelemetry, and **CloudTrail** for every API call ([observability](lesson:spring-observability)).
-7. **Delivery:** images in **ECR**, infrastructure in **CloudFormation or Terraform**, deployments by a pipeline ([CI/CD](lesson:cicd-fundamentals)) using a rolling or canary strategy ([deployment strategies](lesson:deployment-strategies)).
+1. **Edge.** Route 53 resolves the name. CloudFront caches static content and sits in front of the API. **WAF** filters the requests.
+2. **Entry.** An **Application Load Balancer** in public subnets is the only public entry. It ends TLS with an **ACM** certificate and health-checks the targets.
+3. **Compute.** **Stateless** containers run on **ECS Fargate**, or EKS, or EC2 in an Auto Scaling group. They sit in **private subnets** across at least two AZs and scale on CPU or on request count ([elasticity](lesson:cloud-basics#elasticity)).
+4. **Data.** **Aurora** or RDS, with a multi-AZ standby, holds the transactions. **ElastiCache** serves hot reads. **S3** holds documents. DynamoDB holds data that you read by key at a very large scale.
+5. **Identity and secrets.** Each service runs under an **IAM role**, with no keys. It reads secrets from **Secrets Manager** and encrypts data with **KMS**.
+6. **Observability and audit.** Logs and metrics go to **CloudWatch**. Traces use OpenTelemetry. **CloudTrail** records every API call ([observability](lesson:spring-observability)).
+7. **Delivery.** Images are in **ECR**. The infrastructure is in **CloudFormation or Terraform**. A pipeline deploys it ([CI/CD](lesson:cicd-fundamentals)), using a rolling or canary strategy ([deployment strategies](lesson:deployment-strategies)).
 
 ## Putting it together: an event-driven flow {#events}
 
-The second scene shows how messaging decouples services, a pattern that fits payments and notifications:
+The second scene shows how messaging decouples services. The pattern fits payments and notifications.
 
-- A producer publishes an event to **SNS**, which **fans out** to one **SQS** queue per consumer. A new consumer subscribes without any change to the producer.
-- A queue **buffers** a spike, so a slow consumer does not lose messages or slow the producer. The consumer (a Spring Boot service with `@SqsListener`, or **Lambda**) reads in batches and scales with the queue length.
-- Delivery is **at-least-once**, so a consumer must be **idempotent**: a conditional write in DynamoDB, or a unique key in the database, makes a repeated message harmless.
-- After a number of failed receives a message moves to a **dead-letter queue**, which has a CloudWatch alarm so the team can inspect and redrive it ([messaging](lesson:messaging)).
-- **EventBridge** is the choice when you route events by content between many services or SaaS sources, **Kinesis or MSK** when you need ordered, replayable streams, and **Step Functions** when a process has several steps with retries and compensation ([saga](lesson:saga)).
+- A producer publishes an event to **SNS**, which **fans out** to one **SQS** queue for each consumer. A new consumer subscribes without any change to the producer.
+- A queue **buffers** a spike, so a slow consumer does not lose messages or slow down the producer. The consumer reads in batches and scales with the queue length. It can be a Spring Boot service with `@SqsListener`, or **Lambda**.
+- Delivery is **at-least-once**, so a consumer must be **idempotent**. A conditional write in DynamoDB, or a unique key in the database, makes a repeated message harmless.
+- After a number of failed receives, a message moves to a **dead-letter queue**. A CloudWatch alarm watches that queue, so the team can inspect the messages and redrive them ([messaging](lesson:messaging)).
+- Use **EventBridge** when you route events by content between many services or SaaS sources. Use **Kinesis or MSK** when you need ordered streams that you can replay. Use **Step Functions** when a process has several steps with retries and compensation ([saga](lesson:saga)).
 
 ## Accounts and Organizations {#accounts}
 
 The third scene shows why one account is not enough:
 
-- An **AWS account** is the basic boundary for **permissions, billing and limits**. Separate accounts for production, non-production, logging and security tooling limit the **blast radius** and simplify audits.
-- **AWS Organizations** groups the accounts in **organisational units (OUs)**, with consolidated billing and **service control policies (SCPs)**: guardrails that set the maximum permissions in an account, for example "only these regions" and "CloudTrail cannot be turned off". An SCP never grants anything, it only limits.
+- An **AWS account** is the basic boundary for **permissions, billing and limits**. Separate accounts for production, non-production, logging and security tools limit the **blast radius** and make audits simpler.
+- **AWS Organizations** groups the accounts in **organisational units (OUs)**. It gives consolidated billing and **service control policies (SCPs)**. An SCP is a guardrail that sets the maximum permissions in an account, for example "only these regions" and "CloudTrail cannot be turned off". An SCP never grants anything. It only limits.
 - **Control Tower** builds a governed **landing zone** with that structure, a logging account, an audit account and baseline controls.
-- **People** sign in once through **IAM Identity Center** and get **permission sets** per account. **Machines** use **roles**: a pipeline account assumes a narrow cross-account role to deploy into production, with temporary credentials.
-- **Central logging:** every account sends CloudTrail and Config data to a protected log archive account that most people cannot change.
+- **People** sign in once through **IAM Identity Center**, and they get **permission sets** for each account. **Machines** use **roles**. For example, a pipeline account assumes a narrow cross-account role to deploy into production, with temporary credentials.
+- **Central logging.** Every account sends CloudTrail and Config data to a protected log archive account that most people cannot change.
 
 ## Choosing between look-alike services {#choosing}
 
 | Question | Choice and reason |
 | --- | --- |
-| **ECS, EKS or Lambda?** | **Lambda** for short, event-driven work with spiky or low traffic. **ECS on Fargate** for containers when you want the least operations. **EKS** when the team and tooling are already Kubernetes. EC2 only when you need the host |
-| **RDS, Aurora or DynamoDB?** | **RDS** for a standard relational database. **Aurora** for more throughput, faster failover and read scaling. **DynamoDB** for key-based access at large scale and predictable latency, when you can design for the access patterns, with no joins |
-| **SQS, SNS, EventBridge or Kinesis?** | **SQS**: one consumer group pulling work. **SNS**: push the same message to many. **EventBridge**: route events by rules and schedules. **Kinesis or MSK**: ordered, replayable streams and high volume |
-| **S3, EBS or EFS?** | **S3** for objects accessed by API. **EBS** for one instance's block disk. **EFS** for a shared file system |
-| **ALB or NLB?** | **ALB** for HTTP with path and host routing. **NLB** for TCP and TLS passthrough, static IPs and very high throughput |
-| **Secrets Manager or Parameter Store?** | **Secrets Manager** for secrets with automatic rotation. **Parameter Store** for plain configuration and cheap secrets |
-| **API Gateway or ALB?** | **API Gateway** for managed throttling, API keys, authorisers and usage plans. **ALB** for plain routing to containers at lower cost |
-| **CloudFormation, CDK or Terraform?** | CloudFormation is the AWS-native engine, CDK writes it in Java or TypeScript, Terraform is multi-cloud with a large community ([Terraform lesson](lesson:terraform#what)) |
+| **ECS, EKS or Lambda?** | **Lambda** for short, event-driven work with spiky or low traffic. **ECS on Fargate** for containers, when you want the least operations. **EKS** when the team and its tools are already on Kubernetes. EC2 only when you need the host. |
+| **RDS, Aurora or DynamoDB?** | **RDS** for a standard relational database. **Aurora** for more throughput, faster failover and read scaling. **DynamoDB** for key-based access at a large scale with predictable latency, when you can design for the access patterns. It has no joins. |
+| **SQS, SNS, EventBridge or Kinesis?** | **SQS** when one group of consumers pulls work. **SNS** to push the same message to many. **EventBridge** to route events by rules and schedules. **Kinesis or MSK** for ordered streams that you can replay, and for high volume. |
+| **S3, EBS or EFS?** | **S3** for objects that you access by API. **EBS** for the block disk of one instance. **EFS** for a shared file system. |
+| **ALB or NLB?** | **ALB** for HTTP with path and host routing. **NLB** for TCP and TLS passthrough, static IPs and very high throughput. |
+| **Secrets Manager or Parameter Store?** | **Secrets Manager** for secrets with automatic rotation. **Parameter Store** for plain configuration and cheap secrets. |
+| **API Gateway or ALB?** | **API Gateway** for managed throttling, API keys, authorisers and usage plans. **ALB** for plain routing to containers at a lower cost. |
+| **CloudFormation, CDK or Terraform?** | CloudFormation is the AWS-native engine. CDK writes it in Java or TypeScript. Terraform works across clouds and has a large community ([Terraform lesson](lesson:terraform#what)). |
 
 ## Pricing basics {#pricing}
 
-Most services bill along some of these dimensions: **compute time** (per second), **storage** per GB-month, **requests**, **data transferred out**, and **provisioned capacity**. Savings come from right-sizing, **Savings Plans or Reserved Instances** for steady load, **Spot** for interruptible work, **S3 lifecycle rules**, and turning things off. Watch **data transfer** (out of a region, between AZs, and through NAT gateways), which is often the surprise ([cost and FinOps](lesson:cloud-basics#cost)). A free tier exists for learning. Use **tags**, **Budgets** and cost anomaly alerts from the first day.
+Most services bill along some of these dimensions: **compute time** (per second), **storage** per GB-month, **requests**, **data transferred out** and **provisioned capacity**.
+
+You save money with these tools:
+
+- Right-sizing.
+- **Savings Plans or Reserved Instances** for steady load.
+- **Spot** for work that can be interrupted.
+- **S3 lifecycle rules.**
+- Turning things off.
+
+Watch **data transfer** out of a region, between AZs and through NAT gateways. It is often the surprise ([cost and FinOps](lesson:cloud-basics#cost)). A free tier exists for learning. Use **tags**, **Budgets** and cost anomaly alerts from the first day.
 
 ## Using AWS from a Java application {#java}
 
-- **AWS SDK for Java v2** provides a client per service (`S3Client`, `SqsClient`, `DynamoDbClient`) with built-in retries and a **default credentials provider chain**: environment, SSO profile on a laptop, and the task or pod **role** in production, so there are **no access keys in code**.
-- **Spring Cloud AWS** adds Spring-style integration: `@SqsListener`, `SqsTemplate`, S3 `Resource` loading, Secrets Manager and Parameter Store as property sources, and auto-configured clients.
-- Reuse **one client per service**, closed on shutdown, with explicit timeouts, and set the region deliberately.
+- The **AWS SDK for Java v2** gives you one client for each service (`S3Client`, `SqsClient`, `DynamoDbClient`), with built-in retries and a **default credentials provider chain**. The chain looks at the environment, then at an SSO profile on a laptop, and then at the **role** of the task or pod in production. So there are **no access keys in code**.
+- **Spring Cloud AWS** adds Spring-style integration: `@SqsListener`, `SqsTemplate`, loading S3 as a `Resource`, Secrets Manager and Parameter Store as property sources, and auto-configured clients.
+- Reuse **one client for each service**, close it on shutdown, set explicit timeouts, and choose the region on purpose.
 - For local development, **LocalStack** or Testcontainers can imitate S3, SQS and DynamoDB in tests ([testing](lesson:spring-testing)).
 - Spring Boot's actuator health, graceful shutdown and externalised configuration fit ECS and EKS directly ([Kubernetes probes](lesson:kubernetes#probes)).
 
 ## In a bank {#bank}
 
-- **Landing zone first.** A multi-account Organization with SCP guardrails, central logging and security accounts, single sign-on and no long-lived users is the base on which every workload is placed.
-- **Region and residency.** Allowed regions are enforced by SCP, and data classes decide which services and keys may hold them.
-- **Encryption.** KMS customer-managed keys per data class with rotation and tight key policies, TLS everywhere, S3 with block public access and default encryption, and private connectivity through VPC endpoints and PrivateLink.
-- **Network.** Workloads in private subnets, a controlled egress path, Direct Connect to the data centre, and a hub-and-spoke design with Transit Gateway.
-- **Detection and evidence.** CloudTrail organisation trail, Config rules and conformance packs, GuardDuty and Security Hub across all accounts, and immutable log storage.
-- **Resilience.** Multi-AZ by default, tested failover, a documented region-level DR plan with RTO and RPO, and backups in a separate account.
-- **Concentration and exit.** Regulators expect a view of the dependency on one provider, an exit strategy, and a clear division of responsibility ([shared responsibility](lesson:cloud-basics#responsibility)).
+- **Landing zone first.** A multi-account Organization with SCP guardrails, central logging and security accounts, single sign-on and no long-lived users is the base for every workload.
+- **Region and residency.** An SCP enforces the allowed regions. The data class decides which services and keys may hold the data.
+- **Encryption.** Use KMS customer-managed keys for each data class, with rotation and tight key policies. Use TLS everywhere. Use S3 with block public access and default encryption. Use private connectivity through VPC endpoints and PrivateLink.
+- **Network.** Workloads sit in private subnets, with a controlled path out. Direct Connect links to the data centre. A hub-and-spoke design uses Transit Gateway.
+- **Detection and evidence.** An organisation CloudTrail trail, Config rules and conformance packs, GuardDuty and Security Hub in all accounts, and log storage that cannot be changed.
+- **Resilience.** Multi-AZ by default, a tested failover, a documented region-level DR plan with RTO and RPO, and backups in a separate account.
+- **Concentration and exit.** Regulators expect a view of the dependency on one provider, an exit strategy, and a clear split of responsibility ([shared responsibility](lesson:cloud-basics#responsibility)).
 
 Try it in the lab: [A request through a typical AWS three-tier app](lab:aws-three-tier-map).
 
@@ -236,71 +248,175 @@ Try it in the lab: [A request through a typical AWS three-tier app](lab:aws-thre
 
 ### [basic] How would you describe the main categories of AWS services? {#categories-q}
 
-Compute (EC2, Lambda, ECS, EKS, Fargate) runs code. Storage (S3, EBS, EFS) and databases (RDS, Aurora, DynamoDB, ElastiCache) keep data. Networking (VPC, ELB, Route 53, CloudFront, API Gateway) connects and exposes services. Security and identity (IAM, KMS, Secrets Manager, WAF, GuardDuty) control access and protect data. Integration (SQS, SNS, EventBridge, Kinesis, Step Functions) decouples services. Developer and operations tools (CloudFormation, CloudWatch, CloudTrail, ECR) build, deploy, monitor and audit. Governance services (Organizations, Config, Control Tower) manage accounts and compliance.
+Group them by the problem they solve:
+
+- **Compute** (EC2, Lambda, ECS, EKS, Fargate) runs code.
+- **Storage** (S3, EBS, EFS) and **databases** (RDS, Aurora, DynamoDB, ElastiCache) keep data.
+- **Networking** (VPC, ELB, Route 53, CloudFront, API Gateway) connects and exposes services.
+- **Security and identity** (IAM, KMS, Secrets Manager, WAF, GuardDuty) control access and protect data.
+- **Integration** (SQS, SNS, EventBridge, Kinesis, Step Functions) decouples services.
+- **Developer and operations tools** (CloudFormation, CloudWatch, CloudTrail, ECR) build, deploy, monitor and audit.
+- **Governance** (Organizations, Config, Control Tower) manages accounts and compliance.
 
 ### [basic] What is the difference between EC2, ECS, EKS, Fargate and Lambda? {#compute-q}
 
-EC2 gives virtual machines that you manage. ECS is AWS's container orchestrator and EKS is managed Kubernetes. Fargate is a serverless way to run ECS or EKS containers without managing nodes. Lambda runs functions in response to events, scales to zero and bills per invocation. The more serverless the choice, the less you operate and the less control you have.
+They run code at different levels of management.
+
+- EC2 gives virtual machines that you manage.
+- ECS is the container orchestrator of AWS. EKS is managed Kubernetes.
+- Fargate runs ECS or EKS containers without nodes for you to manage.
+- Lambda runs functions in response to events, scales to zero and bills per invocation.
+
+The more serverless the choice, the less you operate and the less control you have.
 
 ### [basic] What is S3 and what are its main uses? {#s3-q}
 
-Simple Storage Service is object storage accessed over an API, with very high durability and virtually unlimited capacity. Objects are stored in buckets with keys, and are not a file system. It is used for documents, statements and images, backups and archives, static websites, and the data lake. It has storage classes (Standard, Infrequent Access, Glacier) and lifecycle rules for cost, versioning, encryption, and block public access, which should always be on.
+S3, the Simple Storage Service, is object storage that you reach over an API. It has very high durability and almost unlimited capacity. Objects live in buckets under keys. It is not a file system.
+
+It is used for:
+
+- Documents, statements and images.
+- Backups and archives.
+- Static websites.
+- The data lake.
+
+It offers storage classes (Standard, Infrequent Access, Glacier), lifecycle rules for cost, versioning, encryption, and block public access, which should always be on.
 
 ### [basic] What is the difference between SQS and SNS? {#sqs-sns-q}
 
-SQS is a queue: producers send messages that wait until a consumer pulls and deletes them, which buffers work and decouples producer from consumer. SNS is publish and subscribe: a message sent to a topic is pushed to all subscribers (queues, Lambda, HTTP, email). They are combined as fan-out: SNS to several SQS queues, each consumed independently, with dead-letter queues for failures.
+SQS is a queue and SNS is a topic.
+
+- In SQS, producers send messages that wait until a consumer pulls and deletes them. This buffers work and decouples the producer from the consumer.
+- In SNS, a message sent to a topic is pushed to all subscribers: queues, Lambda, HTTP endpoints and email.
+- They are combined as fan-out: SNS sends to several SQS queues, and each queue is consumed on its own. Dead-letter queues catch the failures.
 
 ### [basic] What is IAM and how is a role different from a user? {#iam-q}
 
-IAM controls who can do what in AWS through identities and JSON policies, with default deny. A user has long-lived credentials and is meant for a person (and today people should rather use single sign-on). A role has no credentials of its own: an application, service or person assumes it and gets temporary credentials, so there are no keys to leak. Workloads on EC2, ECS, EKS and Lambda should always use roles.
+IAM controls who can do what in AWS. It uses identities and JSON policies, and the default is deny.
+
+- A user has long-lived credentials and is meant for a person. Today people should use single sign-on instead.
+- A role has no credentials of its own. An application, a service or a person assumes it and gets temporary credentials, so there are no keys to leak.
+- Workloads on EC2, ECS, EKS and Lambda should always use roles.
 
 ### [basic] What is a VPC and what are public and private subnets? {#vpc-q}
 
-A VPC is your private, isolated network inside a region. It is divided into subnets in availability zones. A public subnet has a route to an internet gateway and holds things that must be reachable, such as a load balancer. A private subnet has no direct route from the internet and holds applications and databases, reaching out through a NAT gateway or VPC endpoints. Security groups act as stateful firewalls around instances.
+A VPC is your private, isolated network inside a region. It is divided into subnets in availability zones.
+
+- A public subnet has a route to an internet gateway. It holds what must be reachable, such as a load balancer.
+- A private subnet has no direct route from the internet. It holds applications and databases, and they reach out through a NAT gateway or VPC endpoints.
+- Security groups act as stateful firewalls around instances.
 
 ### [intermediate] RDS, Aurora or DynamoDB: how do you choose? {#database-q}
 
-RDS suits a standard relational workload and managed operations on a familiar engine. Aurora is relational too, with higher throughput, quick failover, storage that grows by itself and up to 15 read replicas. DynamoDB is a serverless key-value and document store with single-digit millisecond latency at any scale, but you must design for known access patterns and there are no joins. Pick relational for complex queries and transactions across entities, and DynamoDB for simple, massive, key-based access, such as sessions, idempotency records or event stores.
+Choose by the shape of your data and your queries.
+
+- **RDS** suits a standard relational workload, with managed operations on a familiar engine.
+- **Aurora** is relational too. It has higher throughput, quick failover, storage that grows by itself and up to 15 read replicas.
+- **DynamoDB** is a serverless key-value and document store. It gives single-digit millisecond latency at any scale. But you must design for known access patterns, and there are no joins.
+
+Pick relational for complex queries and for transactions across entities. Pick DynamoDB for simple, massive, key-based access, such as sessions, idempotency records or event stores.
 
 ### [intermediate] When would you use SQS, SNS, EventBridge or Kinesis? {#messaging-q}
 
-SQS when a consumer group needs to pull work from a buffer. SNS to push one event to many subscribers. EventBridge to route events by content or schedule between AWS services, your services and SaaS partners, with rules and schema support. Kinesis or MSK when you need ordered, replayable streams, multiple readers at their own pace, and very high volume. Often they are combined, for example EventBridge or SNS in front of SQS queues.
+Each one fits a different delivery pattern.
+
+- **SQS** when a group of consumers needs to pull work from a buffer.
+- **SNS** to push one event to many subscribers.
+- **EventBridge** to route events by content or schedule between AWS services, your own services and SaaS partners, with rules and schema support.
+- **Kinesis or MSK** when you need ordered streams that you can replay, several readers at their own pace, and very high volume.
+
+They are often combined, for example EventBridge or SNS in front of SQS queues.
 
 ### [intermediate] Explain how you would build a highly available web application on AWS. {#ha-q}
 
-Route 53 and CloudFront at the edge with WAF, an Application Load Balancer across at least two AZs, stateless containers on ECS or EKS in private subnets in an auto scaling group, a multi-AZ database (Aurora or RDS) with an ElastiCache layer, and S3 for files. Services use IAM roles, secrets come from Secrets Manager, data is encrypted with KMS, logs and metrics go to CloudWatch, and the infrastructure is code deployed by a pipeline. For region-level protection add cross-region replication and a DR plan with a chosen RTO and RPO.
+Build it in layers:
+
+1. Route 53 and CloudFront at the edge, with WAF.
+2. An Application Load Balancer across at least two AZs.
+3. Stateless containers on ECS or EKS, in private subnets and in an auto scaling group.
+4. A multi-AZ database (Aurora or RDS) with an ElastiCache layer, and S3 for files.
+5. IAM roles for the services, secrets from Secrets Manager, data encrypted with KMS, and logs and metrics in CloudWatch.
+6. Infrastructure as code, deployed by a pipeline.
+
+For protection against the loss of a region, add cross-region replication and a DR plan with a chosen RTO and RPO.
 
 ### [intermediate] What are service control policies and how do they differ from IAM policies? {#scp-q}
 
-SCPs are attached to an Organization, an OU or an account and define the **maximum** permissions of every identity in it, including administrators. They never grant permission, they only limit. An IAM policy grants permissions to an identity. An action works only if both an SCP (and any permission boundary) and an IAM policy allow it. Typical SCPs restrict regions, prevent disabling CloudTrail or GuardDuty, and deny leaving the organisation.
+An SCP limits and an IAM policy grants.
+
+- An SCP is attached to an Organization, an OU or an account. It defines the **maximum** permissions of every identity in it, including administrators. It never grants permission.
+- An IAM policy grants permissions to an identity.
+- An action works only if an SCP (and any permission boundary) and an IAM policy both allow it.
+- Typical SCPs restrict regions, prevent turning off CloudTrail or GuardDuty, and deny leaving the organisation.
 
 ### [intermediate] How does a Spring Boot application authenticate to AWS services without keys? {#sdk-q}
 
-The SDK's default credentials provider chain looks for credentials in the environment, then the shared profile or SSO session, and then the container or instance metadata. In production the ECS task role, the EKS service account (IRSA or Pod Identity), or the Lambda execution role supplies temporary credentials automatically, so nothing is stored in code, configuration or images. On a laptop, the developer's SSO profile is used. The role's policy allows only the actions and resources the service needs.
+It uses the default credentials provider chain of the SDK. The chain looks in the environment, then at the shared profile or SSO session, and then at the container or instance metadata.
+
+- In production, the ECS task role, the EKS service account (IRSA or Pod Identity) or the Lambda execution role supplies temporary credentials automatically. Nothing is stored in code, configuration or images.
+- On a laptop, the SSO profile of the developer is used.
+- The policy of the role allows only the actions and resources that the service needs.
 
 ### [intermediate] How do you handle duplicate messages with SQS? {#idempotent-q}
 
-Standard SQS queues deliver at least once, so a message can arrive twice. Make the consumer idempotent: record each processed message id or business key with a conditional write (a DynamoDB `attribute_not_exists` condition, or a unique constraint in the database) and skip if it already exists, or design the operation to be naturally repeatable (set a status rather than add an amount). FIFO queues add deduplication for a window and ordering by message group, at a lower throughput.
+Make the consumer idempotent. Standard SQS queues deliver at least once, so a message can arrive twice.
+
+- Record each processed message id or business key with a conditional write. Use a DynamoDB `attribute_not_exists` condition, or a unique constraint in the database. Skip the message if the record already exists.
+- Or design the operation so that repeating it is harmless. For example, set a status instead of adding an amount.
+- FIFO queues add deduplication for a time window, and ordering by message group, at a lower throughput.
 
 ### [intermediate] How do you reduce latency and cost for static and cacheable content? {#cdn-q}
 
-Put CloudFront in front of S3 or the application, with cache behaviours and TTLs per path, compression and an origin access control so the bucket is not public. Users are served from the nearest edge, the origin load drops, and data transfer from CloudFront is usually cheaper than from the origin directly. Cache keys must include only what varies, and invalidation or versioned file names handle changes.
+Put CloudFront in front of S3 or the application.
+
+- Set cache behaviours and TTLs for each path, and turn on compression.
+- Use an origin access control, so the bucket is not public.
+- Users are served from the nearest edge, the load on the origin drops, and data transfer from CloudFront is usually cheaper than from the origin directly.
+- Include in the cache key only what varies. Use invalidation or versioned file names to handle changes.
 
 ### [deep] Design the AWS architecture of a payment service for a bank. {#design-q}
 
-A multi-account landing zone with SCP guardrails, an organisation CloudTrail and central security accounts. The workload account has a VPC across three AZs with isolated subnets for data, private subnets for the service, and public subnets only for the load balancer behind CloudFront and WAF. Stateless containers on ECS Fargate or EKS take payment requests, which are idempotent through a request key stored in Aurora, and publish events to SNS and SQS for downstream services, with dead-letter queues and alarms. Aurora multi-AZ stores transactions, ElastiCache stores short-lived data, and S3 stores statements. Roles give temporary credentials, secrets are in Secrets Manager, and data is encrypted with customer-managed KMS keys. Private connectivity uses VPC endpoints and Direct Connect to the data centre. The pipeline deploys by canary with automatic rollback, observability uses CloudWatch and tracing, and a second region holds replicated data for DR at the agreed RTO and RPO, with tested failover.
+Build it from the account down:
+
+1. **Accounts.** A multi-account landing zone with SCP guardrails, an organisation CloudTrail and central security accounts.
+2. **Network.** The workload account has a VPC across three AZs. Isolated subnets hold the data. Private subnets hold the service. Public subnets hold only the load balancer, behind CloudFront and WAF.
+3. **Compute.** Stateless containers on ECS Fargate or EKS take payment requests. A request key stored in Aurora makes them idempotent. They publish events to SNS and SQS for downstream services, with dead-letter queues and alarms.
+4. **Data.** Aurora multi-AZ stores the transactions. ElastiCache stores short-lived data. S3 stores the statements.
+5. **Security.** Roles give temporary credentials. Secrets are in Secrets Manager. Data is encrypted with customer-managed KMS keys. Private connectivity uses VPC endpoints and Direct Connect to the data centre.
+6. **Delivery and resilience.** The pipeline deploys by canary with automatic rollback. Observability uses CloudWatch and tracing. A second region holds replicated data for DR at the agreed RTO and RPO, with a tested failover.
 
 ### [deep] How would you structure AWS accounts for a bank with many teams? {#accounts-q}
 
-Use Organizations with OUs such as security, infrastructure, workloads (production and non-production), sandbox and suspended. Each application or environment gets its own account for a clean boundary of permissions, limits and cost. A log archive account and an audit account receive CloudTrail, Config and security findings, and the people who build cannot change them. SCPs enforce regions, encryption and the protection of logging, and Control Tower or custom automation provisions new accounts with a baseline. People use Identity Center with permission sets, pipelines assume narrow cross-account roles, networking uses Transit Gateway and shared VPCs or a hub-and-spoke model, and budgets and tags make costs visible per team.
+Use Organizations, with a clear structure of OUs and accounts.
+
+- OUs such as security, infrastructure, workloads (production and non-production), sandbox and suspended.
+- Each application or environment gets its own account. This gives a clean boundary of permissions, limits and cost.
+- A log archive account and an audit account receive CloudTrail, Config and security findings. The people who build cannot change them.
+- SCPs enforce regions, encryption and the protection of logging. Control Tower, or your own automation, creates new accounts with a baseline.
+- People use Identity Center with permission sets. Pipelines assume narrow cross-account roles.
+- Networking uses Transit Gateway and shared VPCs, or a hub-and-spoke model.
+- Budgets and tags make cost visible for each team.
 
 ### [deep] A Lambda behind SQS is processing messages twice and some never finish. What do you check? {#lambda-sqs-q}
 
-Check the queue's **visibility timeout**: it must be longer than the function's timeout (AWS recommends at least six times), or the message becomes visible again while still being processed and is handled twice. Check batch handling: if one message in a batch fails, the whole batch returns unless you use partial batch response (`ReportBatchItemFailures`). Check the **dead-letter queue** and `maxReceiveCount`, the function's concurrency and throttling, and cold starts or timeouts under load. Make the handler idempotent, because duplicates are always possible, and put an alarm on the age of the oldest message and on the DLQ depth.
+Check these things in order:
+
+1. The **visibility timeout** of the queue. It must be longer than the timeout of the function. AWS recommends at least six times longer. Otherwise the message becomes visible again while it is still being processed, and it is handled twice.
+2. Batch handling. If one message in a batch fails, the whole batch returns, unless you use partial batch response (`ReportBatchItemFailures`).
+3. The **dead-letter queue** and `maxReceiveCount`.
+4. The concurrency and throttling of the function, and cold starts or timeouts under load.
+
+Make the handler idempotent, because duplicates are always possible. Put an alarm on the age of the oldest message and on the depth of the DLQ.
 
 ### [deep] How would you control cost on AWS across an organisation? {#cost-q}
 
-Visibility first: consolidated billing, mandatory tags and cost allocation by team and service, Cost Explorer and the Cost and Usage Report, budgets and anomaly detection. Then reduce: right-size instances and databases, Savings Plans or reservations for the steady baseline, Spot for batch and stateless workers, schedules that stop non-production at night, S3 lifecycle and intelligent tiering, and removal of idle load balancers, snapshots and volumes. Watch data transfer, NAT gateway traffic and log volume, and use SCPs and service quotas to prevent expensive mistakes. Make cost a regular engineering review with owners, not a finance report.
+Start with visibility, then reduce, then prevent.
+
+- **Visibility.** Consolidated billing, mandatory tags and cost allocation by team and service, Cost Explorer and the Cost and Usage Report, budgets and anomaly detection.
+- **Reduce.** Right-size instances and databases. Use Savings Plans or reservations for the steady baseline. Use Spot for batch work and stateless workers. Stop non-production at night. Use S3 lifecycle rules and intelligent tiering. Remove idle load balancers, snapshots and volumes.
+- **Watch** data transfer, NAT gateway traffic and log volume.
+- **Prevent.** Use SCPs and service quotas to stop expensive mistakes.
+- Make cost a regular engineering review with owners, not a finance report.
 
 ### [coding] Write a Spring Boot SQS listener that processes a payment event idempotently using DynamoDB. {#coding-sqs}
 
@@ -336,7 +452,13 @@ public class PaymentEventListener {
 }
 ```
 
-Explain: the listener acknowledges the message when the method returns normally, and SQS redelivers it if the method throws, so delivery is at least once; the **conditional put** makes duplicates harmless, because only the first delivery of an `eventId` succeeds in claiming it; a failure inside `process` leaves the claim in place, so in a real design the claim and the work share one transaction or the claim is released on failure; and the queue has a dead-letter queue with `maxReceiveCount`, so a poison message does not loop forever. The service uses its task role, with no keys in the code.
+Explain these points:
+
+- The listener acknowledges the message when the method returns normally. SQS redelivers it if the method throws. So delivery is at least once.
+- The **conditional put** makes duplicates harmless, because only the first delivery of an `eventId` can claim it.
+- A failure inside `process` leaves the claim in place. So in a real design, the claim and the work share one transaction, or the claim is released on failure.
+- The queue has a dead-letter queue with `maxReceiveCount`, so a poison message does not loop forever.
+- The service uses its task role, with no keys in the code.
 
 ### [coding] Write AWS CLI commands that create a private, encrypted, versioned S3 bucket for statements. {#coding-s3}
 
@@ -373,7 +495,13 @@ aws s3api put-bucket-lifecycle-configuration --bucket "$BUCKET" --lifecycle-conf
 }'
 ```
 
-Explain: block public access is the first control, and it is enforced at the account level in a bank as well; versioning protects against accidental overwrites and deletes; default encryption with a customer-managed key gives control over who can decrypt (and the key policy is part of the access model), and the bucket key reduces KMS request cost; the lifecycle rule moves data to Glacier after 90 days and removes old versions after a year, which should follow the retention policy; and in practice this is written as CloudFormation, CDK or Terraform and deployed by a pipeline, not typed by hand.
+Explain these points:
+
+- Block public access is the first control. A bank also enforces it at the account level.
+- Versioning protects against accidental overwrites and deletes.
+- Default encryption with a customer-managed key gives control over who can decrypt. The key policy is part of the access model. The bucket key reduces the KMS request cost.
+- The lifecycle rule moves data to Glacier after 90 days and removes old versions after a year. It should follow the retention policy.
+- In practice you write this as CloudFormation, CDK or Terraform and deploy it with a pipeline. You do not type it by hand.
 
 ### [coding] Write a CloudFormation template for an SQS queue with a dead-letter queue and an alarm. {#coding-cfn}
 
@@ -412,4 +540,10 @@ Resources:
       TreatMissingData: notBreaching
 ```
 
-Explain: a message that fails five times is moved to the dead-letter queue, so one poison message cannot block the rest or loop forever; the DLQ keeps messages for 14 days so the team can look at them and redrive; the visibility timeout is longer than the consumer's processing time, to avoid duplicate handling; encryption is on; and the alarm fires as soon as anything lands in the DLQ, with an SNS action added in a real stack so that someone is notified.
+Explain these points:
+
+- A message that fails five times moves to the dead-letter queue. So one poison message cannot block the rest or loop forever.
+- The DLQ keeps messages for 14 days, so the team can look at them and redrive them.
+- The visibility timeout is longer than the processing time of the consumer, to avoid duplicate handling.
+- Encryption is on.
+- The alarm fires as soon as anything lands in the DLQ. In a real stack you add an SNS action, so that someone is notified.

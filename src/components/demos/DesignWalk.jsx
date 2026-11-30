@@ -326,7 +326,7 @@ export const ReflectionWalk = () => <Walk scenes={REFLECTION_SCENES} icons graph
 export const ExceptionWalk = () => <Walk scenes={EXCEPTION_SCENES} icons graph ariaLabel="Exceptions and error handling walk-through" />;
 export const CicdWalk = () => <Walk scenes={CICD_SCENES} ariaLabel="CI/CD walk-through" />;
 export const DeployWalk = () => <Walk scenes={DEPLOY_SCENES} ariaLabel="Deployment strategies walk-through" />;
-export const CloudWalk = () => <Walk scenes={CLOUD_SCENES} icons graph ariaLabel="Cloud basics walk-through" />;
+export const CloudWalk = () => <Walk scenes={CLOUD_SCENES} ariaLabel="Cloud basics walk-through" />;
 export const JenkinsWalk = () => <Walk scenes={JENKINS_SCENES} ariaLabel="Jenkins walk-through" />;
 export const GitlabWalk = () => <Walk scenes={GITLAB_SCENES} ariaLabel="GitLab CI/CD walk-through" />;
 export const AwsWalk = () => <Walk scenes={AWS_SCENES} icons graph ariaLabel="AWS service map walk-through" />;
