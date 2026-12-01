@@ -25,6 +25,7 @@ It builds on [microservice patterns](lesson:microservice-patterns), which gives 
 - [Kubernetes](lesson:kubernetes), where the services run,
 - [REST API design](lesson:rest-api-design).
 - [Monolith vs microservices](lesson:monolith-vs-microservices#compare), a full comparison, a decision guide and a catalogue of migration strategies.
+- [Microservices back to a monolith](lesson:microservices-to-monolith#signals), when and how to merge services back.
 
 The animation has four scenes: finding the boundaries, the strangler fig, splitting the database, and the modular monolith.
 

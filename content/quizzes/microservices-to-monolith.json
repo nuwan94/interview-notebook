@@ -1,0 +1,164 @@
+{
+ "questions": [
+  {
+   "t": "Why and how to know",
+   "v": [
+    {
+     "q": "Which is a common reason to merge services back into a larger unit?",
+     "o": [
+      "The services always change together, so one feature needs several releases",
+      "The company wants fewer developers",
+      "Microservices are not allowed in Java",
+      "Services cannot use a database"
+     ],
+     "w": "Other usual reasons are long call chains, the cost of running many services, and too few engineers for the number of services."
+    },
+    {
+     "q": "What is change coupling?",
+     "o": [
+      "How often one change touches two services, measured from the git history",
+      "How many network calls two services make",
+      "The number of shared libraries",
+      "The size of the database"
+     ],
+     "w": "Pairs of services that change together most of the time may really be one component."
+    },
+    {
+     "q": "Which evidence best shows a long call chain?",
+     "o": [
+      "Distributed traces showing the depth of the call tree and the network time",
+      "The size of the repository",
+      "The number of developers",
+      "The colour of the dashboard"
+     ],
+     "w": "Use traces for depth and latency, git for change coupling, and billing data for cost."
+    },
+    {
+     "q": "Is merging services a sign that microservices are a bad idea?",
+     "o": [
+      "No, it is a correction when a split was too fine for the team and the problem",
+      "Yes, microservices always fail",
+      "Yes, and everything should become one program",
+      "It means the team made a security mistake"
+     ],
+     "w": "Several companies have publicly merged some services back. Keeping the architecture honest means moving in either direction."
+    }
+   ]
+  },
+  {
+   "t": "What to merge",
+   "v": [
+    {
+     "q": "Which services are good candidates to merge?",
+     "o": [
+      "Services that change together, share a data model, call each other in a chain and have the same owner",
+      "Services with very different load and different owners",
+      "A service that holds card data and a service that sends emails",
+      "Any two services chosen at random"
+     ],
+     "w": "Keep apart parts with a real reason: different scaling, owner, security boundary or technology."
+    },
+    {
+     "q": "What should you keep from the old services inside the merged unit?",
+     "o": [
+      "The boundaries, as modules with public APIs and tests",
+      "Nothing, delete the structure",
+      "Only the network calls",
+      "Only the database passwords"
+     ],
+     "w": "Without the module boundaries the merged unit becomes a tangled monolith that may need splitting again."
+    },
+    {
+     "q": "Which is a good reason to keep a service separate?",
+     "o": [
+      "It has a separate security or compliance boundary, such as card data",
+      "It was created last year",
+      "It has a nice name",
+      "It uses the same database as three others"
+     ],
+     "w": "Merging it would widen the audit scope or remove a real isolation."
+    }
+   ]
+  },
+  {
+   "t": "Merging safely",
+   "v": [
+    {
+     "q": "What stays the same during a merge?",
+     "o": [
+      "The outside contract: the URLs, messages and data formats",
+      "Every internal class",
+      "The network calls between modules",
+      "The team structure"
+     ],
+     "w": "If the contract is unchanged, the callers do not need a release."
+    },
+    {
+     "q": "How do you re-route traffic to the merged unit?",
+     "o": [
+      "At the gateway, in steps, with the old services still running and in sync",
+      "By deleting the old services first",
+      "By asking callers to change their code",
+      "By restarting the database"
+     ],
+     "w": "Set a test header, then 1 percent, 5, 25 and 100 percent. Setting the weight back to zero returns to the old services in seconds."
+    },
+    {
+     "q": "What should you do with the databases first?",
+     "o": [
+      "Put each module's tables in its own schema in one database, and merge tables only if needed",
+      "Merge all tables into one at once",
+      "Delete the old databases",
+      "Move to a different database engine at the same time"
+     ],
+     "w": "Merging tables can collide ids and meanings. Do one change at a time."
+    },
+    {
+     "q": "What happens to a saga between two merged modules?",
+     "o": [
+      "It can become a local ACID transaction if both steps now share one database",
+      "It must be kept exactly as it is",
+      "It is replaced by a broker",
+      "It is deleted with no replacement"
+     ],
+     "w": "Keep compensation for steps that still cross a boundary, and keep the outbox for events that other systems read."
+    },
+    {
+     "q": "What do you lose when you merge, and how do you limit it?",
+     "o": [
+      "Independent scaling and fault isolation, limited by bulkheads, canary releases and module ownership",
+      "Nothing at all",
+      "The ability to test, limited by removing tests",
+      "The database, limited by a backup"
+     ],
+     "w": "If the services already deployed and failed together, the loss is small."
+    }
+   ]
+  },
+  {
+   "t": "People and success",
+   "v": [
+    {
+     "q": "How should you present a merge to a team that is proud of its microservices?",
+     "o": [
+      "With data, without blame, involving the owners and keeping the good parts",
+      "As proof the earlier design was wrong",
+      "By announcing it after it is done",
+      "By removing the team"
+     ],
+     "w": "The design may have been right when it was made. Write a decision record with the numbers and a review date."
+    },
+    {
+     "q": "How do you know the merge worked?",
+     "o": [
+      "Compare cost, delivery metrics, coordination, latency and incidents with the numbers you set at the start",
+      "The merged unit has more code",
+      "The team feels better",
+      "There are fewer repositories only"
+     ],
+     "w": "Agree the goals and a stop rule first. If the numbers do not improve, find out why before the next merge."
+    }
+   ]
+  }
+ ]
+}

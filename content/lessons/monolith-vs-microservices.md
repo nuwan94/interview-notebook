@@ -279,6 +279,7 @@ Consolidate with the same safe habits: put the merged code behind the same contr
 - [SQL and NoSQL migration](lesson:sql-nosql-migration#phases): moving the data safely.
 - [Deployment strategies](lesson:deployment-strategies#canary): canary releases, feature flags and the database in a release.
 - [Saga](lesson:saga) and [distributed tracing](lesson:distributed-tracing#signals): the tools you need once the system is split.
+- [Microservices back to a monolith](lesson:microservices-to-monolith#real): the reverse move, with evidence, steps and data.
 
 ## Cheat sheet {#cheatsheet}
 
