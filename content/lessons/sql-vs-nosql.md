@@ -454,6 +454,8 @@ Run the old and new stores side by side, and move over in small, reversible step
 
 Make every step of the migration idempotent, and make consumers tolerate duplicates.
 
+The full plan, with the phases, the checks and the code, is in [Migrating between SQL and NoSQL safely](lesson:sql-nosql-migration#phases).
+
 ### [coding] Write SQL to list each customer's total of transfers above 1000 in the last 30 days (customers with at least three), highest first. {#coding-sql}
 
 ```sql

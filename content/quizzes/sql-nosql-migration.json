@@ -1,0 +1,184 @@
+{
+ "questions": [
+  {
+   "t": "Deciding and planning",
+   "v": [
+    {
+     "q": "Which is a weak reason to migrate from SQL to NoSQL?",
+     "o": [
+      "One slow query that an index would fix",
+      "The data shape no longer fits the relational model",
+      "The load cannot be handled even after tuning and read replicas",
+      "A feature needs a key-value lookup at huge scale"
+     ],
+     "w": "Try cheaper options first: tuning, replicas, a cache, or a second store beside the first. Migrate only for a reason you can measure."
+    },
+    {
+     "q": "What is the first step when remodelling data for a new store?",
+     "o": [
+      "List the access patterns: every read and write the system does",
+      "Copy the tables as they are",
+      "Choose the fastest database",
+      "Delete the foreign keys"
+     ],
+     "w": "A migration is a redesign, not a copy. The access patterns decide the keys and the shape."
+    },
+    {
+     "q": "Why keep the old primary key as a field such as `legacyId` in the new store?",
+     "o": [
+      "It lets you compare the two stores key by key and helps a rollback",
+      "It makes queries faster",
+      "NoSQL stores require it",
+      "It hides the new id from users"
+     ],
+     "w": "The id map is how verification and rollback match records between the stores."
+    },
+    {
+     "q": "How should money be stored in the new store?",
+     "o": [
+      "As an exact decimal type, or whole minor units such as cents",
+      "As a floating-point number",
+      "As text with a currency symbol",
+      "As the local time of the transaction"
+     ],
+     "w": "Floating point causes rounding errors. Check the decimal scale on both stores."
+    }
+   ]
+  },
+  {
+   "t": "Phases and the backfill",
+   "v": [
+    {
+     "q": "Which describes a safe migration?",
+     "o": [
+      "Run both stores side by side and move in small, checked, reversible steps",
+      "Stop the system, copy everything, switch, and hope",
+      "Switch writes first and fix the data later",
+      "Delete the old store as soon as the copy finishes"
+     ],
+     "w": "A big bang has no way back. Keep every step reversible until the last one."
+    },
+    {
+     "q": "What makes a backfill safe to run on a live system?",
+     "o": [
+      "Small batches, throttling, idempotent upserts and a restart checkpoint",
+      "One huge query in the middle of the day",
+      "Locking the table until it finishes",
+      "Writing every row twice to be sure"
+     ],
+     "w": "Batches avoid locks and memory problems. Upserts make a retry harmless, and a checkpoint lets a crashed job continue."
+    },
+    {
+     "q": "In what order should you start the change stream and take the snapshot?",
+     "o": [
+      "Start the change stream first, then take the snapshot",
+      "Take the snapshot first, then start the change stream",
+      "It does not matter",
+      "Never run them together"
+     ],
+     "w": "Starting the stream first means no change falls in the gap. Events already in the snapshot are harmless because the consumer is idempotent."
+    }
+   ]
+  },
+  {
+   "t": "Keeping the stores in sync",
+   "v": [
+    {
+     "q": "Why is a dual write in the application unsafe on its own?",
+     "o": [
+      "Two writes to two stores cannot be atomic, so a failure leaves them different with no record",
+      "It is slower than a single write",
+      "NoSQL stores reject a second writer",
+      "It only works for deletes"
+     ],
+     "w": "Write to one store and carry the change with change data capture or an outbox."
+    },
+    {
+     "q": "What does change data capture do?",
+     "o": [
+      "Reads the database change log and publishes each insert, update and delete as an event",
+      "Copies the whole table every night",
+      "Blocks writes during the migration",
+      "Compares two stores row by row"
+     ],
+     "w": "It needs no change in the application, misses no change and keeps the order. Debezium is a common tool."
+    },
+    {
+     "q": "A late event with version 7 arrives after version 9 was applied. What should the consumer do?",
+     "o": [
+      "Ignore it, because the stored version is newer",
+      "Overwrite the record with version 7",
+      "Delete the record",
+      "Stop the whole sync"
+     ],
+     "w": "A version check makes late and duplicate events harmless. Deletes should keep a tombstone with a version."
+    },
+    {
+     "q": "Which is a good safety net for events that cannot be applied?",
+     "o": [
+      "A dead-letter queue with an alarm",
+      "Drop them silently",
+      "Retry forever and block the stream",
+      "Apply them to the old store"
+     ],
+     "w": "Failed events are kept and reported, so nothing is lost without anyone knowing."
+    }
+   ]
+  },
+  {
+   "t": "Verify, cut over and roll back",
+   "v": [
+    {
+     "q": "What does a checksum for each key range help you do?",
+     "o": [
+      "Find which small range of ids differs, without comparing every record",
+      "Encrypt the data",
+      "Speed up the backfill",
+      "Remove duplicates"
+     ],
+     "w": "A differing range is where to compare field by field and find the cause."
+    },
+    {
+     "q": "What is a shadow read?",
+     "o": [
+      "Returning the old store's result while also reading the new store in the background and comparing",
+      "Reading only from a replica",
+      "A read that bypasses the cache",
+      "A read that is logged but never run"
+     ],
+     "w": "Users see nothing, and you test the new store's data, queries and latency under real traffic."
+    },
+    {
+     "q": "What keeps the write switch reversible?",
+     "o": [
+      "A reverse sync from the new store back to the old one",
+      "Deleting the old store at once",
+      "Stopping all writes for a week",
+      "A bigger backup"
+     ],
+     "w": "The reverse sync keeps the old store complete, so you can switch the source of truth back. Tag changes with their origin so they do not loop."
+    },
+    {
+     "q": "When is the point of no return?",
+     "o": [
+      "When you stop the reverse sync and make the old store read-only or delete it",
+      "When the backfill starts",
+      "When the first shadow read runs",
+      "When 1 percent of reads move"
+     ],
+     "w": "Reach it only after a soak period on the new store, with the business owners agreeing."
+    },
+    {
+     "q": "The reconciliation shows a small share of records differ. What should you do?",
+     "o": [
+      "Group the differences by cause, fix the mapping or sync, re-sync and check again",
+      "Ignore it, because the share is small",
+      "Edit the records by hand",
+      "Switch writes anyway and fix it later"
+     ],
+     "w": "In a ledger a small share is many real records. Explain every difference and add a test for its cause."
+    }
+   ]
+  }
+ ]
+}
