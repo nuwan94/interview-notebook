@@ -50,6 +50,7 @@ import { TERRAFORM_SCENES } from './terraformScenes.js';
 import { CLOUDFORMATION_SCENES } from './cloudformationScenes.js';
 import { AZURE_TEMPLATE_SCENES } from './azureTemplatesScenes.js';
 import { SQL_NOSQL_MIGRATION_SCENES } from './sqlNosqlMigrationScenes.js';
+import { MONOLITH_MICROSERVICES_SCENES } from './monolithMicroservicesScenes.js';
 import { REDUX_INTERNALS_SCENES } from './reduxInternalsScenes.js';
 import { REACT_CONTEXT_SCENES } from './reactContextScenes.js';
 import { REACT19_SCENES } from './react19Scenes.js';
@@ -352,6 +353,7 @@ export const TerraformWalk = () => <Walk scenes={TERRAFORM_SCENES} ariaLabel="Te
 export const CloudformationWalk = () => <Walk scenes={CLOUDFORMATION_SCENES} ariaLabel="CloudFormation walk-through" />;
 export const AzureTemplatesWalk = () => <Walk scenes={AZURE_TEMPLATE_SCENES} ariaLabel="Azure ARM and Bicep walk-through" />;
 export const SqlNosqlMigrationWalk = () => <Walk scenes={SQL_NOSQL_MIGRATION_SCENES} ariaLabel="SQL and NoSQL migration walk-through" />;
+export const MonolithMicroservicesWalk = () => <Walk scenes={MONOLITH_MICROSERVICES_SCENES} ariaLabel="Monolith vs microservices walk-through" />;
 export const React19Walk = () => <Walk scenes={REACT19_SCENES} ariaLabel="React 19 walk-through" />;
 export const ReactContextWalk = () => <Walk scenes={REACT_CONTEXT_SCENES} ariaLabel="React context walk-through" />;
 export const ReduxInternalsWalk = () => <Walk scenes={REDUX_INTERNALS_SCENES} ariaLabel="Redux internals walk-through" />;

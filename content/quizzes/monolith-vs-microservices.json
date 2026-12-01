@@ -1,0 +1,194 @@
+{
+ "questions": [
+  {
+   "t": "Comparing the styles",
+   "v": [
+    {
+     "q": "Which statement about a modular monolith is true?",
+     "o": [
+      "It is one deployable unit, split inside into modules that talk through public interfaces",
+      "It is many services with one database each",
+      "It is a monolith where every part can read every table",
+      "It must always be replaced by microservices"
+     ],
+     "w": "It keeps the simplicity of one deployment and adds clear boundaries. Often it is a good final state, not only a step."
+    },
+    {
+     "q": "What do microservices mainly do to complexity?",
+     "o": [
+      "Move it from inside the code to the space between services",
+      "Remove it completely",
+      "Make it the same as a monolith",
+      "Hide it inside the database"
+     ],
+     "w": "You gain independent deployment and scaling, and pay with network, data and operations problems."
+    },
+    {
+     "q": "Why is a call between two microservices riskier than a call inside a monolith?",
+     "o": [
+      "It is a network call that can be slow, fail, time out or arrive twice",
+      "It always costs more money",
+      "It cannot be logged",
+      "It must use XML"
+     ],
+     "w": "Every remote call needs timeouts, retry rules and idempotent operations."
+    },
+    {
+     "q": "What happens to a transaction that spans two microservices?",
+     "o": [
+      "It cannot be one ACID transaction, so you use sagas and accept eventual consistency",
+      "It works the same as inside a monolith",
+      "It is forbidden by the database",
+      "It is handled by the gateway"
+     ],
+     "w": "A transaction stays inside one service. Across services you coordinate with a saga and compensation."
+    },
+    {
+     "q": "What is a distributed monolith?",
+     "o": [
+      "Many services that share a database or must be released together, with the cost of microservices and none of the benefits",
+      "A monolith deployed in two regions",
+      "A monolith with a gateway",
+      "A modular monolith with tests"
+     ],
+     "w": "A test: can this service be changed and released alone? If not, it is coupled."
+    }
+   ]
+  },
+  {
+   "t": "Deciding",
+   "v": [
+    {
+     "q": "Which is the best first question before choosing microservices?",
+     "o": [
+      "What is the problem today, and can we name it?",
+      "Which framework is most popular?",
+      "How many services can we create?",
+      "Which cloud is cheapest?"
+     ],
+     "w": "If you cannot name the pain, such as teams blocking each other, uneven scale or slow releases, stay with the simpler style."
+    },
+    {
+     "q": "A small team starts a new product with an unclear domain. What is a sensible choice?",
+     "o": [
+      "A modular monolith, and extract a service later if a real need appears",
+      "Fifty microservices from the start",
+      "A big-bang rewrite later",
+      "One service for each database table"
+     ],
+     "w": "Wrong boundaries are costly to fix across a network. Learn the domain first."
+    },
+    {
+     "q": "Which is a sign that you split too far?",
+     "o": [
+      "Most features touch five or more services, and small changes need coordinated releases",
+      "Teams release without waiting for each other",
+      "Each service has one owning team",
+      "Services scale on their own"
+     ],
+     "w": "The fix is to merge services that always change together. This is a correction, not a failure."
+    }
+   ]
+  },
+  {
+   "t": "Migration strategies",
+   "v": [
+    {
+     "q": "What is the strangler fig pattern?",
+     "o": [
+      "Put a facade in front of the monolith and move one slice at a time to new services",
+      "Rewrite the whole system in one release",
+      "Delete the monolith first",
+      "Copy the database every night"
+     ],
+     "w": "Each step is small, ships and can be undone. When nothing is routed to the monolith, switch it off."
+    },
+    {
+     "q": "When do you use branch by abstraction?",
+     "o": [
+      "For code deep inside the monolith that no request routing can reach",
+      "To split a database",
+      "To scale a service",
+      "To rename a repository"
+     ],
+     "w": "An interface with two implementations and a flag lets you swap in a remote call without breaking the build."
+    },
+    {
+     "q": "What is a parallel run?",
+     "o": [
+      "Run old and new code on the same real input, return the old result, and compare in the background",
+      "Deploy two copies for more capacity",
+      "Run the tests on two machines",
+      "Release to two regions at once"
+     ],
+     "w": "Use it for logic where a mistake is expensive, such as interest and fees."
+    },
+    {
+     "q": "Why does a big-bang rewrite usually fail?",
+     "o": [
+      "It takes longer than planned, the old system keeps changing, and nothing ships until the end",
+      "It is always too cheap",
+      "It needs too few developers",
+      "It cannot use a database"
+     ],
+     "w": "The old system hides rules nobody wrote down, and the final switch has no way back."
+    },
+    {
+     "q": "Which is a good first slice to extract?",
+     "o": [
+      "A low-risk capability with clear boundaries, such as notifications",
+      "The core ledger",
+      "The part with the most links to everything",
+      "Whatever is oldest"
+     ],
+     "w": "The first service teaches you the platform, so it should not be the riskiest."
+    }
+   ]
+  },
+  {
+   "t": "Playbook and measuring",
+   "v": [
+    {
+     "q": "What is a golden master test?",
+     "o": [
+      "A test built from recorded real inputs and outputs, proving the new service behaves like the old code",
+      "A test that only checks the syntax",
+      "A test written by the manager",
+      "A load test"
+     ],
+     "w": "It protects behaviour that nobody wrote down. Mask personal data in the recordings."
+    },
+    {
+     "q": "When is an extracted slice really done?",
+     "o": [
+      "When the old code and tables are removed and one team owns the service with its own pipeline and on-call",
+      "When the new service is deployed",
+      "When 1 percent of traffic is routed",
+      "When the tests pass once"
+     ],
+     "w": "A half-removed slice leaves you maintaining two systems."
+    },
+    {
+     "q": "How should you move traffic to the new service?",
+     "o": [
+      "In small steps with a flag or gateway weight, watching the numbers, with kill criteria written in advance",
+      "All at once on a Friday night",
+      "Only after deleting the old code",
+      "By changing the DNS and hoping"
+     ],
+     "w": "Keep the same contract, grow the share step by step, and practise the rollback."
+    },
+    {
+     "q": "Which is a good way to measure whether the migration helps?",
+     "o": [
+      "DORA metrics, team independence, reliability and cost, with a stop rule",
+      "The number of services created",
+      "The lines of code written",
+      "The number of meetings held"
+     ],
+     "w": "Measure outcomes, not activity. If the numbers do not improve after a few slices, pause and find out why."
+    }
+   ]
+  }
+ ]
+}
