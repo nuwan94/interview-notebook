@@ -1,3 +1,5 @@
+import { contractNodes } from '../../labs/normalize.js';
+
 // Turns a lab definition into the full state of every step.
 //
 // A lab is one fixed scene that changes step by step. Nodes, links, node settings and metrics
@@ -81,9 +83,11 @@ export function buildStates(lab) {
     for (const n of step.learns ?? []) learned.add(n);
     if (i === lab.steps.length - 1) (lab.learn ?? []).forEach((_, n) => learned.add(n));   // the recap ticks everything
 
+    // the blocks of this step sit closer together than in the full layout; later steps open the gaps up again
+    const placed = lab.layout === 'fixed' ? new Map() : contractNodes([...nodes.values()].map((nd) => ({ id: nd.id, at: nd.at })));
     states.push({
       step,
-      nodes: [...nodes.values()],
+      nodes: [...nodes.values()].map((nd) => ({ ...nd, at: placed.get(nd.id) ?? nd.at })),
       links: [...links.values()],
       metrics: { ...metrics },
       metricTone: { ...metricTone },
@@ -98,6 +102,8 @@ export function buildStates(lab) {
 }
 
 /** Every node that appears in any step, used to fix the scene size so the layout never jumps. */
-export function allPlacedNodes(lab) {
+export function allPlacedNodes(lab, states) {
+  // where blocks can be on stage: every position of every step (not the full authored layout, which is wider)
+  if (states) return states.flatMap((s) => s.nodes);
   return Object.entries(lab.nodes).map(([id, n]) => ({ id, ...n }));
 }

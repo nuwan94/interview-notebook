@@ -16,8 +16,8 @@ const TH = 64;
 /** Grid position (gx, gy) to screen position of the tile centre. */
 export const iso = (gx, gy) => [(gx - gy) * (TW / 2), (gx + gy) * (TH / 2)];
 
-const INK = '#14171c';
-const PAPER = '#ffffff';
+const INK = 'var(--color-ink)'; // theme colours, so the scene reads in light and dark
+const PAPER = 'var(--h-ffffff)';
 
 // gradient pairs for the top face and the side faces, plus the outline / icon colour of each family
 const PALETTE = {
@@ -52,21 +52,21 @@ export const COLOR_NAMES = Object.keys(PALETTE).filter((c) => c !== 'slab');
 
 // pill tints for tones; the border is always ink
 export const TONES = {
-  ok:   { fill: '#dff3e6', line: '#1b6b3a' },
-  bad:  { fill: '#fbe0de', line: '#a8271f' },
-  warn: { fill: '#fdeccd', line: '#8a4b00' },
-  new:  { fill: '#d8eeee', line: '#0d5c63' },
+  ok:   { fill: 'var(--color-ok-soft)', line: 'var(--color-ok)' },
+  bad:  { fill: 'var(--color-bad-soft)', line: 'var(--color-bad)' },
+  warn: { fill: 'var(--color-warn-soft)', line: 'var(--color-warn)' },
+  new:  { fill: 'var(--color-pen-soft)', line: 'var(--color-pen)' },
   none: { fill: PAPER, line: INK },
 };
 // packet looks: circle or square, fill, outline
 const PACKET = {
   req:  { shape: 'circle', fill: '#f0a24a', stroke: INK, sw: 1.4 },
   res:  { shape: 'circle', fill: '#6cc48a', stroke: INK, sw: 1.4 },
-  bad:  { shape: 'circle', fill: '#fbe0de', stroke: '#a8271f', sw: 2.1 },
+  bad:  { shape: 'circle', fill: 'var(--color-bad-soft)', stroke: 'var(--color-bad)', sw: 2.1 },
   msg:  { shape: 'square', fill: '#9a82dc', stroke: INK, sw: 1.4 },
   data: { shape: 'square', fill: '#4f8fd6', stroke: INK, sw: 1.4 },
 };
-const LINK_COLOR = { none: '#3a414c', ok: '#1b6b3a', bad: '#a8271f', warn: '#8a4b00', new: '#0d5c63', faint: '#9aa6b6' };
+const LINK_COLOR = { none: 'var(--color-soft)', ok: 'var(--color-ok)', bad: 'var(--color-bad)', warn: 'var(--color-warn)', new: 'var(--color-pen)', faint: '#9aa6b6' };
 const SPEED = 230;      // packet speed, px per second
 const GAP = 650;        // pause after the last flow of a cycle, ms
 
@@ -142,8 +142,8 @@ function Pill({ x, y, text, fs, tone = 'none', icon: Icon, bold = true, sub }) {
   const w = textW(text, fs) + (Icon ? fs * 2.5 : fs * 1.7);
   return (
     <g className="lab-pill">
-      <rect x={x - w / 2} y={y - h / 2 + fs * 0.2} width={w} height={h} rx={h / 2} fill={INK} />
-      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={t.fill} stroke={INK} strokeWidth={fs * 0.125} />
+      <rect x={x - w / 2} y={y - h / 2 + fs * 0.34} width={w} height={h} rx={h / 2} fill={INK} />
+      <rect x={x - w / 2} y={y - h / 2} width={w} height={h} rx={h / 2} fill={t.fill} stroke={INK} strokeWidth={fs * 0.17} />
       {Icon && (
         <g transform={`translate(${x - w / 2 + fs * 0.85},${y - fs * 0.55})`}>
           <Icon size={fs * 1.1} color={INK} aria-hidden="true" focusable="false" />
@@ -153,7 +153,7 @@ function Pill({ x, y, text, fs, tone = 'none', icon: Icon, bold = true, sub }) {
         {text}
       </text>
       {sub && (
-        <text x={x} y={y + h / 2 + fs * 1.15} textAnchor="middle" fontSize={fs * 0.8} fill="#4a515c">
+        <text x={x} y={y + h / 2 + fs * 1.15} textAnchor="middle" fontSize={fs * 0.8} fill="var(--color-soft)">
           {sub}
         </text>
       )}
@@ -178,7 +178,7 @@ function Prism({ x, y, a, h, color, ink = INK, uid, dash, sheen = true }) {
   const edge = `M${L[0]},${L[1]} L${C[0]},${C[1]} L${R[0]},${R[1]}`;
   return (
     <g>
-      <path d={sil} transform="translate(0 9)" fill="#2a2f38" opacity="0.2" filter={`url(#lab-blur-lg-${uid})`} />
+      <path d={sil} transform="translate(0 12)" fill="var(--lab-shadow)" opacity="0.34" filter={`url(#lab-blur-lg-${uid})`} />
       <path d={sil} fill={`url(#lab-${color}-side-${uid})`} />
       {h > 12 && <path d={right} fill="#14171c" opacity="0.05" />}
       <path d={top} fill={`url(#lab-${color}-top-${uid})`} />
@@ -194,9 +194,9 @@ function Prism({ x, y, a, h, color, ink = INK, uid, dash, sheen = true }) {
 function Person({ x, y, fill }) {
   return (
     <g transform={`translate(${x} ${y}) scale(1.3)`}>
-      <ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="#2a2f38" opacity="0.16" />
+      <ellipse cx="0" cy="0" rx="5.6" ry="2.8" fill="var(--lab-shadow)" opacity="0.26" />
       <path d="M-5.2,0 V-9 A5.2,5.2 0 0 1 5.2,-9 V0 A5.2,2.4 0 0 1 -5.2,0 Z" fill={fill} stroke={INK} strokeWidth="1.25" />
-      <circle cx="0" cy="-17.6" r="4.3" fill="#fff" stroke={INK} strokeWidth="1.25" />
+      <circle cx="0" cy="-17.6" r="4.3" fill="var(--h-ffffff)" stroke={INK} strokeWidth="1.25" />
     </g>
   );
 }
@@ -216,7 +216,7 @@ function Body({ n, uid, compact }) {
     const side = `M${x - rx},${y - h} V${y} A${rx},${ry} 0 0 0 ${x + rx},${y} V${y - h} Z`;
     return (
       <g>
-        <ellipse cx={x} cy={y + 4} rx={rx * 1.08} ry={ry * 1.05} fill="#2a2f38" opacity="0.2" filter={`url(#lab-blur-md-${uid})`} />
+        <ellipse cx={x} cy={y + 4} rx={rx * 1.08} ry={ry * 1.05} fill="var(--lab-shadow)" opacity="0.34" filter={`url(#lab-blur-md-${uid})`} />
         <path d={side} fill={`url(#lab-${color}-side-${uid})`} />
         <path d={side} fill={`url(#lab-sheen-${uid})`} />
         <ellipse cx={x} cy={y - h} rx={rx} ry={ry} fill={`url(#lab-${color}-top-${uid})`} />
@@ -271,7 +271,7 @@ function Body({ n, uid, compact }) {
         {label}
       </text>
       {n.sub && !compact && (
-        <text x={x} y={top + textH - subFs * 0.2} textAnchor="middle" fontSize={subFs} fontWeight="600" fill="#3a414c">
+        <text x={x} y={top + textH - subFs * 0.2} textAnchor="middle" fontSize={subFs} fontWeight="600" fill="var(--color-soft)">
           {n.sub}
         </text>
       )}
@@ -488,10 +488,10 @@ export function sceneBox(allNodes) {
   for (const n of allNodes) {
     const [x, y] = iso(...n.at);
     const g = geomOf(n);
-    x0 = Math.min(x0, x - Math.max(g.a, 70) - 96);
-    x1 = Math.max(x1, x + Math.max(g.a, 70) + 96);
-    y0 = Math.min(y0, y - g.top - 62);
-    y1 = Math.max(y1, y + g.bottom + 70);
+    x0 = Math.min(x0, x - Math.max(g.a, 70) - 78);
+    x1 = Math.max(x1, x + Math.max(g.a, 70) + 78);
+    y0 = Math.min(y0, y - g.top - 50);
+    y1 = Math.max(y1, y + g.bottom + 58);
   }
   return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 };
 }
@@ -643,18 +643,20 @@ export function IsoScene({ state, box, bounds, view, fs = 12, paused = false, re
         const tone = l.faint ? 'faint' : l.tone ?? 'none';
         const fresh = state.newLinks.has(l.key);
         return (
+          <g key={l.key}>
+          <path d={roundedPath(r.pts)} transform="translate(0 2.6)" fill="none" stroke="var(--lab-shadow)" strokeOpacity={l.faint ? 0.05 : 0.14} strokeWidth={l.faint ? 3 : 5} strokeLinecap="round" strokeLinejoin="round" />
           <path
-            key={l.key}
             d={roundedPath(r.pts)}
             fill="none"
             stroke={LINK_COLOR[tone] ?? INK}
-            strokeWidth={l.faint ? 1.6 : fresh ? 2.3 : 1.9}
+            strokeWidth={l.faint ? 2 : fresh ? 3.5 : 3}
             strokeLinecap="round"
             strokeLinejoin="round"
             strokeDasharray={l.faint ? '4 5' : l.dashed ? '5 4.5' : undefined}
             markerEnd={l.arrow === false ? undefined : arrow(tone)}
             markerStart={l.both ? arrow(tone) : undefined}
           />
+          </g>
         );
       })}
 
@@ -665,9 +667,15 @@ export function IsoScene({ state, box, bounds, view, fs = 12, paused = false, re
           return (
             <g key={`${f.path.join('-')}-${i}`} ref={(el) => { dotRefs.current[i] = el; }} opacity="0">
               {p.shape === 'circle' ? (
-                <circle r="4.6" fill={p.fill} stroke={p.stroke} strokeWidth={p.sw} />
+                <>
+                  <circle r="11" fill={p.fill} opacity="0.22" />
+                  <circle r="6.4" fill={p.fill} stroke={p.stroke} strokeWidth={p.sw + 0.5} />
+                </>
               ) : (
-                <rect x="-4.4" y="-4.4" width="8.8" height="8.8" rx="2" fill={p.fill} stroke={p.stroke} strokeWidth={p.sw} />
+                <>
+                  <rect x="-10" y="-10" width="20" height="20" rx="5" fill={p.fill} opacity="0.22" />
+                  <rect x="-6.2" y="-6.2" width="12.4" height="12.4" rx="2.6" fill={p.fill} stroke={p.stroke} strokeWidth={p.sw + 0.5} />
+                </>
               )}
             </g>
           );

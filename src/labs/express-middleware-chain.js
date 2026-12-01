@@ -6,6 +6,7 @@ export default {
   topic: 'Full stack / Node.js',
   lesson: 'node-express-middleware',
   order: 7101,
+  layout: 'fixed', // keeps the authored positions (a line would run through a block if the blocks were moved closer)
   minutes: 6,
   level: 'Intermediate',
   learn: [

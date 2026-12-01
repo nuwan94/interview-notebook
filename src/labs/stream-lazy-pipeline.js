@@ -6,6 +6,7 @@ export default {
   topic: 'Java / Functional programming',
   lesson: 'java-streams',
   order: 1301,
+  layout: 'fixed', // keeps the authored positions (a line would run through a block if the blocks were moved closer)
   minutes: 6,
   level: 'Intermediate',
   learn: [

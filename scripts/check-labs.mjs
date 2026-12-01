@@ -3,7 +3,7 @@
 import { readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { normalizeLab } from '../src/labs/normalize.js';
+import { contractNodes, normalizeLab } from '../src/labs/normalize.js';
 import { bendOf } from '../src/labs/route.js';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
@@ -116,12 +116,15 @@ for (const file of files) {
     if (onStage.size === 0) err(`${at}: nothing on stage`);
     // a line should not run through a node that is neither of its ends
     const segs = [...links.values(), ...(s.flows ?? []).flatMap((f) => (f.path ?? []).slice(1).map((id, k) => [f.path[k], id]))];
+    // positions for this step: the blocks on stage with the gaps between them cut down (see contractNodes)
+    const stepAt = lab.layout === 'fixed' ? new Map([...onStage].filter((id) => lab.nodes[id]).map((id) => [id, lab.nodes[id].at])) : contractNodes([...onStage].filter((id) => lab.nodes[id]).map((id) => ({ id, at: lab.nodes[id].at })));
+    const stepScreen = (id) => { const g = stepAt.get(id); return [(g[0] - g[1]) * 64, (g[0] + g[1]) * 32]; };
     for (const [from, to] of segs) {
       if (!screen.has(from) || !screen.has(to) || !onStage.has(from) || !onStage.has(to)) continue;
       // the line follows the grid axes, with one bend unless the nodes sit on one axis (see src/labs/route.js)
-      const others = [...onStage].filter((id) => id !== from && id !== to && lab.nodes[id]).map((id) => ({ at: lab.nodes[id].at, pill: PILL_KINDS.has(lab.nodes[id].kind) }));
-      const bend = bendOf(lab.nodes[from].at, lab.nodes[to].at, others);
-      const poly = [screen.get(from), ...(bend ? [[(bend[0] - bend[1]) * 64, (bend[0] + bend[1]) * 32]] : []), screen.get(to)];
+      const others = [...onStage].filter((id) => id !== from && id !== to && lab.nodes[id]).map((id) => ({ at: stepAt.get(id), pill: PILL_KINDS.has(lab.nodes[id].kind) }));
+      const bend = bendOf(stepAt.get(from), stepAt.get(to), others);
+      const poly = [stepScreen(from), ...(bend ? [[(bend[0] - bend[1]) * 64, (bend[0] + bend[1]) * 32]] : []), stepScreen(to)];
       // is the point (cx, cy) inside the ellipse of half sizes (rx, ry) of any part of the line?
       const near = (cx, cy, rx, ry) => {
         for (let i = 1; i < poly.length; i++) {
@@ -137,7 +140,7 @@ for (const file of files) {
       };
       for (const id of onStage) {
         if (id === from || id === to || !screen.has(id)) continue;
-        const [cx, cy] = screen.get(id);
+        const [cx, cy] = stepScreen(id);
         const key = `${from}>${to}|${id}`;
         if (near(cx, cy, 62, 44) && !passed.has(key)) {
           passed.add(key);

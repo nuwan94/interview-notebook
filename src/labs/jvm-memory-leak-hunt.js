@@ -6,6 +6,7 @@ export default {
   topic: 'Java / JVM',
   lesson: 'jvm-troubleshooting',
   order: 1801,
+  layout: 'fixed', // keeps the authored positions (a line would run through a block if the blocks were moved closer)
   minutes: 6,
   level: 'Advanced',
   learn: [

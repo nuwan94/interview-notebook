@@ -32,7 +32,7 @@ export function bendOf(a, b, others = []) {
   if (Math.abs(dgx) < 0.2 || Math.abs(dgy) < 0.2) return null;   // on an axis: a straight line
   const A = gridToScreen(a);
   const B = gridToScreen(b);
-  // a direct line is the default; it bends only to go around a node that would otherwise sit on it
+  // links run along the grid axes (an organised, pipe-like look); the corner that keeps clear of other nodes wins
   const hits = (pts) => {
     let c = 0;
     for (const o of others) {
@@ -43,21 +43,19 @@ export function bendOf(a, b, others = []) {
     return c;
   };
   const direct = hits([A, B]);
-  if (direct === 0) return null;
   let best = null;
   for (const corner of [[b[0], a[1]], [a[0], b[1]]]) {
     const C = gridToScreen(corner);
-    const pts = [A, C, B];
-    const cost = hits(pts) - C[1] * 0.01;                          // prefer the lower bend
+    const cost = hits([A, C, B]) - C[1] * 0.01;                    // prefer the lower bend
     if (!best || cost < best.cost) best = { cost, corner };
   }
-  if (best.cost >= direct) return null;                             // no better than the direct line
+  if (direct === 0 && best.cost >= 60) return null;                 // both bends run into a node but the straight line does not
   const C = gridToScreen(best.corner);
   // a bend that bulges too far from the straight line (a steep link) is not drawn: it would swing wide of both nodes
   const chord = Math.hypot(B[0] - A[0], B[1] - A[1]) || 1;
   const bulge = Math.abs((B[0] - A[0]) * (A[1] - C[1]) - (A[0] - C[0]) * (B[1] - A[1])) / chord;
-  if (bulge > 0.34 * chord) return null;
+  if (direct === 0 && bulge > 0.3 * chord) return null;   // a clear straight line is kept when the bend would swing wide
   // a bend that is only a few pixels deep is not worth drawing
-  if (Math.hypot(C[0] - A[0], C[1] - A[1]) < 34 || Math.hypot(C[0] - B[0], C[1] - B[1]) < 34) return null;
+  if (Math.hypot(C[0] - A[0], C[1] - A[1]) < 26 || Math.hypot(C[0] - B[0], C[1] - B[1]) < 26) return direct === 0 ? null : best.corner;
   return best.corner;
 }

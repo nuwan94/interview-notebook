@@ -6,6 +6,7 @@ export default {
   topic: 'Spring / Web and security',
   lesson: 'spring-security',
   order: 8701,
+  layout: 'fixed', // keeps the authored positions (a line would run through a block if the blocks were moved closer)
   minutes: 6,
   level: 'Intermediate',
   learn: [

@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
-  LuArrowLeft, LuArrowRight, LuCheck, LuClock, LuExpand, LuLightbulb, LuLink, LuListChecks, LuMaximize, LuMinimize, LuPause, LuPlay,
-  LuZoomIn, LuZoomOut,
-  LuRotateCcw, LuSignal, LuSparkles, LuTriangleAlert,
-} from 'react-icons/lu';
+  IcArrowLeft, IcArrowRight, IcCheck, IcChevronDown, IcClock, IcExpand, IcLightbulb, IcLink, IcListChecks, IcMaximize, IcMinimize, IcPause, IcPlay,
+  IcZoomIn, IcZoomOut,
+  IcRotateCcw, IcSignal, IcSparkles, IcTriangleAlert,
+} from '../icons.jsx';
 import { useLocation } from 'react-router-dom';
 import { Glossed } from '../Term.jsx';
 import { useReducedMotion } from '../../lib/prefs.jsx';
@@ -15,7 +15,7 @@ import '@fontsource/jetbrains-mono/800.css';
 import './lab.css';
 
 const KIND_LABEL = { setup: 'Setup', problem: 'Problem', technique: 'Technique', case: 'Case', recap: 'Recap', try: 'Try it' };
-const BOX_ICON = { idea: LuSparkles, tip: LuLightbulb, warn: LuTriangleAlert };
+const BOX_ICON = { idea: IcSparkles, tip: IcLightbulb, warn: IcTriangleAlert };
 const BOX_TITLE = { idea: 'Key idea', tip: 'Good to know', warn: 'Watch out' };
 const SCENE_MIN = 544; // px, matches .lab-scene svg min-width (34rem)
 const FLOW_LEGEND ={ req: 'request', res: 'response', bad: 'failure', msg: 'message', data: 'data' };
@@ -97,7 +97,7 @@ function frameOf(nodes, box) {
  */
 export function Lab({ lab }) {
   const states = useMemo(() => buildStates(lab), [lab]);
-  const box = useMemo(() => sceneBox(allPlacedNodes(lab)), [lab]);
+  const box = useMemo(() => sceneBox(allPlacedNodes(lab, states)), [lab, states]);
   const last = states.length - 1;
   const clamp = (i) => Math.max(0, Math.min(last, i));
 
@@ -107,6 +107,7 @@ export function Lab({ lab }) {
   const [focus, setFocusState] = useState(false);
   const [hold, setHold] = useState(0);
   const [copied, setCopied] = useState(false);
+  const [tableOpen, setTableOpen] = useState(true); // the floating summary table can be folded away to see the scene behind it
   const reduced = useReducedMotion();
   const rootRef = useRef(null);
   const stageRef = useRef(null);
@@ -182,6 +183,28 @@ export function Lab({ lab }) {
     [clampCam],
   );
   const resetCam = useCallback(() => setCam({ k: 1, x: 0, y: 0 }), []);
+  // buttons ease the camera to its new zoom (the wheel and drag move it directly)
+  const camAnim = useRef(0);
+  const easeCam = useCallback(
+    (to) => {
+      cancelAnimationFrame(camAnim.current);
+      if (reduced) {
+        setCam(to);
+        return;
+      }
+      const from = camRef.current;
+      const t0 = performance.now();
+      const tick = (t) => {
+        const p = Math.min(1, (t - t0) / 260);
+        const e = 1 - (1 - p) ** 3;
+        setCam({ k: from.k + (to.k - from.k) * e, x: from.x + (to.x - from.x) * e, y: from.y + (to.y - from.y) * e });
+        if (p < 1) camAnim.current = requestAnimationFrame(tick);
+      };
+      camAnim.current = requestAnimationFrame(tick);
+    },
+    [reduced],
+  );
+  useEffect(() => () => cancelAnimationFrame(camAnim.current), []);
   const view = useMemo(
     () => ({ w: frame.w / cam.k, h: frame.h / cam.k, x: frame.x + frame.w / 2 + cam.x - frame.w / (2 * cam.k), y: frame.y + frame.h / 2 + cam.y - frame.h / (2 * cam.k) }),
     [frame, cam],
@@ -218,7 +241,38 @@ export function Lab({ lab }) {
     setDragging(false);
   };
 
-  const st = states[index];
+  // blocks glide to their place when a step moves them (a new block opens a gap, a hidden one closes it)
+  const [glide, setGlide] = useState(null);
+  const shownAt = useRef(new Map());
+  useEffect(() => {
+    const goal = new Map(states[index].nodes.map((n) => [n.id, n.at]));
+    const from = new Map();
+    for (const [id, at] of goal) from.set(id, shownAt.current.get(id) ?? at);
+    const moves = [...goal].some(([id, at]) => Math.hypot(at[0] - from.get(id)[0], at[1] - from.get(id)[1]) > 0.01);
+    if (!moves || reduced) {
+      shownAt.current = goal;
+      setGlide(null);
+      return undefined;
+    }
+    const t0 = performance.now();
+    let raf;
+    const tick = (t) => {
+      const p = Math.min(1, (t - t0) / 520);
+      const e = 1 - (1 - p) ** 3;
+      const cur = new Map();
+      for (const [id, at] of goal) {
+        const f = from.get(id);
+        cur.set(id, [f[0] + (at[0] - f[0]) * e, f[1] + (at[1] - f[1]) * e]);
+      }
+      shownAt.current = cur;
+      setGlide(p < 1 ? cur : null);
+      if (p < 1) raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(raf);
+  }, [index, states, reduced]);
+  const stBase = states[index];
+  const st = useMemo(() => (glide ? { ...stBase, nodes: stBase.nodes.map((n) => ({ ...n, at: glide.get(n.id) ?? n.at })) } : stBase), [stBase, glide]);
   const step = st.step;
   const next = states[index + 1]?.step;
 
@@ -344,7 +398,7 @@ export function Lab({ lab }) {
   };
 
   const flowTones = [...new Set((step.flows ?? []).map((f) => f.tone ?? 'req'))];
-  const BoxIcon = step.box ? BOX_ICON[step.box.kind ?? 'idea'] ?? LuSparkles : null;
+  const BoxIcon = step.box ? BOX_ICON[step.box.kind ?? 'idea'] ?? IcSparkles : null;
   const sceneLabel = `${step.title}. Shown: ${st.nodes.map((n) => n.label ?? n.id).join(', ')}.`;
 
   return (
@@ -363,22 +417,22 @@ export function Lab({ lab }) {
         <div className="lab-tags">
           {lab.minutes && (
             <span className="lab-tag">
-              <LuClock aria-hidden="true" /> {lab.minutes} min
+              <IcClock aria-hidden="true" /> {lab.minutes} min
             </span>
           )}
           {lab.level && (
             <span className="lab-tag is-level">
-              <LuSignal aria-hidden="true" /> {lab.level}
+              <IcSignal aria-hidden="true" /> {lab.level}
             </span>
           )}
           <span className="lab-tag is-steps">
-            <LuListChecks aria-hidden="true" /> {states.length} steps
+            <IcListChecks aria-hidden="true" /> {states.length} steps
           </span>
           <button type="button" className="lab-iconbtn" onClick={copyLink} aria-label="Copy a link to this step" data-tip={copied ? 'Copied' : 'Copy link to this step'}>
-            {copied ? <LuCheck aria-hidden="true" /> : <LuLink aria-hidden="true" />}
+            {copied ? <IcCheck aria-hidden="true" /> : <IcLink aria-hidden="true" />}
           </button>
           <button type="button" className="lab-iconbtn" onClick={() => setFocus((f) => !f)} aria-pressed={focus} aria-label={focus ? 'Leave focus mode' : 'Open in focus mode'} data-tip={focus ? 'Leave focus (Esc)' : 'Focus mode (F)'}>
-            {focus ? <LuMinimize aria-hidden="true" /> : <LuExpand aria-hidden="true" />}
+            {focus ? <IcMinimize aria-hidden="true" /> : <IcExpand aria-hidden="true" />}
           </button>
         </div>
       </header>
@@ -415,8 +469,11 @@ export function Lab({ lab }) {
               <IsoScene state={st} box={box} bounds={target} view={view} fs={fs} paused={paused} reduced={reduced} replayKey={replayKey} compact={compact} label={sceneLabel} />
             </div>
             {step.table && (
-              <div className="lab-table">
-                {step.table.title && <div className="lab-table-title">{step.table.title}</div>}
+              <div className={`lab-table ${tableOpen ? '' : 'is-folded'}`}>
+                <button type="button" className="lab-table-toggle" onClick={() => setTableOpen((o) => !o)} aria-expanded={tableOpen}>
+                  <span className="lab-table-title">{step.table.title ?? 'Summary'}</span>
+                  <IcChevronDown aria-hidden="true" className="lab-table-chev" />
+                </button>
                 <table>
                   <tbody>
                     {step.table.rows.map(([k, v], i) => (
@@ -430,6 +487,18 @@ export function Lab({ lab }) {
                 {step.table.foot && <div className="lab-table-foot">{step.table.foot}</div>}
               </div>
             )}
+            <div className="lab-zoom" role="group" aria-label="Zoom">
+              <button type="button" onClick={() => easeCam(clampCam({ ...camRef.current, k: camRef.current.k / 1.35 }))} disabled={cam.k <= 1.001} aria-label="Zoom out" data-tip="Zoom out (wheel)">
+                <IcZoomOut aria-hidden="true" />
+              </button>
+              <span className="lab-zoom-pct" aria-live="polite">{Math.round(cam.k * 100)}%</span>
+              <button type="button" onClick={() => easeCam(clampCam({ ...camRef.current, k: camRef.current.k * 1.35 }))} disabled={cam.k >= 3.999} aria-label="Zoom in" data-tip="Zoom in (wheel)">
+                <IcZoomIn aria-hidden="true" />
+              </button>
+              <button type="button" onClick={() => easeCam({ k: 1, x: 0, y: 0 })} disabled={cam.k === 1} aria-label="Fit the whole scene" data-tip="Fit (double-click)">
+                <IcMaximize aria-hidden="true" />
+              </button>
+            </div>
             <div className="lab-stage-foot">
               <div className="lab-legend" aria-label="Legend">
                 {flowTones.map((t) => (
@@ -437,20 +506,11 @@ export function Lab({ lab }) {
                 ))}
               </div>
               <div className="flex gap-1">
-                <button type="button" className="lab-iconbtn" onClick={() => zoomBy(1 / 1.35)} disabled={cam.k <= 1} aria-label="Zoom out" data-tip="Zoom out (wheel)">
-                  <LuZoomOut aria-hidden="true" />
-                </button>
-                <button type="button" className="lab-iconbtn" onClick={() => zoomBy(1.35)} disabled={cam.k >= 4} aria-label="Zoom in" data-tip="Zoom in (wheel)">
-                  <LuZoomIn aria-hidden="true" />
-                </button>
-                <button type="button" className="lab-iconbtn" onClick={resetCam} disabled={cam.k === 1} aria-label="Fit the whole scene" data-tip="Fit (double-click)">
-                  <LuMaximize aria-hidden="true" />
-                </button>
                 <button type="button" className="lab-iconbtn" onClick={() => setReplayKey((x) => x + 1)} aria-label="Replay this step" data-tip="Replay (R)">
-                  <LuRotateCcw aria-hidden="true" />
+                  <IcRotateCcw aria-hidden="true" />
                 </button>
                 <button type="button" className="lab-iconbtn" onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? 'Resume the animation' : 'Pause the animation'} data-tip={paused ? 'Play (Space)' : 'Pause (Space)'}>
-                  {paused ? <LuPlay aria-hidden="true" /> : <LuPause aria-hidden="true" />}
+                  {paused ? <IcPlay aria-hidden="true" /> : <IcPause aria-hidden="true" />}
                 </button>
               </div>
             </div>
@@ -515,15 +575,15 @@ export function Lab({ lab }) {
             </div>
             <div className="lab-nav">
               <button type="button" className="btn" onClick={() => go(index - 1)} disabled={index === 0}>
-                <LuArrowLeft aria-hidden="true" className="btn-icon" /> Back
+                <IcArrowLeft aria-hidden="true" className="btn-icon" /> Back
               </button>
               {next ? (
                 <button type="button" className="btn primary lab-next" onClick={() => go(index + 1)}>
-                  Next: {next.label ?? next.title} <LuArrowRight aria-hidden="true" className="btn-icon" />
+                  Next: {next.label ?? next.title} <IcArrowRight aria-hidden="true" className="btn-icon" />
                 </button>
               ) : (
                 <button type="button" className="btn primary lab-next" onClick={() => go(0)}>
-                  <LuRotateCcw aria-hidden="true" className="btn-icon" /> Start again
+                  <IcRotateCcw aria-hidden="true" className="btn-icon" /> Start again
                 </button>
               )}
             </div>
@@ -538,7 +598,7 @@ export function Lab({ lab }) {
               <ul>
                 {lab.learn.map((item, i) => (
                   <li key={item} className={st.learned.has(i) ? 'is-done' : undefined}>
-                    <span className="lab-check" aria-hidden="true">{st.learned.has(i) && <LuCheck />}</span>
+                    <span className="lab-check" aria-hidden="true">{st.learned.has(i) && <IcCheck />}</span>
                     <span>
                       {item}
                       <span className="sr-only">{st.learned.has(i) ? ' (covered)' : ''}</span>

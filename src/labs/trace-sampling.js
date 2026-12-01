@@ -68,6 +68,7 @@ export default {
       title: 'Tail-based: decide when the trace is complete',
       text: 'Services send **everything** (or a high ratio) to the **Collector**. Its **`tail_sampling` processor** buffers each trace for `decision_wait` (10 s), then applies **policies**: keep **all `ERROR` traces**, all traces **over 1 s**, and **5 percent** of the rest. The valuable traces are kept by rule, not by luck.',
       show: ['col'],
+      unlink: [['svc', 'store'], ['svc', 'head'], ['head', 'store']], // tail sampling replaces the head-sampling path
       set: { col: { badge: 'errors + slow + 5 percent', tone: 'ok' }, store: { badge: 'all failures kept', tone: 'ok' }, bad: { badge: 'kept: status ERROR', tone: 'ok' } },
       link: [['svc', 'col', { label: 'all spans', tone: 'new' }], ['col', 'store', { label: 'kept traces', tone: 'ok' }]],
       flows: [{ path: ['svc', 'col', 'store'], tone: 'data' }, { path: ['bad', 'col'], tone: 'res' }],
