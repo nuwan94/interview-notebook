@@ -1,7 +1,8 @@
+import { useState } from 'react';
 import { LuFlaskConical } from 'react-icons/lu';
 import { Link, useParams } from 'react-router-dom';
 import { findTopic, topicLabs, topicLessonCount, topicLessons, topicPath, topicQuestionCount, topicTree } from '../lib/content.js';
-import { topicBlurb, topicIcon } from '../lib/topics.js';
+import { topicAurora, topicBlurb, topicIcon } from '../lib/topics.js';
 import { Holes } from '../components/Holes.jsx';
 import { QuizButton } from '../components/Quiz.jsx';
 import { labGroups } from '../components/Sidebar.jsx';
@@ -17,7 +18,7 @@ function Crumbs({ node }) {
     trail.push(cur);
   }
   return (
-    <nav aria-label="Breadcrumb" className="text-sm mb-2 text-soft" data-noread>
+    <nav aria-label="Breadcrumb" className="topic-crumbs" data-noread>
       <Link to="/">Home</Link>
       {trail.map((t, i) => (
         <span key={t.path}>
@@ -29,55 +30,31 @@ function Crumbs({ node }) {
   );
 }
 
-/** A topic or sub-topic page: its sub-topic cards, its lessons, and a quiz over everything inside it. */
-export function TopicPage() {
-  const { '*': splat } = useParams();
-  const node = findTopic(splat);
-  if (!node || !node.slug) return <NotFound />;
-  const Icon = topicIcon(node);
-  const all = topicLessons(node);
-  const blurb = topicBlurb(node);
-  const labs = topicLabs(node);
+/** Labs of a topic, one tab per lesson they belong to (plus "All"). A single group needs no tabs. */
+function LabTabs({ node, labs }) {
+  const groups = labGroups(labs);
+  const [tab, setTab] = useState("all");
+  const shown = tab === "all" ? groups : groups.filter((g) => (g.lesson ?? "other") === tab);
   return (
-    <div className="paper prose-nb">
-      <Holes />
-      <Crumbs node={node} />
-      <h1 className="font-hand font-bold text-[2.2rem] m-0" style={{ lineHeight: 'calc(var(--lh) * 2)' }}>
-        <Icon aria-hidden="true" className="inline-icon" /> {node.name}
-      </h1>
-      {blurb && <p>{blurb}</p>}
-      <p className="text-sm font-bold text-pen">
-        {topicLessonCount(node)} {topicLessonCount(node) === 1 ? 'lesson' : 'lessons'} · {topicQuestionCount(node)} questions
-        {labs.length > 0 && ` · ${labs.length} ${labs.length === 1 ? 'lab' : 'labs'}`}
-      </p>
-      <p>
-        <QuizButton
-          slugs={all.map((l) => l.slug)}
-          title={`${node.name} quiz`}
-          scoreKey={`topic:${node.slug}`}
-          label={`Test my ${node.name} knowledge`}
-        />
-      </p>
-
-      {node.children.length > 0 && (
-        <>
-          <h2>Sub-topics</h2>
-          <div className="topic-grid">
-            {node.children.map((c) => (
-              <TopicCard key={c.path} node={c} />
-            ))}
-          </div>
-        </>
+    <>
+      {groups.length > 1 && (
+        <div role="tablist" aria-label="Labs by lesson" className="lab-tabs">
+          <button type="button" role="tab" aria-selected={tab === "all"} className="chip" onClick={() => setTab("all")}>
+            All <span className="lab-tab-n">{labs.length}</span>
+          </button>
+          {groups.map((g) => {
+            const id = g.lesson ?? "other";
+            return (
+              <button key={id} type="button" role="tab" aria-selected={tab === id} className="chip" onClick={() => setTab(id)}>
+                {g.heading || "Other"} <span className="lab-tab-n">{g.labs.length}</span>
+              </button>
+            );
+          })}
+        </div>
       )}
-
-      {labs.length > 0 && (
-        <>
-          <h2>
-            <LuFlaskConical aria-hidden="true" className="inline-icon" /> {node.children.length > 0 ? `Labs in ${node.name}` : 'Labs'}
-          </h2>
-          {labGroups(labs).map((g) => (
+          {shown.map((g) => (
             <div key={g.lesson ?? 'other'}>
-              {g.heading && <h3 className="lab-group-title">{g.heading}</h3>}
+              {g.heading && tab === "all" && <h3 className="lab-group-title">{g.heading}</h3>}
               <ul className="lesson-list">
                 {g.labs.map((x) => (
                   <li key={x.slug} className="lesson-item">
@@ -102,6 +79,61 @@ export function TopicPage() {
               </ul>
             </div>
           ))}
+    </>
+  );
+}
+
+/** A topic or sub-topic page: its sub-topic cards, its lessons, and a quiz over everything inside it. */
+export function TopicPage() {
+  const { '*': splat } = useParams();
+  const node = findTopic(splat);
+  if (!node || !node.slug) return <NotFound />;
+  const Icon = topicIcon(node);
+  const all = topicLessons(node);
+  const blurb = topicBlurb(node);
+  const labs = topicLabs(node);
+  return (
+    <div className="paper prose-nb">
+      <Holes />
+      <header className="topic-hero" style={topicAurora(node)}>
+        <Crumbs node={node} />
+        <h1>
+          <Icon aria-hidden="true" className="topic-hero-icon" /> {node.name}
+        </h1>
+        {blurb && <p className="topic-hero-blurb">{blurb}</p>}
+        <ul className="topic-hero-stats" aria-label="What is inside">
+          <li>
+            <b>{topicLessonCount(node)}</b> {topicLessonCount(node) === 1 ? "lesson" : "lessons"}
+          </li>
+          <li>
+            <b>{topicQuestionCount(node)}</b> questions
+          </li>
+          {labs.length > 0 && (
+            <li>
+              <b>{labs.length}</b> {labs.length === 1 ? "lab" : "labs"}
+            </li>
+          )}
+        </ul>
+        <QuizButton slugs={all.map((l) => l.slug)} title={`${node.name} quiz`} scoreKey={`topic:${node.slug}`} className="topic-hero-quiz" label={`Test my ${node.name} knowledge`} />
+      </header>
+
+      {node.children.length > 0 && (
+        <>
+          <h2>Sub-topics</h2>
+          <div className="topic-grid">
+            {node.children.map((c) => (
+              <TopicCard key={c.path} node={c} />
+            ))}
+          </div>
+        </>
+      )}
+
+      {labs.length > 0 && (
+        <>
+          <h2>
+            <LuFlaskConical aria-hidden="true" className="inline-icon" /> {node.children.length > 0 ? `Labs in ${node.name}` : 'Labs'}
+          </h2>
+          <LabTabs key={node.path} node={node} labs={labs} />
         </>
       )}
 

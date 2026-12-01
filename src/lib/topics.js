@@ -15,6 +15,29 @@ const TOPICS = {
   Spring: { image: 'spring', icon: LuLeaf, blurb: 'Spring Core, Boot, MVC, Data, Security, testing, caching, observability, Cloud and messaging.' },
 };
 
+// aurora colours for each top-level topic (the same ones painted into public/images/topics/*.svg)
+const AURORA = {
+  fundamentals: ['#8b5cf6', '#22d3ee', '#f472b6'],
+  java: ['#f97316', '#ec4899', '#6366f1'],
+  databases: ['#06b6d4', '#3b82f6', '#8b5cf6'],
+  security: ['#10b981', '#06b6d4', '#6366f1'],
+  microservices: ['#8b5cf6', '#ec4899', '#22d3ee'],
+  containers: ['#0ea5e9', '#6366f1', '#14b8a6'],
+  cicd: ['#22c55e', '#06b6d4', '#a855f7'],
+  cloud: ['#38bdf8', '#818cf8', '#f0abfc'],
+  fullstack: ['#f59e0b', '#ef4444', '#8b5cf6'],
+  spring: ['#22c55e', '#84cc16', '#06b6d4'],
+};
+const FALLBACK = ['#8b5cf6', '#22d3ee', '#f472b6'];
+/** CSS variables for the aurora glow of a topic; a sub-topic uses its parent's colours, shuffled by its name so siblings differ. */
+export function topicAurora(node) {
+  const root = TOPICS[node.path.split(' / ')[0]]?.image;
+  const c = AURORA[root] || FALLBACK;
+  const n = node.path.includes(' / ') ? [...node.name].reduce((h, ch) => h + ch.charCodeAt(0), 0) % 3 : 0;
+  const [a, b, d] = [c[n % 3], c[(n + 1) % 3], c[(n + 2) % 3]];
+  return { '--a1': a, '--a2': b, '--a3': d };
+}
+
 export const topicIcon = (node) => TOPICS[node.path.split(' / ')[0]]?.icon || LuBookOpen;
 /** Illustration for a top-level topic card (files in public/images/topics), or '' for sub-topics and unknown topics. */
 export const topicImage = (node) => (node.path.includes(' / ') ? '' : TOPICS[node.name]?.image || '');
