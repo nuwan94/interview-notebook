@@ -1,5 +1,5 @@
 import { Children, isValidElement, memo, useMemo, useState } from 'react';
-import { LuFlaskConical, LuLink, LuPlay } from 'react-icons/lu';
+import { IcFlaskConical, IcLink, IcPlay } from './icons.jsx';
 import { Link, useOutletContext, useParams } from 'react-router-dom';
 import ReactMarkdown, { defaultUrlTransform } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -84,7 +84,7 @@ function LabLink({ slug, children }) {
   }
   return (
     <Link to={`/lab/${slug}`} className="lab-link">
-      <LuFlaskConical aria-hidden="true" className="lab-link-icon" />
+      <IcFlaskConical aria-hidden="true" className="lab-link-icon" />
       {children}
     </Link>
   );
@@ -116,7 +116,7 @@ function Heading({ level, children }) {
           data-tip="Copy link to this heading"
           onClick={async () => outlet?.toast?.((await copyText(lessonUrl(slug, id))) ? 'Link copied to clipboard' : 'Could not copy the link')}
         >
-          <LuLink aria-hidden="true" />
+          <IcLink aria-hidden="true" />
         </button>
       )}
       {reader?.supported && (
@@ -128,7 +128,7 @@ function Heading({ level, children }) {
           data-tip="Read aloud from here"
           onClick={(e) => reader.playFrom(e.currentTarget.parentElement)}
         >
-          <LuPlay aria-hidden="true" className="btn-icon" /> read from here
+          <IcPlay aria-hidden="true" className="btn-icon" /> read from here
         </button>
       )}
     </Tag>

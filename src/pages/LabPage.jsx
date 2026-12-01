@@ -1,5 +1,5 @@
 import { useEffect } from 'react';
-import { LuArrowRight, LuBookOpen, LuFlaskConical } from 'react-icons/lu';
+import { IcArrowRight, IcBookOpen, IcFlaskConical } from '../components/icons.jsx';
 import { Link, useParams } from 'react-router-dom';
 import { getLesson, topicAncestors, topicNodeOf, topicPath } from '../lib/content.js';
 import { getLab } from '../labs/index.js';
@@ -33,22 +33,22 @@ export default function LabPage() {
         <div className="lab-related">
           {lesson && (
             <Link to={`/lessons/${lesson.slug}`} className="lab-related-card">
-              <LuBookOpen aria-hidden="true" className="lab-related-icon" />
+              <IcBookOpen aria-hidden="true" className="lab-related-icon" />
               <span>
                 <span className="lab-related-kind">Read the lesson</span>
                 <span className="lab-related-title">{lesson.title}</span>
               </span>
-              <LuArrowRight aria-hidden="true" />
+              <IcArrowRight aria-hidden="true" />
             </Link>
           )}
           {others.map((x) => (
             <Link key={x.slug} to={`/lab/${x.slug}`} className="lab-related-card">
-              <LuFlaskConical aria-hidden="true" className="lab-related-icon" />
+              <IcFlaskConical aria-hidden="true" className="lab-related-icon" />
               <span>
                 <span className="lab-related-kind">Another {node.name} lab</span>
                 <span className="lab-related-title">{x.title}</span>
               </span>
-              <LuArrowRight aria-hidden="true" />
+              <IcArrowRight aria-hidden="true" />
             </Link>
           ))}
         </div>

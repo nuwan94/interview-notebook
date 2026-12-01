@@ -1,9 +1,9 @@
 /* ---- crypto and auth stages (CryptoStage, AuthStage): parties as panels holding keys, documents, cookies,
    tokens and tables; messages drawn as cards on the wire between them ---- */
 .cs-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; min-height: 2.1rem; }
-.cs-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; }
-.cs-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
-.cs-panel { fill: rgba(255, 255, 255, 0.92); stroke: #c3cfdd; stroke-width: 1.5; transition: stroke 0.3s; }
+.cs-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--h-fff8d6); border: 1px solid var(--h-e8d77a); border-radius: 0.35rem; padding: 0.15rem 0.5rem; }
+.cs-result { font: 700 0.8rem system-ui, sans-serif; color: var(--h-ffffff); border-radius: 999px; padding: 0.15rem 0.65rem; }
+.cs-panel { fill: rgb(var(--white-rgb) / 0.92); stroke: var(--h-c3cfdd); stroke-width: 1.5; transition: stroke 0.3s; }
 .cs-panel.tone-ok { stroke: var(--color-ok); stroke-width: 2; }
 .cs-panel.tone-bad { stroke: var(--color-bad); stroke-width: 2; }
 .cs-panel.tone-warn { stroke: var(--color-warn); stroke-width: 2; }
@@ -11,35 +11,35 @@
 .cs-panel-title { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
 .cs-panel-title.tone-bad { fill: var(--color-bad); }
 .cs-panel-title.tone-warn { fill: var(--color-warn); }
-.cs-zone { font: 700 12px system-ui, sans-serif; fill: #6b7687; }
-.cs-key-chip { fill: #fff; stroke-width: 1.75; }
-.cs-key-text { font: 700 12px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
-.cs-key-text.is-gone { text-decoration: line-through; fill: #7b8697; }
+.cs-zone { font: 700 12px system-ui, sans-serif; fill: var(--h-6b7687); }
+.cs-key-chip { fill: var(--h-ffffff); stroke-width: 1.75; }
+.cs-key-text { font: 700 12px system-ui, sans-serif; fill: var(--color-ink, var(--h-1b2430)); }
+.cs-key-text.is-gone { text-decoration: line-through; fill: var(--h-7b8697); }
 .cs-box { stroke-width: 1.75; transition: fill 0.3s, stroke 0.3s; }
-.cs-box.tone-none { fill: #fff; stroke: #9aa8bb; }
+.cs-box.tone-none { fill: var(--h-ffffff); stroke: var(--h-9aa8bb); }
 .cs-box.tone-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
 .cs-box.tone-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .cs-box.tone-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .cs-box.tone-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
-.cs-label { font: 700 11px system-ui, sans-serif; fill: #5b6677; }
-.cs-mono { font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.cs-label { font: 700 11px system-ui, sans-serif; fill: var(--h-5b6677); }
+.cs-mono { font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
 .cs-mono.is-small { font-size: 11px; }
-.cs-mono.is-gone { text-decoration: line-through; fill: #7b8697; }
-.cs-text { font: 600 12.5px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.cs-mono.is-gone { text-decoration: line-through; fill: var(--h-7b8697); }
+.cs-text { font: 600 12.5px system-ui, sans-serif; fill: var(--color-ink, var(--h-1b2430)); }
 .cs-text.tone-ok { fill: var(--color-ok); }
 .cs-text.tone-bad { fill: var(--color-bad); }
 .cs-text.tone-warn { fill: var(--color-warn); }
-.cs-text.tone-none { fill: #5b6677; }
-.cs-mark { font: 700 12px system-ui, sans-serif; fill: #fff; }
-.cs-th { font: 700 11px system-ui, sans-serif; fill: #5b6677; }
+.cs-text.tone-none { fill: var(--h-5b6677); }
+.cs-mark { font: 700 12px system-ui, sans-serif; fill: var(--h-ffffff); }
+.cs-th { font: 700 11px system-ui, sans-serif; fill: var(--h-5b6677); }
 .cs-row { stroke: none; }
 .cs-row.tone-none { fill: transparent; }
 .cs-row.tone-new { fill: var(--color-pen-soft); }
 .cs-row.tone-ok { fill: var(--color-ok-soft); }
 .cs-row.tone-warn { fill: var(--color-warn-soft); }
 .cs-row.tone-bad { fill: var(--color-bad-soft); }
-.cs-rule { stroke: #c3cfdd; stroke-width: 1; }
-.cs-empty { font: italic 12px system-ui, sans-serif; fill: #7b8697; }
+.cs-rule { stroke: var(--h-c3cfdd); stroke-width: 1; }
+.cs-empty { font: italic 12px system-ui, sans-serif; fill: var(--h-7b8697); }
 .cs-tap { stroke-width: 1.75; stroke-dasharray: 4 4; fill: none; }
 .cs-link-label { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
 .cs-dim { opacity: 0.35; transition: opacity 0.3s; }

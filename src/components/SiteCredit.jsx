@@ -1,4 +1,4 @@
-import { LuGlobe } from 'react-icons/lu';
+import { IcGlobe } from './icons.jsx';
 
 /** Credit badge for the top bar, linking to the portfolio site. */
 export function SiteCredit() {
@@ -13,7 +13,7 @@ export function SiteCredit() {
       data-noread
     >
       <span className="credit-badge-icon">
-        <LuGlobe aria-hidden="true" />
+        <IcGlobe aria-hidden="true" />
       </span>
       <span className="credit-badge-text">
         designed &amp; built by

@@ -2,5 +2,5 @@
 .raft-wall { stroke: var(--color-bad); stroke-width: 2.5; stroke-dasharray: 7 6; }
 .raft-side { font: 700 11.5px system-ui, sans-serif; fill: var(--color-bad); }
 .raft-msg { font: 700 12.5px system-ui, sans-serif; }
-.raft-cell-text { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
-.raft-empty { fill: none; stroke: #b9c7d9; stroke-width: 1.25; stroke-dasharray: 3 3; }
+.raft-cell-text { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
+.raft-empty { fill: none; stroke: var(--h-b9c7d9); stroke-width: 1.25; stroke-dasharray: 3 3; }

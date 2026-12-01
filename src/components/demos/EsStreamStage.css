@@ -1,28 +1,28 @@
 /* ---- event stream stage (EsStreamStage): an append-only stream of events and the parts that use it ---- */
 .es-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; min-height: 1.9rem; }
-.es-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; }
-.es-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
-.es-panel { fill: rgba(255, 255, 255, 0.85); stroke: #c3cfdd; stroke-width: 1.5; }
+.es-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--h-fff8d6); border: 1px solid var(--h-e8d77a); border-radius: 0.35rem; padding: 0.15rem 0.5rem; }
+.es-result { font: 700 0.8rem system-ui, sans-serif; color: var(--h-ffffff); border-radius: 999px; padding: 0.15rem 0.65rem; }
+.es-panel { fill: rgb(var(--white-rgb) / 0.85); stroke: var(--h-c3cfdd); stroke-width: 1.5; }
 .es-panel-title { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
-.es-hint { font: italic 11.5px system-ui, sans-serif; fill: #7b8697; }
+.es-hint { font: italic 11.5px system-ui, sans-serif; fill: var(--h-7b8697); }
 .es-ev { stroke-width: 2; transition: fill 0.3s, stroke 0.3s; }
-.es-ev.tone-none { fill: #fff; stroke: #9aa8bb; }
+.es-ev.tone-none { fill: var(--h-ffffff); stroke: var(--h-9aa8bb); }
 .es-ev.tone-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
 .es-ev.tone-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .es-ev.tone-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .es-ev.tone-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
 .es-ev.is-ghost { fill: none; stroke-dasharray: 5 4; }
-.es-ev-v { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: #6b7687; }
-.es-ev-text { font: 700 12px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
+.es-ev-v { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--h-6b7687); }
+.es-ev-text { font: 700 12px system-ui, sans-serif; fill: var(--color-ink, var(--h-1b2430)); }
 .es-mark { font: 700 12px system-ui, sans-serif; }
 .es-actor { stroke-width: 2; }
-.es-actor.tone-none { fill: #fff; stroke: #8d9bb0; }
-.es-actor.tone-new { fill: #fff; stroke: var(--color-pen); }
-.es-actor.tone-ok { fill: #fff; stroke: var(--color-ok); }
+.es-actor.tone-none { fill: var(--h-ffffff); stroke: var(--h-8d9bb0); }
+.es-actor.tone-new { fill: var(--h-ffffff); stroke: var(--color-pen); }
+.es-actor.tone-ok { fill: var(--h-ffffff); stroke: var(--color-ok); }
 .es-actor.tone-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .es-actor.tone-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
-.es-actor-title { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
-.es-actor-line { font: 12px system-ui, sans-serif; fill: #3d4a5c; }
-.es-badge { font: 700 11px system-ui, sans-serif; fill: #fff; }
-.es-pill { fill: #fff; stroke-width: 1.25; }
-.es-pill-text { font: 700 11px system-ui, sans-serif; fill: #3d4a5c; }
+.es-actor-title { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, var(--h-1b2430)); }
+.es-actor-line { font: 12px system-ui, sans-serif; fill: var(--h-3d4a5c); }
+.es-badge { font: 700 11px system-ui, sans-serif; fill: var(--h-ffffff); }
+.es-pill { fill: var(--h-ffffff); stroke-width: 1.25; }
+.es-pill-text { font: 700 11px system-ui, sans-serif; fill: var(--h-3d4a5c); }

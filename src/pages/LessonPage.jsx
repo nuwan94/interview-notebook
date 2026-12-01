@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuLink, LuSquare, LuVolume2 } from 'react-icons/lu';
+import { IcLink, IcSquare, IcVolume2 } from '../components/icons.jsx';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
 import { getLesson, topicLessons, topicTree } from '../lib/content.js';
 import { copyText, lessonUrl } from '../lib/share.js';
@@ -50,7 +50,7 @@ function ShareButton({ slug, anchor, label, toast, className = 'btn' }) {
         toast((await copyText(url)) ? 'Link copied to clipboard' : 'Could not copy — copy the address bar instead');
       }}
     >
-      <LuLink aria-hidden="true" className="btn-icon" /> {label}
+      <IcLink aria-hidden="true" className="btn-icon" /> {label}
     </button>
   );
 }
@@ -104,11 +104,11 @@ function LessonView({ lesson, anchor }) {
               <button type="button" className="btn primary" onClick={reader.status === 'idle' ? reader.play : reader.stop}>
                 {reader.status === 'idle' ? (
                   <>
-                    <LuVolume2 aria-hidden="true" className="btn-icon" /> Read aloud
+                    <IcVolume2 aria-hidden="true" className="btn-icon" /> Read aloud
                   </>
                 ) : (
                   <>
-                    <LuSquare aria-hidden="true" className="btn-icon" /> Stop reading
+                    <IcSquare aria-hidden="true" className="btn-icon" /> Stop reading
                   </>
                 )}
               </button>

@@ -1,0 +1,103 @@
+/* Polish pass: hairline warm borders, soft layered shadows and consistent radii (the "designed to scale" look),
+   instead of blue-grey outlines and hard offset shadows. Loaded last so it refines the rules in styles.css. */
+:root {
+  --line: #ddd3c5;
+  --line-strong: #c6bbac;
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.65), 0 1px 0 rgb(80 60 35 / 0.06), 0 10px 22px -16px rgb(80 60 35 / 0.35);
+  --soft-shadow: 0 1px 0 rgb(80 60 35 / 0.08);
+  --color-slate-50: #faf6ee;
+  --color-slate-100: #f1ebe0;
+  --color-slate-200: #e7dfd2;
+  --color-slate-300: #d9cfbf;
+}
+:root[data-theme='dark'] {
+  --line: #342f28;
+  --line-strong: #4f473d;
+  --card-shadow: inset 0 1px 0 rgb(255 255 255 / 0.04), 0 1px 0 rgb(0 0 0 / 0.3), 0 10px 22px -16px rgb(0 0 0 / 0.7);
+  --soft-shadow: 0 1px 0 rgb(0 0 0 / 0.35);
+  --color-slate-50: #2a2620;
+  --color-slate-100: #353029;
+  --color-slate-200: #3a352d;
+  --color-slate-300: #4f473d;
+}
+
+/* top bar: no hard rule, just a soft edge */
+header.sticky {
+  border-bottom-color: transparent;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.5), 0 8px 18px -16px rgb(80 60 35 / 0.45);
+}
+:root[data-theme='dark'] header.sticky {
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.03), 0 8px 18px -14px rgb(0 0 0 / 0.8);
+}
+
+/* side panels and cards */
+#sidebar,
+aside[aria-label='Lesson contents'],
+.topic-card,
+.lesson-item,
+.mix-panel,
+.lab-related-card,
+.demo {
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--card-shadow);
+}
+.mix-panel {
+  border-style: solid;
+}
+.quiz-card {
+  border: 1px solid var(--line-strong);
+  border-radius: 16px;
+}
+
+/* buttons and chips: neutral hairline, no coloured outline */
+.btn,
+.chip {
+  border: 1px solid var(--line-strong);
+  border-radius: 9px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  box-shadow: var(--soft-shadow);
+  transition: background-color 0.18s ease, border-color 0.18s ease, box-shadow 0.18s ease, transform 0.18s ease;
+}
+.btn:hover:not(:disabled),
+.chip:hover {
+  background: var(--color-sidebar);
+  border-color: var(--color-pen);
+}
+.btn.primary {
+  background: var(--color-pen);
+  border-color: transparent;
+  color: var(--h-ffffff);
+  box-shadow: 0 1px 0 rgb(0 0 0 / 0.18), inset 0 1px 0 rgb(255 255 255 / 0.18);
+}
+.btn.primary:hover:not(:disabled) {
+  background: var(--h-1b3270);
+  border-color: transparent;
+}
+.chip[aria-pressed='true'],
+.chip[aria-current='true'] {
+  background: var(--color-pen-soft);
+  border-color: var(--color-pen);
+  color: var(--color-pen);
+}
+.topic-card-quiz .btn,
+.topic-hero-quiz {
+  box-shadow: none;
+}
+.kbd {
+  border: 1px solid var(--line-strong);
+  border-bottom-width: 2px;
+  border-radius: 6px;
+  background: var(--color-paper);
+}
+input[type='search'] {
+  border-radius: 9px;
+  border-color: var(--line-strong);
+  background: var(--color-paper);
+  color: var(--color-ink);
+}
+.topic-card,
+.lesson-item {
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+}

@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react';
-import { LuAccessibility } from 'react-icons/lu';
+import { IcAccessibility } from './icons.jsx';
 import { SCALES, usePrefs } from '../lib/prefs.jsx';
 
 /** Reading settings (text size, term tips) in a popup opened from one header button, on every screen size. */
@@ -42,7 +42,7 @@ export function AccessMenu() {
         data-tip="Accessibility and reading settings"
         onClick={() => setOpen((o) => !o)}
       >
-        <LuAccessibility aria-hidden="true" size="1.25em" />
+        <IcAccessibility aria-hidden="true" size="1.25em" />
         <span className="hidden sm:inline">Reading</span>
       </button>
       {open && (

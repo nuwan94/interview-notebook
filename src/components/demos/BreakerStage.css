@@ -1,10 +1,10 @@
 /* BreakerStage: caller, breaker with its call window, ledger, and the state machine. Classes start with breaker-. */
-.breaker-state { fill: #fff; stroke-width: 2; }
+.breaker-state { fill: var(--h-ffffff); stroke-width: 2; }
 .breaker-state.is-ok { stroke: var(--color-ok); }
 .breaker-state.is-bad { stroke: var(--color-bad); }
 .breaker-state.is-warn { stroke: var(--color-warn); }
 .breaker-state.is-on.is-ok { fill: var(--color-ok); }
 .breaker-state.is-on.is-bad { fill: var(--color-bad); }
 .breaker-state.is-on.is-warn { fill: var(--color-warn); }
-.breaker-state-text { font: 700 13px system-ui, sans-serif; fill: #3d4a5c; }
-.breaker-state-text.is-on { fill: #fff; }
+.breaker-state-text { font: 700 13px system-ui, sans-serif; fill: var(--h-3d4a5c); }
+.breaker-state-text.is-on { fill: var(--h-ffffff); }

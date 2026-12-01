@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { LuEllipsis, LuGripVertical, LuMaximize2, LuMinimize2, LuPause, LuPlay, LuRotateCcw, LuSkipBack, LuSkipForward } from 'react-icons/lu';
+import { IcEllipsis, IcGripVertical, IcMaximize2, IcMinimize2, IcPause, IcPlay, IcRotateCcw, IcSkipBack, IcSkipForward } from '../icons.jsx';
 import { setDemoPref, useDemoPref } from './demoPrefs.js';
 
 const SPEEDS = [0.5, 1, 2, 4];
@@ -60,7 +60,7 @@ export function DemoHeader({ title, scenes, sceneId, onPick }) {
 export function DemoControls({ p, unit = 'step', speeds = false, caption, features = {} }) {
   const total = p.last + 1;
   const atEnd = p.index >= p.last;
-  const PlayIcon = p.playing ? LuPause : atEnd ? LuRotateCcw : LuPlay;
+  const PlayIcon = p.playing ? IcPause : atEnd ? IcRotateCcw : IcPlay;
   const label = p.playing ? 'Pause' : atEnd ? 'Play again' : 'Play';
   const focus = useDemoPref('focus');
   const compact = useDemoPref('compact');
@@ -215,17 +215,17 @@ export function DemoControls({ p, unit = 'step', speeds = false, caption, featur
         </div>
       )}
       <span className="demo-grip" role="separator" aria-orientation="vertical" aria-label="Drag to move the controls, double-click to reset" data-tip="Drag to move (double-click to reset)" onPointerDown={onGripDown} onDoubleClick={resetPos}>
-        <LuGripVertical aria-hidden="true" />
+        <IcGripVertical aria-hidden="true" />
       </span>
       <button type="button" className="demo-icon-btn" onClick={() => p.step(-1)} disabled={p.index === 0} aria-label={`Previous ${unit}`} data-tip={`Previous ${unit} (←)`}>
-        <LuSkipBack aria-hidden="true" />
+        <IcSkipBack aria-hidden="true" />
       </button>
       <button type="button" className="btn primary demo-play" data-tip={`${label} (Space)`} onClick={() => (p.playing ? p.pause() : p.play())}>
         <PlayIcon aria-hidden="true" className="btn-icon" />
         <span className="sr-only">{label}</span>
       </button>
       <button type="button" className="demo-icon-btn" onClick={() => p.step(1)} disabled={atEnd} aria-label={`Next ${unit}`} data-tip={`Next ${unit} (→)`}>
-        <LuSkipForward aria-hidden="true" />
+        <IcSkipForward aria-hidden="true" />
       </button>
 
       {total <= 14 ? (
@@ -250,11 +250,11 @@ export function DemoControls({ p, unit = 'step', speeds = false, caption, featur
         {p.index + 1} / {total}
       </span>
       <button type="button" className="demo-icon-btn" onClick={() => setFull((v) => !v)} aria-pressed={full} aria-label={full ? 'Leave full screen' : 'Full screen'} data-tip={full ? 'Leave full screen (Esc)' : 'Full screen (F)'}>
-        {full ? <LuMinimize2 aria-hidden="true" /> : <LuMaximize2 aria-hidden="true" />}
+        {full ? <IcMinimize2 aria-hidden="true" /> : <IcMaximize2 aria-hidden="true" />}
       </button>
       <div className="demo-menu-wrap">
         <button type="button" className="demo-icon-btn" onClick={() => setOpen((v) => !v)} aria-haspopup="true" aria-expanded={open} aria-label="More options" data-tip="Speed, view options, shortcuts">
-          <LuEllipsis aria-hidden="true" />
+          <IcEllipsis aria-hidden="true" />
         </button>
         {open && (
           <div className="demo-menu" role="group" aria-label="More options">
@@ -279,7 +279,7 @@ export function DemoControls({ p, unit = 'step', speeds = false, caption, featur
               }}
             >
               <span>Replay from the start</span>
-              <LuRotateCcw aria-hidden="true" />
+              <IcRotateCcw aria-hidden="true" />
             </button>
             {features.focus && (
               <label className="demo-menu-row">

@@ -1,29 +1,29 @@
 /* ---- JWT parts stage (JwtPartsStage): the encoded token, its decoded parts and the receiver's checks ---- */
 .jp-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; min-height: 2.1rem; }
-.jp-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
-.jp-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
+.jp-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--h-fff8d6); border: 1px solid var(--h-e8d77a); border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
+.jp-result { font: 700 0.8rem system-ui, sans-serif; color: var(--h-ffffff); border-radius: 999px; padding: 0.15rem 0.65rem; }
 .jp-seg { stroke-width: 2; }
 .jp-seg-header { fill: var(--color-pen-soft); stroke: var(--color-pen); }
 .jp-seg-payload { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .jp-seg-sig { fill: var(--color-ok-soft); stroke: var(--color-ok); }
-.jp-seg.is-empty { fill: #fff; stroke: #b9c4d3; stroke-dasharray: 5 4; stroke-width: 1.5; }
-.jp-seg-text { font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
-.jp-seg-text.is-empty { font-weight: 400; font-style: italic; fill: #7b8697; }
-.jp-dot { font: 700 22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
-.jp-link { stroke: #b9c4d3; stroke-width: 1.5; stroke-dasharray: 3 3; }
-.jp-card { fill: rgba(255, 255, 255, 0.95); stroke-width: 1.5; transition: stroke-width 0.3s; }
+.jp-seg.is-empty { fill: var(--h-ffffff); stroke: var(--h-b9c4d3); stroke-dasharray: 5 4; stroke-width: 1.5; }
+.jp-seg-text { font: 700 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
+.jp-seg-text.is-empty { font-weight: 400; font-style: italic; fill: var(--h-7b8697); }
+.jp-dot { font: 700 22px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
+.jp-link { stroke: var(--h-b9c4d3); stroke-width: 1.5; stroke-dasharray: 3 3; }
+.jp-card { fill: rgb(var(--white-rgb) / 0.95); stroke-width: 1.5; transition: stroke-width 0.3s; }
 .jp-card-header { stroke: var(--color-pen); }
 .jp-card-payload { stroke: var(--color-warn); }
 .jp-card-sig { stroke: var(--color-ok); }
-.jp-card.is-empty { stroke: #b9c4d3; stroke-dasharray: 5 4; }
+.jp-card.is-empty { stroke: var(--h-b9c4d3); stroke-dasharray: 5 4; }
 .jp-card.is-focus { stroke-width: 3; }
-.jp-card-title { font: 700 13px system-ui, sans-serif; fill: #3d4a5c; }
-.jp-tag { font: 700 11px system-ui, sans-serif; fill: #6b7687; }
+.jp-card-title { font: 700 13px system-ui, sans-serif; fill: var(--h-3d4a5c); }
+.jp-tag { font: 700 11px system-ui, sans-serif; fill: var(--h-6b7687); }
 .jp-tag.tone-ok { fill: var(--color-ok); }
 .jp-tag.tone-bad { fill: var(--color-bad); }
 .jp-tag.tone-warn { fill: var(--color-warn); }
 .jp-tag.tone-new { fill: var(--color-pen); }
-.jp-row { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.jp-row { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
 .jp-row.tone-bad { fill: var(--color-bad); font-weight: 700; }
 .jp-row.tone-ok { fill: var(--color-ok); font-weight: 700; }
 .jp-row.tone-warn { fill: var(--color-warn); font-weight: 700; }
@@ -33,18 +33,18 @@
 .jp-row-bg.tone-ok { fill: var(--color-ok-soft); }
 .jp-row-bg.tone-warn { fill: var(--color-warn-soft); }
 .jp-row-bg.tone-new { fill: var(--color-pen-soft); }
-.jp-flow { stroke: #6b7687; stroke-width: 2; fill: none; }
-.jp-panel { fill: rgba(255, 255, 255, 0.92); stroke: #8d9bb0; stroke-width: 1.5; }
-.jp-panel.is-empty { stroke: #c3cfdd; stroke-dasharray: 5 4; }
+.jp-flow { stroke: var(--h-6b7687); stroke-width: 2; fill: none; }
+.jp-panel { fill: rgb(var(--white-rgb) / 0.92); stroke: var(--h-8d9bb0); stroke-width: 1.5; }
+.jp-panel.is-empty { stroke: var(--h-c3cfdd); stroke-dasharray: 5 4; }
 .jp-panel-title { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
 .jp-chip { stroke-width: 1.75; }
 .jp-chip.tone-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .jp-chip.tone-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
 .jp-chip.tone-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
-.jp-chip.tone-wait { fill: #fff; stroke: #b9c4d3; stroke-dasharray: 4 3; }
+.jp-chip.tone-wait { fill: var(--h-ffffff); stroke: var(--h-b9c4d3); stroke-dasharray: 4 3; }
 .jp-chip-mark { font: 700 13px system-ui, sans-serif; }
 .jp-chip-mark.tone-ok { fill: var(--color-ok); }
 .jp-chip-mark.tone-bad { fill: var(--color-bad); }
 .jp-chip-mark.tone-warn { fill: var(--color-warn); }
-.jp-chip-mark.tone-wait { fill: #8d9bb0; }
-.jp-chip-text { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.jp-chip-mark.tone-wait { fill: var(--h-8d9bb0); }
+.jp-chip-text { font: 700 12px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }

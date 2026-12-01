@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { LuDices, LuLink } from 'react-icons/lu';
+import { IcDices, IcLink } from '../components/icons.jsx';
 import { lessons, topicLessons, topicTree } from '../lib/content.js';
 import { glossary } from '../lib/glossary.js';
 import { hasQuiz } from '../lib/quiz.js';
@@ -56,7 +56,7 @@ function MixedQuiz() {
           {picked.length ? `Start mixed quiz (${picked.length} ${picked.length === 1 ? 'topic' : 'topics'})` : 'Start mixed quiz (all topics)'}
         </button>
         <button type="button" className="btn" onClick={surprise}>
-          <LuDices aria-hidden="true" className="quiz-icon" /> Surprise me
+          <IcDices aria-hidden="true" className="quiz-icon" /> Surprise me
         </button>
       </div>
       {run && <QuizOverlay ids={run.ids} title={run.title} scoreKey="mix" onClose={() => setRun(null)} />}
@@ -118,7 +118,7 @@ export function Home() {
           <b>Read aloud</b> highlights each word and scrolls along. <b>A− / A+</b> in the header resize all text.
         </li>
         <li>
-          <b>Share</b> any lesson, section or single question with its <LuLink aria-hidden="true" className="inline-icon" /> link.
+          <b>Share</b> any lesson, section or single question with its <IcLink aria-hidden="true" className="inline-icon" /> link.
         </li>
       </ul>
     </div>

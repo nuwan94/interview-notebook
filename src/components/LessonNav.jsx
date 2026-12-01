@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LuArrowUp, LuChevronDown, LuListTree } from 'react-icons/lu';
+import { IcArrowUp, IcChevronDown, IcListTree } from './icons.jsx';
 import { Link } from 'react-router-dom';
 import { LEVELS } from '../lib/content.js';
 import { useActiveSection, useReadingProgress } from '../lib/lessonScroll.js';
@@ -28,7 +28,7 @@ export function BackToTop({ lesson }) {
       aria-label="Back to the top of the page"
       data-tip="Back to top"
     >
-      <LuArrowUp aria-hidden="true" />
+      <IcArrowUp aria-hidden="true" />
     </button>
   );
 }
@@ -130,7 +130,7 @@ export function ReadingStrip({ lesson }) {
         aria-controls="toc-sheet"
         className="mx-auto flex w-full items-center gap-2 px-3 py-1.5 text-left text-sm cursor-pointer"
       >
-        <LuListTree aria-hidden="true" className="shrink-0 text-pen" />
+        <IcListTree aria-hidden="true" className="shrink-0 text-pen" />
         <span className="flex-1 min-w-0 truncate font-bold text-pen">
           <span className="font-normal text-soft tabular-nums">{i < 0 ? 'Start' : `${i + 1}/${lesson.sections.length}`} · </span>
           {i < 0 ? lesson.title : where}
@@ -138,7 +138,7 @@ export function ReadingStrip({ lesson }) {
         <span className="shrink-0 text-xs text-soft tabular-nums">
           {pct}% · {left} min
         </span>
-        <LuChevronDown aria-hidden="true" className="shrink-0 transition-transform" style={{ transform: open ? 'rotate(180deg)' : 'none' }} />
+        <IcChevronDown aria-hidden="true" className="shrink-0 transition-transform" style={{ transform: open ? 'rotate(180deg)' : 'none' }} />
       </button>
       {open && (
         <>

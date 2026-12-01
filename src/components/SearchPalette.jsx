@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
-import { LuSearch } from 'react-icons/lu';
+import { IcSearch } from './icons.jsx';
 import { useNavigate } from 'react-router-dom';
 import { GROUPS, loadQuizIndex, search } from '../lib/search.js';
 
@@ -87,7 +87,7 @@ export function SearchPalette({ open, onClose }) {
       >
         <div className="p-3 border-b border-rule">
           <div className="palette-field flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3">
-            <LuSearch aria-hidden="true" />
+            <IcSearch aria-hidden="true" />
             <input
               ref={input}
               value={q}

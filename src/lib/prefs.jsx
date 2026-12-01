@@ -2,7 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useState } 
 
 export const SCALES = [87.5, 100, 112.5, 125, 150, 175];
 const KEY = 'interview-notebook:prefs:v1';
-const DEFAULTS = { scaleIdx: 1, tooltips: true, follow: true, voiceURI: '', rate: 1 };
+const DEFAULTS = { scaleIdx: 1, tooltips: true, follow: true, voiceURI: '', rate: 1, theme: '' };
 
 function load() {
   try {
@@ -17,6 +17,8 @@ const Ctx = createContext(null);
 export function PrefsProvider({ children }) {
   const [prefs, setPrefs] = useState(load);
   useEffect(() => {
+    const theme = prefs.theme || (window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+    document.documentElement.setAttribute('data-theme', theme);
     document.documentElement.style.fontSize = `${SCALES[prefs.scaleIdx] ?? 100}%`;
     try {
       localStorage.setItem(KEY, JSON.stringify(prefs));

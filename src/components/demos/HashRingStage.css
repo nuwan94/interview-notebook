@@ -1,16 +1,16 @@
 /* HashRingStage: the hash ring, node ranges as arcs, keys as dots and a key -> node table. Classes start with ring-. */
-.ring-base { fill: none; stroke: #d5dde8; stroke-width: 14; }
+.ring-base { fill: none; stroke: var(--h-d5dde8); stroke-width: 14; }
 .ring-arc { stroke-width: 10; stroke-linecap: butt; opacity: 0.85; transition: d 0.4s; }
 .ring-center { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
-.ring-center-sub { font: 11px system-ui, sans-serif; fill: #5b6676; }
-.ring-small { font: 11px system-ui, sans-serif; fill: #5b6676; }
-.ring-key { stroke: #fff; stroke-width: 1.5; }
-.ring-key.is-moved { stroke: var(--color-ink, #1b2430); stroke-width: 2; }
-.ring-key-text { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.ring-center-sub { font: 11px system-ui, sans-serif; fill: var(--h-5b6676); }
+.ring-small { font: 11px system-ui, sans-serif; fill: var(--h-5b6676); }
+.ring-key { stroke: var(--h-ffffff); stroke-width: 1.5; }
+.ring-key.is-moved { stroke: var(--color-ink, var(--h-1b2430)); stroke-width: 2; }
+.ring-key-text { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
 .ring-node-text { font: 700 14px system-ui, sans-serif; }
-.ring-mono { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
-.ring-head { font: 700 12.5px system-ui, sans-serif; fill: #3d4a5c; }
-.ring-row { fill: #fff; stroke: #d5dde8; stroke-width: 1; }
+.ring-mono { font: 12.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
+.ring-head { font: 700 12.5px system-ui, sans-serif; fill: var(--h-3d4a5c); }
+.ring-row { fill: var(--h-ffffff); stroke: var(--h-d5dde8); stroke-width: 1; }
 .ring-row.is-moved { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .ring-tag { font: 700 11.5px system-ui, sans-serif; fill: var(--color-ok); }
 .ring-tag.is-moved { fill: var(--color-warn); }

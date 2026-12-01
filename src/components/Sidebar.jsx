@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { LuFlaskConical } from 'react-icons/lu';
+import { IcFlaskConical } from './icons.jsx';
 import { NavLink } from 'react-router-dom';
 import { getLesson, topicAncestors, topicContains, topicLabs, topicLessonCount, topicLessons, topicTree } from '../lib/content.js';
 
@@ -157,7 +157,7 @@ export function Sidebar({ lesson, lab, onNavigate }) {
           Lessons <span className="text-xs font-sans font-normal">{lessonsCount}</span>
         </button>
         <button type="button" role="tab" aria-selected={tab === 'labs'} className={tabCls('labs')} onClick={() => setTab('labs')}>
-          <LuFlaskConical aria-hidden="true" className="inline -mt-0.5 mr-0.5" />
+          <IcFlaskConical aria-hidden="true" className="inline -mt-0.5 mr-0.5" />
           Labs <span className="text-xs font-sans font-normal">{labsCount}</span>
         </button>
       </div>

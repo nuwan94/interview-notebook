@@ -1,4 +1,4 @@
-import { LuArrowRight } from 'react-icons/lu';
+import { IcArrowRight } from './icons.jsx';
 import { Link } from 'react-router-dom';
 import { topicLessonCount, topicLessons, topicPath, topicQuestionCount } from '../lib/content.js';
 import { topicAurora, topicBlurb, topicImage } from '../lib/topics.js';
@@ -29,7 +29,7 @@ export function TopicCard({ node }) {
           {topicLessonCount(node)} {topicLessonCount(node) === 1 ? 'lesson' : 'lessons'} · {topicQuestionCount(node)} questions
         </p>
         <Link to={topicPath(node)} className="btn !min-h-9 !px-2 no-underline" aria-label={`Open ${node.name}`} data-tip={`Open ${node.name}`}>
-          <LuArrowRight aria-hidden="true" size="1.2em" />
+          <IcArrowRight aria-hidden="true" size="1.2em" />
         </Link>
       </div>
       {blurb && <p className="topic-card-blurb">{blurb}</p>}

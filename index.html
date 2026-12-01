@@ -11,6 +11,14 @@
   <body>
     <div id="root"></div>
     <noscript>This notebook needs JavaScript for the interactive explainers.</noscript>
+    <script>
+      // apply the saved (or system) theme before the first paint, so a dark page does not flash light
+      try {
+        var t = (JSON.parse(localStorage.getItem('interview-notebook:prefs:v1') || '{}') || {}).theme;
+        if (!t) t = matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        document.documentElement.setAttribute('data-theme', t);
+      } catch (e) {}
+    </script>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LuFlaskConical } from 'react-icons/lu';
+import { IcFlaskConical } from '../components/icons.jsx';
 import { Link, useParams } from 'react-router-dom';
 import { findTopic, topicLabs, topicLessonCount, topicLessons, topicPath, topicQuestionCount, topicTree } from '../lib/content.js';
 import { topicAurora, topicBlurb, topicIcon } from '../lib/topics.js';
@@ -131,7 +131,7 @@ export function TopicPage() {
       {labs.length > 0 && (
         <>
           <h2>
-            <LuFlaskConical aria-hidden="true" className="inline-icon" /> {node.children.length > 0 ? `Labs in ${node.name}` : 'Labs'}
+            <IcFlaskConical aria-hidden="true" className="inline-icon" /> {node.children.length > 0 ? `Labs in ${node.name}` : 'Labs'}
           </h2>
           <LabTabs key={node.path} node={node} labs={labs} />
         </>

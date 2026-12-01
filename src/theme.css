@@ -1,0 +1,63 @@
+/* Dark theme: a warm espresso palette (same idea as the reference site). The hex colours used all over the stylesheets are the
+   --h-* variables in theme-tokens.css; the brand tokens and the Tailwind colours the components use are set here. */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --color-desk: #211e1a;
+  --color-sidebar: #26231e;
+  --color-paper: #28241f;
+  --color-rule: #342f28;
+  --color-margin: #6e4a45;
+  --color-ink: #efe6d6;
+  --color-soft: #bdb2a1;
+  --color-pen: #6fd0d6;
+  --color-pen-soft: #1d3a3d;
+  --color-hi: #4d4314;
+  --color-ok: #7bd69b;
+  --color-ok-soft: #1d3426;
+  --color-warn: #f2b560;
+  --color-warn-soft: #3b2c14;
+  --color-bad: #ff8f86;
+  --color-bad-soft: #3f201e;
+  --color-lo: #79b8f5;
+  --color-hi-move: #f59a62;
+  /* Tailwind utilities the components use */
+  --color-white: #2d2923;
+  --color-slate-50: #2a2620;
+  --color-slate-200: #3a352d;
+  --color-slate-300: #4f473d;
+  --scroll-thumb: #5a5144;
+}
+:root[data-theme='dark'] body {
+  background: var(--color-desk);
+}
+/* the paper keeps its ruled-line feel, just dark */
+:root[data-theme='dark'] .paper {
+  box-shadow: 0 1px 0 rgba(255, 255, 255, 0.04) inset, 0 10px 30px -12px rgba(0, 0, 0, 0.6), 0 2px 4px rgba(0, 0, 0, 0.4);
+}
+:root[data-theme='dark'] ::selection {
+  background: #4a3f12;
+  color: #fff;
+}
+/* theme switch in the top bar */
+.theme-toggle .sun {
+  display: none;
+}
+:root[data-theme='dark'] .theme-toggle .sun {
+  display: inline;
+}
+:root[data-theme='dark'] .theme-toggle .moon {
+  display: none;
+}
+
+/* theme switch: the new theme is revealed as a growing circle (the clip-path animation runs from Layout.jsx) */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+::view-transition-old(root) {
+  z-index: 1;
+}
+::view-transition-new(root) {
+  z-index: 2;
+}

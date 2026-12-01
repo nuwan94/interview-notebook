@@ -1,40 +1,40 @@
 /* MsBoardStage: cards, queues, tables, thread pools and timelines for the microservice lessons. Classes start with msb-. */
 .msb-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.4rem 0.6rem; padding: 0.5rem 0.75rem 0; }
-.msb-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: #fff8d6; border: 1px solid #e8d77a; border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
-.msb-result { font: 700 0.8rem system-ui, sans-serif; color: #fff; border-radius: 999px; padding: 0.15rem 0.65rem; }
+.msb-line { font: 700 0.9rem ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; background: var(--h-fff8d6); border: 1px solid var(--h-e8d77a); border-radius: 0.35rem; padding: 0.15rem 0.5rem; overflow-wrap: anywhere; }
+.msb-result { font: 700 0.8rem system-ui, sans-serif; color: var(--h-ffffff); border-radius: 999px; padding: 0.15rem 0.65rem; }
 
-.msb-panel { fill: rgba(255, 255, 255, 0.85); stroke: #c3cfdd; stroke-width: 1.5; }
+.msb-panel { fill: rgb(var(--white-rgb) / 0.85); stroke: var(--h-c3cfdd); stroke-width: 1.5; }
 .msb-panel.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
-.msb-panel.is-ok { fill: rgba(223, 243, 230, 0.6); stroke: var(--color-ok); }
+.msb-panel.is-ok { fill: rgb(var(--rgb-223-243-230) / 0.6); stroke: var(--color-ok); }
 .msb-panel-title { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
-.msb-title { font: 700 12px system-ui, sans-serif; fill: #3d4a5c; }
-.msb-sub { font: 11.5px system-ui, sans-serif; fill: #556070; }
+.msb-title { font: 700 12px system-ui, sans-serif; fill: var(--h-3d4a5c); }
+.msb-sub { font: 11.5px system-ui, sans-serif; fill: var(--h-556070); }
 
 .msb-card { stroke-width: 1.75; transition: fill 0.3s, stroke 0.3s, stroke-width 0.3s; }
 .msb-card.is-focus { stroke-width: 3; }
-.msb-card.is-none, .msb-card-rim.is-none { fill: #fff; stroke: #8d9bb0; }
+.msb-card.is-none, .msb-card-rim.is-none { fill: var(--h-ffffff); stroke: var(--h-8d9bb0); }
 .msb-card.is-ok, .msb-card-rim.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .msb-card.is-bad, .msb-card-rim.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
 .msb-card.is-warn, .msb-card-rim.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .msb-card.is-new, .msb-card-rim.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
 .msb-card-rim { stroke-width: 1.75; fill: none !important; }
-.msb-card-title { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
-.msb-card-line { font: 12px system-ui, sans-serif; fill: #2f3a48; }
-.msb-badge { font: 700 10.5px system-ui, sans-serif; fill: #fff; }
+.msb-card-title { font: 700 13px system-ui, sans-serif; fill: var(--color-ink, var(--h-1b2430)); }
+.msb-card-line { font: 12px system-ui, sans-serif; fill: var(--h-2f3a48); }
+.msb-badge { font: 700 10.5px system-ui, sans-serif; fill: var(--h-ffffff); }
 
 .msb-cell { stroke-width: 1.5; }
-.msb-cell.is-empty { fill: rgba(255, 255, 255, 0.7); stroke: #b9c7d9; stroke-dasharray: 4 3; }
-.msb-cell.is-none { fill: #fff; stroke: #8d9bb0; }
+.msb-cell.is-empty { fill: rgb(var(--white-rgb) / 0.7); stroke: var(--h-b9c7d9); stroke-dasharray: 4 3; }
+.msb-cell.is-none { fill: var(--h-ffffff); stroke: var(--h-8d9bb0); }
 .msb-cell.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .msb-cell.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
 .msb-cell.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .msb-cell.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
-.msb-cell-text { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.msb-cell-text { font: 700 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
 
-.msb-table { fill: #fff; stroke: #8d9bb0; stroke-width: 1.5; }
-.msb-thead { fill: #eef2f7; stroke: #8d9bb0; stroke-width: 1.5; }
-.msb-th { font: 700 11.5px system-ui, sans-serif; fill: #3d4a5c; }
-.msb-td { font: 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.msb-table { fill: var(--h-ffffff); stroke: var(--h-8d9bb0); stroke-width: 1.5; }
+.msb-thead { fill: var(--h-eef2f7); stroke: var(--h-8d9bb0); stroke-width: 1.5; }
+.msb-th { font: 700 11.5px system-ui, sans-serif; fill: var(--h-3d4a5c); }
+.msb-td { font: 11.5px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
 .msb-row { stroke: none; fill: transparent; }
 .msb-row.is-ok { fill: var(--color-ok-soft); }
 .msb-row.is-bad { fill: var(--color-bad-soft); }
@@ -43,28 +43,28 @@
 .msb-strike { stroke: var(--color-bad); stroke-width: 1.75; }
 
 .msb-slot { stroke-width: 1.5; }
-.msb-slot.is-free { fill: #fff; stroke: #b9c7d9; stroke-dasharray: 4 3; }
+.msb-slot.is-free { fill: var(--h-ffffff); stroke: var(--h-b9c7d9); stroke-dasharray: 4 3; }
 .msb-slot.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .msb-slot.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
 .msb-slot.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); }
 .msb-slot.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
-.msb-slot-text { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, #1b2430); }
+.msb-slot-text { font: 700 11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; fill: var(--color-ink, var(--h-1b2430)); }
 
-.msb-lane { fill: rgba(238, 242, 247, 0.7); }
-.msb-lane-label { font: 700 12px system-ui, sans-serif; fill: #3d4a5c; }
+.msb-lane { fill: rgb(var(--rgb-238-242-247) / 0.7); }
+.msb-lane-label { font: 700 12px system-ui, sans-serif; fill: var(--h-3d4a5c); }
 .msb-bar-rect { stroke-width: 1.25; }
-.msb-bar-rect.is-none { fill: #fff; stroke: #8d9bb0; }
+.msb-bar-rect.is-none { fill: var(--h-ffffff); stroke: var(--h-8d9bb0); }
 .msb-bar-rect.is-ok { fill: var(--color-ok-soft); stroke: var(--color-ok); }
 .msb-bar-rect.is-bad { fill: var(--color-bad-soft); stroke: var(--color-bad); }
 .msb-bar-rect.is-warn { fill: var(--color-warn-soft); stroke: var(--color-warn); stroke-dasharray: 4 3; }
 .msb-bar-rect.is-new { fill: var(--color-pen-soft); stroke: var(--color-pen); }
-.msb-bar-text { font: 700 11px system-ui, sans-serif; fill: var(--color-ink, #1b2430); }
-.msb-axis { stroke: #8d9bb0; stroke-width: 1.25; }
-.msb-tick { font: 11px system-ui, sans-serif; fill: #556070; }
+.msb-bar-text { font: 700 11px system-ui, sans-serif; fill: var(--color-ink, var(--h-1b2430)); }
+.msb-axis { stroke: var(--h-8d9bb0); stroke-width: 1.25; }
+.msb-tick { font: 11px system-ui, sans-serif; fill: var(--h-556070); }
 .msb-mark { stroke-width: 1.75; stroke-dasharray: 5 4; }
-.msb-mark-text { font: 700 11.5px system-ui, sans-serif; paint-order: stroke; stroke: #fff; stroke-width: 4px; stroke-linejoin: round; }
+.msb-mark-text { font: 700 11.5px system-ui, sans-serif; paint-order: stroke; stroke: var(--h-ffffff); stroke-width: 4px; stroke-linejoin: round; }
 
 .msb-edge-label { font-size: 11.5px; }
-.msb-text { font: 12px system-ui, sans-serif; fill: #3d4a5c; }
+.msb-text { font: 12px system-ui, sans-serif; fill: var(--h-3d4a5c); }
 .msb-text.is-big { font: 700 14px system-ui, sans-serif; }
 .msb-text.is-hand { font: 700 15px var(--font-hand, cursive); fill: var(--color-pen); }
