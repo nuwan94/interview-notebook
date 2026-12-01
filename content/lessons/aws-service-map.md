@@ -128,7 +128,7 @@ The tables below add what each service is for, and its Azure and Google Cloud eq
 
 | Service | What it is | Use it for | Azure / GCP |
 | --- | --- | --- | --- |
-| **CloudFormation, CDK** | Infrastructure as code. | Environments that you can repeat. | ARM and Bicep / Deployment Manager |
+| **[CloudFormation](lesson:cloudformation#what), CDK** | Infrastructure as code. | Environments that you can repeat. | ARM and Bicep / Deployment Manager |
 | **ECR** | A container image registry. | Storing and scanning images. | Container Registry / Artifact Registry |
 | **CodeBuild, CodePipeline, CodeDeploy** | Build, pipeline and deployment services. | CI/CD with AWS-native tools. | Azure DevOps / Cloud Build |
 | **CloudWatch** | Metrics, logs, alarms and dashboards. | Monitoring and alerting. | Azure Monitor / Cloud Monitoring |

@@ -1,0 +1,219 @@
+{
+ "questions": [
+  {
+   "t": "Templates and stacks",
+   "v": [
+    {
+     "q": "Which section is the only required one in a CloudFormation template?",
+     "o": [
+      "Resources",
+      "Parameters",
+      "Outputs",
+      "Conditions"
+     ],
+     "w": "A template with only a Resources section is valid. The other sections are optional helpers."
+    },
+    {
+     "q": "What is the difference between a template and a stack?",
+     "o": [
+      "A template is the file, and a stack is its running result in one account and region",
+      "A template is a running copy, and a stack is the file",
+      "A stack is a group of templates, and a template is one resource",
+      "They are two names for the same thing"
+     ],
+     "w": "You can create many stacks from one template, for example one for dev and one for prod."
+    },
+    {
+     "q": "Where does CloudFormation keep the state of your infrastructure?",
+     "o": [
+      "AWS keeps it, so there is no state file to manage",
+      "In a state file in an S3 bucket that you must lock",
+      "In the template file itself",
+      "In a DynamoDB table that you create"
+     ],
+     "w": "Unlike Terraform, CloudFormation stores which real resource belongs to which part of the template for you."
+    },
+    {
+     "q": "What does `!Ref` on a resource also tell CloudFormation?",
+     "o": [
+      "That the resource depends on the other one, so it must be created after it",
+      "That the resource must be deleted first",
+      "That both resources share one physical id",
+      "Nothing, it only returns a value"
+     ],
+     "w": "References build the dependency graph. Resources with no link between them are created at the same time."
+    }
+   ]
+  },
+  {
+   "t": "Change sets and updates",
+   "v": [
+    {
+     "q": "What does a change set do?",
+     "o": [
+      "Shows what an update would change, and changes nothing until you execute it",
+      "Applies the update and then shows the result",
+      "Rolls back the last update",
+      "Copies the stack to another account"
+     ],
+     "w": "A change set is a preview, like terraform plan. You read it, then execute it or delete it."
+    },
+    {
+     "q": "What happens when an update needs a replacement of a resource?",
+     "o": [
+      "A new resource is created, and then the old one is deleted",
+      "The old resource is changed in place without a stop",
+      "The stack is deleted and created again",
+      "The update is ignored"
+     ],
+     "w": "A replacement creates a new resource first. A new database is empty, so check the Replacement column."
+    },
+    {
+     "q": "Why can a hard-coded bucket name make an update fail?",
+     "o": [
+      "The new resource cannot have the same name as the old one that still exists",
+      "CloudFormation does not allow names in templates",
+      "Bucket names cannot contain letters",
+      "The name is changed by AWS during the update"
+     ],
+     "w": "Replacement creates the new resource before the old one is deleted. Let CloudFormation generate the name, or add a suffix."
+    },
+    {
+     "q": "What does `DeletionPolicy: Retain` do?",
+     "o": [
+      "Keeps the real resource in the account when it is removed from the template or the stack is deleted",
+      "Stops anyone from updating the resource",
+      "Backs up the resource every night",
+      "Deletes the resource after the stack is deleted"
+     ],
+     "w": "Retain keeps the resource outside any stack. Snapshot makes a backup first for resources that support it."
+    },
+    {
+     "q": "Which setting protects the OLD resource when an update replaces it?",
+     "o": [
+      "UpdateReplacePolicy",
+      "TerminationProtection",
+      "CreationPolicy",
+      "NoEcho"
+     ],
+     "w": "DeletionPolicy covers removal and stack deletion. UpdateReplacePolicy covers the old resource during a replacement."
+    }
+   ]
+  },
+  {
+   "t": "Rollback and drift",
+   "v": [
+    {
+     "q": "A new stack ends in `ROLLBACK_COMPLETE`. What can you do with it?",
+     "o": [
+      "Only delete it, then create it again after fixing the cause",
+      "Update it with a new template",
+      "Continue the rollback",
+      "Run a change set to repair it"
+     ],
+     "w": "The first creation failed and everything was removed. Read the first failed event, fix it, delete the empty stack and try again."
+    },
+    {
+     "q": "A stack is in `UPDATE_ROLLBACK_FAILED`. What is the first step?",
+     "o": [
+      "Find out why the rollback failed, fix the cause, then continue the update rollback",
+      "Delete the stack at once",
+      "Run drift detection to repair it",
+      "Create a second stack with the same name"
+     ],
+     "w": "Often a resource was deleted by hand or a permission is missing. Fix that, then continue the update rollback."
+    },
+    {
+     "q": "What does CloudFormation drift detection do?",
+     "o": [
+      "Reports resources that no longer match the template, without fixing them",
+      "Fixes every resource that changed in the console",
+      "Blocks changes in the console",
+      "Deletes resources that are not in the template"
+     ],
+     "w": "Detection only reports. You fix drift by changing the resource back or by updating the template and the stack."
+    }
+   ]
+  },
+  {
+   "t": "Many stacks and accounts",
+   "v": [
+    {
+     "q": "What is the main cost of using Export and `!ImportValue` between stacks?",
+     "o": [
+      "You cannot change or delete the export while another stack uses it",
+      "The value is visible to the public",
+      "Exports are slower than parameters",
+      "Each export costs money every month"
+     ],
+     "w": "Exports tie stacks together. Parameter Store gives a looser link that is easier to change."
+    },
+    {
+     "q": "Which feature deploys one template to many accounts and regions?",
+     "o": [
+      "StackSets",
+      "Nested stacks",
+      "Change sets",
+      "Custom resources"
+     ],
+     "w": "With AWS Organizations and service-managed permissions, new accounts receive the stack automatically."
+    },
+    {
+     "q": "A custom resource backed by Lambda never sends a response. What happens?",
+     "o": [
+      "The stack waits for about an hour, and then fails",
+      "The stack continues without it",
+      "CloudFormation retries the function forever",
+      "The resource is marked as created"
+     ],
+     "w": "The function must answer a pre-signed URL on create, update and delete. Always handle delete too."
+    }
+   ]
+  },
+  {
+   "t": "CDK, secrets and pipelines",
+   "v": [
+    {
+     "q": "How does AWS CDK relate to CloudFormation?",
+     "o": [
+      "CDK code is synthesised into a CloudFormation template that runs as a stack",
+      "CDK replaces CloudFormation and has its own engine",
+      "CDK only works with Terraform",
+      "CDK stores its state in a file you manage"
+     ],
+     "w": "Stacks, change sets and rollback all still apply, because CDK deploys a normal CloudFormation stack."
+    },
+    {
+     "q": "What can go wrong if you rename a construct in CDK?",
+     "o": [
+      "The logical id changes, so CloudFormation replaces the resource",
+      "Nothing, names are only labels",
+      "The stack is deleted",
+      "The code stops compiling"
+     ],
+     "w": "Logical ids come from the construct path. Keep ids stable, and read cdk diff before you deploy."
+    },
+    {
+     "q": "What does `NoEcho` do on a parameter?",
+     "o": [
+      "Hides the value in the console and API output, but does not encrypt it",
+      "Encrypts the value with KMS",
+      "Stores the value in Secrets Manager",
+      "Stops the value from being used in resources"
+     ],
+     "w": "NoEcho is only a display setting. For real secrets use a dynamic reference to Secrets Manager."
+    },
+    {
+     "q": "Which is the safest way to run CloudFormation changes in production?",
+     "o": [
+      "Lint the template, create a change set, get approval, and execute that same change set from a pipeline",
+      "Apply the template from a laptop with a long-lived key",
+      "Edit the resources in the console and update the stack later",
+      "Skip the preview to save time"
+     ],
+     "w": "Running the same reviewed change set means what was approved is what runs. The pipeline signs in with OIDC and keeps no stored keys."
+    }
+   ]
+  }
+ ]
+}

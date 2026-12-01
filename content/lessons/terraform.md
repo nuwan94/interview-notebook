@@ -536,6 +536,8 @@ Try it in the labs: [Plan before apply](lab:tf-plan-apply), [State, locks and dr
 - [Kubernetes](lesson:kubernetes#architecture) and [Docker](lesson:docker#images): Terraform often builds the cluster, and other tools deploy the apps.
 - [Deployment strategies](lesson:deployment-strategies#overview): how the applications on this infrastructure are released.
 - [Dependency management](lesson:dependency-management#pinning): the same idea of pinning and reproducible builds.
+- [CloudFormation](lesson:cloudformation#what): the AWS-only way to describe infrastructure, with change sets and automatic rollback.
+- [Azure ARM templates and Bicep](lesson:azure-templates#what): the Azure-only way, with what-if and deployment stacks.
 
 ## Cheat sheet {#cheatsheet}
 

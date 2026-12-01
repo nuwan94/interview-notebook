@@ -1,0 +1,184 @@
+{
+ "questions": [
+  {
+   "t": "ARM and Bicep",
+   "v": [
+    {
+     "q": "How does Bicep relate to ARM templates?",
+     "o": [
+      "A Bicep file compiles to an ARM template, which is what Azure runs",
+      "Bicep replaces Azure Resource Manager",
+      "Bicep is a separate service with its own state file",
+      "Bicep only works for virtual machines"
+     ],
+     "w": "Bicep is a better way to write the same template. Azure Resource Manager only ever sees the JSON."
+    },
+    {
+     "q": "Where does Azure keep the record of what exists in a resource group?",
+     "o": [
+      "Azure Resource Manager keeps it, so there is no state file",
+      "In a state file in a storage account that you lock",
+      "In the Bicep file",
+      "In the pipeline logs"
+     ],
+     "w": "Like CloudFormation, and unlike Terraform, you do not store or lock a state file."
+    },
+    {
+     "q": "How does Bicep usually know the order in which to create resources?",
+     "o": [
+      "From references, such as `storage.id` used by another resource",
+      "From the order of the lines in the file",
+      "From alphabetical names",
+      "You must always write `dependsOn`"
+     ],
+     "w": "A reference creates an implicit dependency. Use dependsOn only when no reference exists."
+    },
+    {
+     "q": "What does `uniqueString(resourceGroup().id)` help with?",
+     "o": [
+      "Making a stable, globally unique name for resources such as storage accounts",
+      "Encrypting the resource group id",
+      "Generating a new random name on every deployment",
+      "Hiding the name in the portal"
+     ],
+     "w": "The same group always gets the same hash, and different groups get different ones. Storage account names must be unique across Azure."
+    }
+   ]
+  },
+  {
+   "t": "Deploying and previewing",
+   "v": [
+    {
+     "q": "What does `what-if` do?",
+     "o": [
+      "Shows what a deployment would create, change or delete, and changes nothing",
+      "Deploys the template and then rolls it back",
+      "Checks only the syntax of the file",
+      "Deletes resources that are not in the template"
+     ],
+     "w": "It is the Azure version of a change set or terraform plan. It is a strong hint, not a perfect prediction."
+    },
+    {
+     "q": "What does incremental mode do?",
+     "o": [
+      "Creates and updates the resources in the template, and leaves other resources in the group alone",
+      "Deletes every resource that is not in the template",
+      "Deploys one resource at a time",
+      "Rolls back after every deployment"
+     ],
+     "w": "Incremental is the default and never deletes. To remove a resource, delete it on purpose or use a deployment stack."
+    },
+    {
+     "q": "What is the danger of complete mode?",
+     "o": [
+      "Resources in the group that the template does not mention are deleted",
+      "The template is not validated",
+      "Secrets are written to the logs",
+      "It deploys to every subscription"
+     ],
+     "w": "A resource missing from the file becomes a deleted resource in Azure. Use it only for a group the template fully owns, after reading what-if."
+    },
+    {
+     "q": "Which scope would you use to create resource groups and policy assignments?",
+     "o": [
+      "Subscription",
+      "Resource group",
+      "A single virtual machine",
+      "Storage account"
+     ],
+     "w": "Most deployments target a resource group. Subscription scope creates the groups themselves, and management group scope applies policy to many subscriptions."
+    },
+    {
+     "q": "A Bicep deployment fails halfway. What is true by default?",
+     "o": [
+      "The resources that were created stay, so you fix the problem and deploy again",
+      "Everything is rolled back automatically",
+      "The resource group is deleted",
+      "Azure retries until it works"
+     ],
+     "w": "ARM does not roll back by default, unlike CloudFormation. Deployments are idempotent, so deploying again is safe."
+    }
+   ]
+  },
+  {
+   "t": "Modules, secrets and identity",
+   "v": [
+    {
+     "q": "What is a Bicep module?",
+     "o": [
+      "A Bicep file that another file calls, with parameters and outputs, like a function",
+      "A compiled ARM template",
+      "A resource group",
+      "A Key Vault"
+     ],
+     "w": "Each module call becomes a nested deployment. Share modules through a Bicep registry or template specs."
+    },
+    {
+     "q": "Which is the best way to give a template a database password?",
+     "o": [
+      "Read it from Key Vault at deployment time, or avoid it with a managed identity",
+      "Put it in the parameter file in git",
+      "Return it as an output so the pipeline can use it",
+      "Hard-code it in the Bicep file"
+     ],
+     "w": "Mark parameters @secure() and use getSecret() from an existing vault. Better still, use a managed identity so there is no password."
+    },
+    {
+     "q": "What does a managed identity give a service?",
+     "o": [
+      "A way to sign in to other Azure services without a password or key",
+      "A permanent admin password",
+      "Access to every subscription",
+      "A copy of the Key Vault"
+     ],
+     "w": "Azure issues and rotates the credentials. You only grant the identity a role on the resources it needs."
+    },
+    {
+     "q": "What is a template spec?",
+     "o": [
+      "A versioned template stored in Azure that people can deploy without access to the source",
+      "A test for a template",
+      "A JSON schema file",
+      "A log of past deployments"
+     ],
+     "w": "Template specs let a platform team publish approved patterns with role-based access."
+    }
+   ]
+  },
+  {
+   "t": "Stacks and pipelines",
+   "v": [
+    {
+     "q": "What does a deployment stack add to a normal deployment?",
+     "o": [
+      "It remembers the resources it created, can delete what you drop from the file, and can deny manual edits",
+      "It makes the deployment run faster",
+      "It stores the secrets for you",
+      "It converts Bicep to Terraform"
+     ],
+     "w": "That gives a life cycle like a CloudFormation stack. Use --action-on-unmanage and deny settings."
+    },
+    {
+     "q": "How should a pipeline sign in to Azure?",
+     "o": [
+      "With workload identity federation, using a short-lived token and no stored secret",
+      "With a client secret stored in the CI system for years",
+      "With the personal password of an engineer",
+      "With a shared Owner account"
+     ],
+     "w": "A federated credential trusts one repository and branch. Give the identity a small role on one resource group."
+    },
+    {
+     "q": "Which is a good pipeline for production?",
+     "o": [
+      "Lint, run what-if on the pull request, approve, then deploy with the pipeline identity",
+      "Deploy from a laptop with the portal open",
+      "Use complete mode without a preview",
+      "Skip lint to save time"
+     ],
+     "w": "Reviewers read the what-if, and only the pipeline can change production, so every change is logged and repeatable."
+    }
+   ]
+  }
+ ]
+}
