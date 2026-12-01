@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { LuLink, LuSquare, LuVolume2 } from 'react-icons/lu';
 import { Link, useLocation, useNavigate, useOutletContext, useParams } from 'react-router-dom';
-import { getLesson } from '../lib/content.js';
+import { getLesson, topicLessons, topicTree } from '../lib/content.js';
 import { copyText, lessonUrl } from '../lib/share.js';
 import { ReaderProvider, useReader } from '../lib/reader.jsx';
 import { Md } from '../components/Md.jsx';
@@ -66,6 +66,10 @@ function LessonView({ lesson, anchor }) {
     setQuizSignal((n) => n + 1);
     navigate(pathname, { replace: true });
   }, [navKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  const order = topicLessons(topicTree); // the same order as the sidebar
+  const at = order.findIndex((l) => l.slug === lesson.slug);
+  const prev = order[at - 1];
+  const next = order[at + 1];
   const articleRef = useRef(null);
   const reader = useReader(articleRef);
 
@@ -121,7 +125,7 @@ function LessonView({ lesson, anchor }) {
         {lesson.intro && <Md>{lesson.intro}</Md>}
 
         {lesson.sections.map((s) => (
-          <section key={s.id} id={s.id} data-spy className="scroll-mt-24">
+          <section key={s.id} id={s.id} data-spy className="scroll-mt-28">
             <h2 className="group">
               {s.title}
               <span data-noread className="ml-3 align-middle inline-flex gap-1 text-sm opacity-0 group-hover:opacity-100 focus-within:opacity-100 font-body">
@@ -145,6 +149,20 @@ function LessonView({ lesson, anchor }) {
         <aside data-noread className="quiz-cta">
           <QuizButton slug={lesson.slug} label="Check what you learned: take the quiz" />
         </aside>
+        <nav data-noread aria-label="Previous and next lesson" className="flex flex-wrap justify-between gap-3 mt-4">
+          {prev ? (
+            <Link to={`/lessons/${prev.slug}`} className="btn no-underline" rel="prev">
+              ← {prev.nav}
+            </Link>
+          ) : (
+            <span />
+          )}
+          {next && (
+            <Link to={`/lessons/${next.slug}`} className="btn primary no-underline" rel="next">
+              {next.nav} →
+            </Link>
+          )}
+        </nav>
       </article>
       <ReaderBar reader={reader} />
       <div className="h-24" aria-hidden="true" />

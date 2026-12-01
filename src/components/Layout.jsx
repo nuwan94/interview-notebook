@@ -10,6 +10,8 @@ import { ErrorBoundary } from './ErrorBoundary.jsx';
 import { SearchPalette } from './SearchPalette.jsx';
 import { TipHost } from './Tip.jsx';
 import { Sidebar } from './Sidebar.jsx';
+import { BackToTop, ProgressBar, ReadingStrip, TocRail } from './LessonNav.jsx';
+import { SiteCredit } from './SiteCredit.jsx';
 
 export function Layout() {
   useEffect(() => fitDemos(), []); // scale tall demos so each fits on one screen
@@ -38,6 +40,7 @@ export function Layout() {
         return;
       }
       // + / - / 0 change the text size (plain keys only, so the browser's own Ctrl +/- zoom keeps working)
+      if (e.key === 'Escape') setMenuOpen(false);
       if (typing || e.ctrlKey || e.metaKey || e.altKey) return;
       if (e.key === '+' || e.key === '=') zoom(1);
       else if (e.key === '-' || e.key === '_') zoom(-1);
@@ -93,6 +96,7 @@ export function Layout() {
             <span className="kbd hidden sm:inline">/</span>
           </button>
           <div className="flex items-center gap-2">
+            <SiteCredit />
             <a
               href="https://github.com/nuwan94/interview-notebook"
               target="_blank"
@@ -107,13 +111,20 @@ export function Layout() {
             <AccessMenu />
           </div>
         </div>
+        <ProgressBar lesson={lesson} />
       </header>
+      {lesson && <ReadingStrip lesson={lesson} />}
 
-      <div className={`mx-auto px-3 ${labSlug ? 'py-2.5' : 'py-5'} lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] lg:gap-6`}>
+      <div className={`mx-auto px-3 ${labSlug ? 'py-2.5' : 'py-5'} lg:grid lg:grid-cols-[17rem_minmax(0,1fr)] ${lesson ? 'xl:grid-cols-[17rem_minmax(0,1fr)_14.5rem]' : ''} lg:gap-6`}>
+        {/* narrow screens: a slide-over drawer with a backdrop; wide screens: a sticky column */}
+        {menuOpen && <button type="button" aria-label="Close the contents menu" className="fixed inset-0 z-40 bg-black/40 lg:hidden cursor-default" onClick={() => setMenuOpen(false)} />}
         <aside
           id="sidebar"
-          className={`${menuOpen ? 'block' : 'hidden'} lg:block mb-4 lg:mb-0 lg:sticky lg:top-[4.6rem] lg:self-start lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto rounded-lg border border-slate-300 bg-sidebar p-3 shadow-sm`}
+          className={`${menuOpen ? 'fixed inset-y-0 left-0 z-50 w-[min(21rem,88vw)] overflow-y-auto rounded-r-xl shadow-2xl' : 'hidden'} lg:block lg:static lg:z-auto lg:w-auto lg:rounded-lg lg:shadow-sm lg:sticky lg:top-[4.6rem] lg:bottom-auto lg:left-auto lg:self-start lg:max-h-[calc(100vh-5.5rem)] lg:overflow-y-auto border border-slate-300 bg-sidebar p-3`}
         >
+          <button type="button" className="btn lg:!hidden mb-2 w-full" onClick={() => setMenuOpen(false)}>
+            Close menu
+          </button>
           <Sidebar lesson={lesson} lab={lab} onNavigate={() => setMenuOpen(false)} />
         </aside>
         {/* a lab page uses the full width so its scene and step panel sit side by side */}
@@ -122,7 +133,13 @@ export function Layout() {
             <Outlet context={{ toast: showToast }} />
           </ErrorBoundary>
         </main>
+        {lesson && (
+          <aside aria-label="Lesson contents" className="hidden xl:block sticky top-[4.6rem] self-start max-h-[calc(100vh-5.5rem)] overflow-y-auto rounded-lg border border-slate-300 bg-sidebar p-3 shadow-sm">
+            <TocRail lesson={lesson} />
+          </aside>
+        )}
       </div>
+      <BackToTop lesson={lesson} />
 
       <SearchPalette open={searchOpen} onClose={() => setSearchOpen(false)} />
       <TipHost />

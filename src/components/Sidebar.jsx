@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import { LuFlaskConical } from 'react-icons/lu';
-import { Link, NavLink } from 'react-router-dom';
-import { LEVELS, getLesson, topicAncestors, topicContains, topicLabs, topicLessonCount, topicTree } from '../lib/content.js';
+import { NavLink } from 'react-router-dom';
+import { getLesson, topicAncestors, topicContains, topicLabs, topicLessonCount, topicLessons, topicTree } from '../lib/content.js';
 
 // paths of every topic (at any depth) that contains the lesson
 const ancestorsOf = (node, slug, out = []) => {
@@ -108,146 +108,98 @@ const toggled = (s, path, keep) => {
 };
 const samePath = (s, path) => s.size === path.length && path.every((p) => s.has(p));
 
-/** Index tabs: all lessons grouped by topic, plus "on this page" navigation (sections and questions) for the open lesson. */
+/** Index tabs: the lessons grouped by topic, or the labs, with a filter box. "On this page" lives in LessonNav (right column or reading strip). */
 export function Sidebar({ lesson, lab, onNavigate }) {
-  const [active, setActive] = useState('');
+  const [tab, setTab] = useState(lab ? 'labs' : 'lessons');
+  const [q, setQ] = useState('');
   const [expanded, setExpanded] = useState(() => new Set()); // lesson topics the reader opened; everything starts collapsed
-  const [labsOpen, setLabsOpen] = useState(() => Boolean(lab)); // the Labs section is collapsed until asked for (or a lab is open)
   const [labExpanded, setLabExpanded] = useState(() => new Set());
   const toggle = (path) => setExpanded((s) => toggled(s, path, lesson ? ancestorsOf(topicTree, lesson.slug) : []));
   const toggleLab = (path) => setLabExpanded((s) => toggled(s, path, lab ? topicAncestors(lab.topic) : []));
+  const showCurrent = () => setTimeout(() => document.querySelector('nav[aria-label="Notebook navigation"] a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }), 50);
 
   // opening a lesson (link, search, deep link) shows only the path to it and closes the rest
   useEffect(() => {
     if (!lesson) return;
+    setTab('lessons');
     const path = ancestorsOf(topicTree, lesson.slug);
     setExpanded((s) => (samePath(s, path) ? s : new Set(path)));
+    const t = showCurrent();
+    return () => clearTimeout(t);
   }, [lesson]);
 
-  // a lab page opens the Labs section on the sub-topic that holds the lab
+  // a lab page opens the Labs tab on the sub-topic that holds the lab
   useEffect(() => {
     if (!lab) return;
-    setLabsOpen(true);
-    setExpanded((s) => (s.size ? new Set() : s)); // fold the lesson tree so the Labs section is in view
+    setTab('labs');
     const path = topicAncestors(lab.topic);
     setLabExpanded((s) => (samePath(s, path) ? s : new Set(path)));
-    const t = setTimeout(() => document.querySelector('nav[aria-label="Notebook navigation"] a[aria-current="page"]')?.scrollIntoView({ block: 'nearest' }), 50);
+    const t = showCurrent();
     return () => clearTimeout(t);
   }, [lab]);
 
-  useEffect(() => {
-    if (!lesson) return;
-    const els = [...document.querySelectorAll('[data-spy]')];
-    if (!els.length || typeof IntersectionObserver === 'undefined') return;
-    const io = new IntersectionObserver(
-      (entries) => {
-        const vis = entries.filter((e) => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
-        if (vis[0]) setActive(vis[0].target.id);
-      },
-      { rootMargin: '-90px 0px -65% 0px' },
-    );
-    els.forEach((e) => io.observe(e));
-    return () => io.disconnect();
-  }, [lesson]);
-
   const link = 'block rounded px-2 py-1 text-[0.95rem] hover:bg-white/70';
+  const on = 'bg-white text-pen font-bold shadow-sm';
+  const term = q.trim().toLowerCase();
+  const labsCount = topicLabs(topicTree).length;
+  const lessonsCount = topicLessonCount(topicTree);
+  const hits = term
+    ? tab === 'labs'
+      ? topicLabs(topicTree).filter((x) => `${x.nav ?? ''} ${x.title ?? ''}`.toLowerCase().includes(term))
+      : topicLessons(topicTree).filter((l) => `${l.nav} ${l.title} ${l.tags.join(' ')}`.toLowerCase().includes(term))
+    : null;
+  const tabCls = (t) => `flex-1 rounded-md px-2 py-1 font-hand font-bold text-[1.05rem] cursor-pointer ${tab === t ? 'bg-white text-pen shadow-sm' : 'text-soft hover:bg-white/70'}`;
+
   return (
     <nav aria-label="Notebook navigation" className="text-sm">
-      <p className="font-hand font-bold text-lg text-pen m-0 mb-1">Lessons</p>
-      <ul className="list-none m-0 p-0 mb-4">
+      <div role="tablist" aria-label="Lessons or labs" className="flex gap-1 mb-2 rounded-lg bg-slate-200/70 p-1">
+        <button type="button" role="tab" aria-selected={tab === 'lessons'} className={tabCls('lessons')} onClick={() => setTab('lessons')}>
+          Lessons <span className="text-xs font-sans font-normal">{lessonsCount}</span>
+        </button>
+        <button type="button" role="tab" aria-selected={tab === 'labs'} className={tabCls('labs')} onClick={() => setTab('labs')}>
+          <LuFlaskConical aria-hidden="true" className="inline -mt-0.5 mr-0.5" />
+          Labs <span className="text-xs font-sans font-normal">{labsCount}</span>
+        </button>
+      </div>
+      <input
+        type="search"
+        value={q}
+        onChange={(e) => setQ(e.target.value)}
+        placeholder={tab === 'labs' ? 'Filter labs…' : 'Filter lessons…'}
+        aria-label={tab === 'labs' ? 'Filter labs' : 'Filter lessons'}
+        className="w-full mb-2 rounded-md border border-slate-300 bg-white px-2 py-1.5 text-[0.95rem]"
+      />
+      <ul className="list-none m-0 p-0 mb-2">
         <li className="lg:hidden">
-          <NavLink to="/" end onClick={onNavigate} className={({ isActive }) => `${link} ${isActive ? 'bg-white text-pen font-bold shadow-sm' : ''}`}>
+          <NavLink to="/" end onClick={onNavigate} className={({ isActive }) => `${link} ${isActive ? on : ''}`}>
             Home
           </NavLink>
         </li>
-        <TopicBranch node={topicTree} mode="lessons" lesson={lesson} lab={lab} onNavigate={onNavigate} link={link} expanded={expanded} toggle={toggle} />
-        <li>
-          <NavLink to="/glossary" onClick={onNavigate} className={({ isActive }) => `${link} ${isActive ? 'bg-white text-pen font-bold shadow-sm' : ''}`}>
-            Glossary
-          </NavLink>
-        </li>
-        <li className="nav-labs-section">
-          <button
-            type="button"
-            onClick={() => setLabsOpen((o) => !o)}
-            aria-expanded={labsOpen}
-            className="flex w-full items-center gap-1 rounded px-1 py-1 text-left font-hand font-bold text-[1.05rem] text-pen hover:bg-white/70 cursor-pointer"
-          >
-            <span aria-hidden="true" className="inline-block w-4 text-xs transition-transform" style={{ transform: labsOpen ? 'rotate(90deg)' : 'none' }}>
-              ▶
-            </span>
-            <LuFlaskConical aria-hidden="true" className="text-base" />
-            <span className="flex-1">Labs</span>
-            <span className="text-xs font-sans font-normal text-soft">{topicLabs(topicTree).length}</span>
-          </button>
-          {labsOpen && (
-            <ul className="list-none m-0 ml-2 pl-2 border-l-2 border-slate-300">
-              <TopicBranch node={topicTree} mode="labs" lesson={lesson} lab={lab} onNavigate={onNavigate} link={link} expanded={labExpanded} toggle={toggleLab} />
-            </ul>
-          )}
-        </li>
-      </ul>
-
-      {lesson && (
-        <>
-          <p className="font-hand font-bold text-lg text-pen m-0 mb-1">On this page</p>
-          <ul className="list-none m-0 p-0 border-l-2 border-slate-300">
-            {lesson.sections.map((s) => (
-              <li key={s.id}>
-                <Link
-                  to={`/lessons/${lesson.slug}/${s.id}`}
-                  onClick={onNavigate}
-                  aria-current={active === s.id ? 'location' : undefined}
-                  className={`${link} -ml-0.5 border-l-2 ${active === s.id ? 'border-pen font-bold text-pen' : 'border-transparent'}`}
-                >
-                  {s.title}
-                </Link>
-                {lesson.subnav && s.subs?.length > 0 && !s.isQuestions && (
-                  <ul className="list-none m-0 pl-3 mb-1">
-                    {s.subs.map((sub) => (
-                      <li key={sub.id}>
-                        <Link
-                          to={`/lessons/${lesson.slug}/${sub.id}`}
-                          onClick={onNavigate}
-                          className="block px-2 py-0.5 text-[0.85rem] leading-snug hover:bg-white/70 rounded"
-                        >
-                          {sub.title}
-                        </Link>
-                      </li>
-                    ))}
-                  </ul>
-                )}
-                {s.isQuestions && (
-                  <ul className="list-none m-0 pl-3">
-                    {LEVELS.map((lv) => {
-                      const qs = lesson.questions.filter((q) => q.level === lv);
-                      if (!qs.length) return null;
-                      return (
-                        <li key={lv}>
-                          <details>
-                            <summary className={`cursor-pointer py-0.5 px-2 level-${lv}`}>
-                              <span className="badge">{lv}</span> <span className="text-soft">{qs.length}</span>
-                            </summary>
-                            <ul className="list-none m-0 pl-1">
-                              {qs.map((q) => (
-                                <li key={q.id}>
-                                  <Link to={`/lessons/${lesson.slug}/${q.id}`} onClick={onNavigate} className="block px-2 py-0.5 text-[0.85rem] leading-snug hover:bg-white/70 rounded">
-                                    {q.title}
-                                  </Link>
-                                </li>
-                              ))}
-                            </ul>
-                          </details>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+        {hits ? (
+          hits.length ? (
+            hits.slice(0, 40).map((x) => (
+              <li key={x.slug}>
+                <NavLink to={tab === 'labs' ? `/lab/${x.slug}` : `/lessons/${x.slug}`} onClick={onNavigate} className={({ isActive }) => `${link} ${isActive ? on : ''}`}>
+                  {x.nav ?? x.title}
+                </NavLink>
               </li>
-            ))}
-          </ul>
-        </>
-      )}
+            ))
+          ) : (
+            <li className="px-2 py-1 text-soft">Nothing matches “{q.trim()}”.</li>
+          )
+        ) : tab === 'lessons' ? (
+          <>
+            <TopicBranch node={topicTree} mode="lessons" lesson={lesson} lab={lab} onNavigate={onNavigate} link={link} expanded={expanded} toggle={toggle} />
+            <li>
+              <NavLink to="/glossary" onClick={onNavigate} className={({ isActive }) => `${link} ${isActive ? on : ''}`}>
+                Glossary
+              </NavLink>
+            </li>
+          </>
+        ) : (
+          <TopicBranch node={topicTree} mode="labs" lesson={lesson} lab={lab} onNavigate={onNavigate} link={link} expanded={labExpanded} toggle={toggleLab} />
+        )}
+      </ul>
     </nav>
   );
 }
