@@ -6,7 +6,7 @@ summary: The five SOLID principles with a violation and a fix for each, plus DRY
 tags: [OOP, Design, SOLID, Principles]
 order: 2
 topic: Fundamentals / Object-oriented design
-updated: 2026-11-24
+updated: 2026-12-23
 subnav: true
 ---
 
@@ -19,11 +19,7 @@ Interviewers rarely want you to recite the five definitions. They want to know t
 
 So this lesson gives each principle a short meaning, a bad example, a fix and a way to recognise the problem. The examples use an e-commerce and warehouse model. The lesson assumes the basics from the [OOP concepts lesson](lesson:oop-concepts): abstraction, polymorphism and composition.
 
-The animation applies three of the principles: single responsibility, open/closed and dependency inversion.
-
-```demo
-name: solid-walk
-```
+Each principle has a small demo. You start with the bad design, feel the problem, and then try the fix.
 
 > **One sentence to remember:** *Keep together what changes together, and depend on as little as possible.*
 
@@ -71,6 +67,12 @@ Four groups ask for changes to this class:
 
 All four edit the same file. Their changes collide, and one change can break another job.
 
+Find the fewest cuts that keep the four teams out of each other's way. Then try cutting everywhere, because too many pieces hurt as well:
+
+```demo
+name: split-the-class
+```
+
 ```java
 // Fix: one class per concern, coordinated by a thin service
 class Order { Money total() { ... } }                       // rules
@@ -111,6 +113,12 @@ double shipping(Order o) {
 }
 ```
 
+In a real system, several classes contain a switch like this one. Add a new delivery type, and try not to miss any:
+
+```demo
+name: find-the-switches
+```
+
 ```java
 // Fix: a new type is a new class, the checkout is untouched
 interface ShippingPolicy { double cost(Order o); }
@@ -145,6 +153,12 @@ class Square extends Rectangle {              // a square "is a" rectangle in ge
 
 void resize(Rectangle r) { r.setWidth(5); r.setHeight(4); /* caller expects area 20 */ }
 // resize(new Square()) leaves area 16: the subtype broke the promise
+```
+
+Be the caller. Move the two sliders with a real rectangle, then with a square:
+
+```demo
+name: square-trap
 ```
 
 A subtype must follow three rules. They use two terms: a **precondition** is what a method requires before it runs, and a **postcondition** is what it promises after it runs.
@@ -189,6 +203,12 @@ class Robot implements Workable { public void work() { /* ... */ } }
 
 An e-commerce example: do not write one `ProductService` interface with 40 methods for the catalogue, prices and stock. A reporting module that only reads prices should depend only on a `PriceLookup` interface.
 
+See the difference when one method changes:
+
+```demo
+name: interface-splitter
+```
+
 The JDK gets this right with tiny interfaces such as `Runnable`, `Comparable`, `Closeable` and `Supplier`. It gets it wrong with the huge `java.sql.Connection`.
 
 **How to spot it:** implementations full of empty methods or methods that throw, and test mocks that must stub methods the tested code never calls.
@@ -219,6 +239,12 @@ class CheckoutService {
     void pay(Order o) { gateway.charge(o.total(), o.card()); }
 }
 // production: new CheckoutService(new StripeGateway());   tests: new CheckoutService(new FakeGateway());
+```
+
+Try to test the checkout without charging a card:
+
+```demo
+name: plug-the-gateway
 ```
 
 People often mix up three terms:
