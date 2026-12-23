@@ -2,11 +2,11 @@
 title: Object-oriented programming — the concepts behind the pillars
 nav: OOP concepts
 slug: oop-concepts
-summary: Classes and objects, encapsulation, abstraction, inheritance and polymorphism, interfaces vs abstract classes, composition, enums, records and sealed types, with warehouse and e-commerce examples in Java, animations and interview questions.
+summary: Classes and objects, encapsulation, abstraction, inheritance and polymorphism, interfaces vs abstract classes, composition, enums, records and sealed types, with warehouse and e-commerce examples in Java, hands-on demos and interview questions.
 tags: [OOP, Design, Java]
 order: 1
 topic: Fundamentals / Object-oriented design
-updated: 2026-11-24
+updated: 2026-12-23
 subnav: true
 ---
 
@@ -18,10 +18,10 @@ subnav: true
 
 This lesson explains each idea in plain language. Every example uses one small **e-commerce and warehouse** model: products, orders and stock. The lesson ends with interview questions and code exercises.
 
-The animation shows the part people most often get wrong: which method actually runs. It has three scenes: how Java finds the method to run, overloads versus overrides, and the order in which constructors run.
+Start with the part people most often get wrong: which method actually runs. Predict the answer, then see where Java looked.
 
 ```demo
-name: oop-walk
+name: dispatch-lab
 ```
 
 > **One sentence to remember:** *Keep data and its rules together, and depend on interfaces, not details.*
@@ -82,7 +82,13 @@ Rules worth knowing:
 
 ### Initialization order {#init-order}
 
-When you write `new FrozenItem()`, the parent part of the object is always built before the child part. The steps are:
+When you write `new FrozenItem()`, the parent part of the object is always built before the child part. Try it before you read the steps. Run the lines of these two classes in the right order:
+
+```demo
+name: build-order
+```
+
+The steps are:
 
 ```mermaid
 flowchart TD
@@ -90,8 +96,6 @@ flowchart TD
   B --> C["Parent constructor<br/>super(...) runs completely first, with the parent's field values"]
   C --> D["Child initialisation<br/>field values and instance blocks in the order they are written,<br/>then the rest of the constructor body"]
 ```
-
-The third animation scene shows these steps.
 
 One consequence matters in practice: **never call an overridable method from a constructor**. The parent constructor runs before the child's fields are set. If it calls a method that the child overrides, the child's version runs and sees `null` or 0 where it expects real values.
 
@@ -126,7 +130,13 @@ class Stock {
 }
 ```
 
-Java's access modifiers are the tool for this:
+Here is a weak version of a stock object. Break it, then protect it:
+
+```demo
+name: stock-attack
+```
+
+Java's access modifiers are the main tool for this:
 
 | Modifier | Who can see the member |
 | --- | --- |
@@ -229,7 +239,11 @@ A call such as `p.price()` is handled in two steps:
 1. **At compile time**, the compiler checks that the *declared* type has the method. If there are overloads, it picks one here.
 2. **At run time**, the JVM looks for the method starting at the *actual* class of the object, then walks up through the parents until it finds one.
 
-The first animation scene shows this search. The second scene compares overloads with overrides.
+The demo at the top of the lesson shows this search. Overloads are different: the compiler picks one before the program runs, and it tries the closest match first. Delete the winner to see what comes next:
+
+```demo
+name: overload-lab
+```
 
 How the JVM makes this fast: HotSpot keeps a table of virtual methods for each class, called a **vtable**. The JIT compiler often **inlines** a call that always reaches the same class, which means it copies the method's code into the caller.
 
@@ -284,6 +298,12 @@ class Order {
 
     Money total() { return discount.apply(subtotal()).plus(shipping.cost(this)); }
 }
+```
+
+See how fast the subclasses grow:
+
+```demo
+name: class-explosion
 ```
 
 Why composition wins:
@@ -505,7 +525,7 @@ Choose an interface for a capability or role. Choose an abstract class for close
 - **`this`** is the current object. You use it to reach its fields, to call another constructor of the same class with `this(...)`, or to pass the object to other code.
 - **`super`** is the parent-class part of the current object. `super.method()` calls the parent's version of an overridden method, and `super(...)` calls a parent constructor.
 
-Both constructor calls, `this(...)` and `super(...)`, must be the first statement.
+Before Java 25, both constructor calls, `this(...)` and `super(...)`, had to be the first statement. Since Java 25, statements that do not use `this` may come before them.
 
 ### [basic] What does final do on a variable, a method and a class? {#final-q}
 
