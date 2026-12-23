@@ -1631,5 +1631,11 @@
   {"term":"Provider","short":"The component that offers a context value to everything inside it. In React 19 you write the context itself, <ThemeContext value={...}>.","in":["react-context","redux-internals","react-redux"]},
   {"term":"useFormStatus","short":"Hook from react-dom that lets a component inside a form read whether that form is submitting. It must be a child of the form.","in":["react-19"]},
   {"term":"use","aliases":["use API"],"short":"React 19 API that reads a promise or a context during render. A promise suspends the component, and the call may sit inside a condition or loop.","in":["react-19","react-context"]},
-  {"term":"Server Action","aliases":["use server"],"short":"An async function marked with use server that a client can call from a form. It runs on the server and is a public endpoint, so check the user and the input.","in":["react-19"]}
+  {"term":"Server Action","aliases":["use server"],"short":"An async function marked with use server that a client can call from a form. It runs on the server and is a public endpoint, so check the user and the input.","in":["react-19"]},
+  {"term":"token","aliases":["tokens"],"short":"The unit of text a language model reads and writes: a word, part of a word or punctuation. You pay per token.","more":"","in":["llm-basics"]},
+  {"term":"context window","aliases":[],"short":"The most a model can work with in one request: instructions, history, documents, tools and the answer together.","more":"","in":["llm-basics"]},
+  {"term":"temperature","aliases":[],"short":"A setting for how adventurous the choice of the next token is. Low is steadier. Not every model accepts it.","more":"","in":["llm-basics"]},
+  {"term":"sampling","aliases":[],"short":"Picking the next token from the probabilities the model gives.","more":"","in":["llm-basics"]},
+  {"term":"hallucination","aliases":["hallucinations"],"short":"A false statement made with confidence, because the model produces likely text rather than checked text.","more":"","in":["llm-basics"]},
+  {"term":"stop reason","aliases":["stop_reason"],"short":"The field in a response that says why the model stopped: finished, out of room, wants a tool or declined.","more":"","in":["llm-basics"]}
 ]

@@ -1,0 +1,31 @@
+{
+ "questions": [
+  {
+   "t": "Tokens and context",
+   "v": [
+    {"q": "What is a token?", "o": ["The unit of text a model reads and writes, and that you pay for", "Always exactly one word", "An API key", "One character"], "w": "A token can be a word, part of a word or punctuation. Counts differ by model."},
+    {"q": "What is inside the context window?", "o": ["Instructions, history, documents, tools and the answer being written", "Only the latest question", "Only the answer", "The model's training data"], "w": "Input and output share the window."},
+    {"q": "How does a chat application remember earlier turns?", "o": ["It sends the earlier turns again with each request", "The model stores them", "The API key holds them", "Temperature keeps them"], "w": "Each call is separate, so the history is resent and paid for again."},
+    {"q": "Why not fill a large context window with everything you have?", "o": ["It costs more on every call and quality tends to drop", "The API forbids more than one document", "It deletes the training data", "It disables streaming"], "w": "Send what the task needs."}
+   ]
+  },
+  {
+   "t": "Sampling and answers",
+   "v": [
+    {"q": "What does a low temperature do, where the model allows it?", "o": ["Makes the most likely token much more likely", "Makes the model faster", "Guarantees true answers", "Shrinks the context window"], "w": "It sharpens the odds. It does not check facts."},
+    {"q": "Does temperature 0 guarantee the same output every time?", "o": ["No, output can still differ", "Yes, always", "Yes, if the prompt is short", "Only with streaming"], "w": "Design for variation anyway."},
+    {"q": "How should you test a model's answer?", "o": ["Check facts and structure over many cases", "Compare with one exact string", "Run it once and approve it", "Only check the HTTP status"], "w": "Wording varies, so assert on what must be true."},
+    {"q": "A response has HTTP 200 and stop reason max_tokens. What is it?", "o": ["An incomplete answer", "A complete answer", "A rate limit error", "A refusal"], "w": "The output limit cut it off."}
+   ]
+  },
+  {
+   "t": "Limits and cost",
+   "v": [
+    {"q": "Why does a model hallucinate?", "o": ["It produces likely text, and likely is not the same as true", "It searches the web badly", "The network drops tokens", "The temperature is always too high"], "w": "Supply the facts, allow 'I do not know' and check important claims."},
+    {"q": "Where should a customer's current balance come from?", "o": ["A tool that reads it from your system", "The model's memory", "A higher temperature", "A longer prompt asking it to be accurate"], "w": "The model never saw it."},
+    {"q": "How is a model call usually priced?", "o": ["Input and output tokens at different prices", "A flat fee per request", "By CPU time on your server", "By the number of users"], "w": "Output usually costs several times more."},
+    {"q": "What does streaming improve?", "o": ["How soon the user sees the first words", "The price per token", "The accuracy", "The context window size"], "w": "It lowers the wait that is felt, not the total work."}
+   ]
+  }
+ ]
+}

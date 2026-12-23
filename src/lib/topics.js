@@ -1,4 +1,4 @@
-import { IcBlocks, IcBookOpen, IcCloud, IcGitBranch, IcCoffee, IcContainer, IcDatabase, IcLayers, IcLeaf, IcNetwork, IcShieldCheck } from '../components/icons.jsx';
+import { IcSparkles, IcBlocks, IcBookOpen, IcCloud, IcGitBranch, IcCoffee, IcContainer, IcDatabase, IcLayers, IcLeaf, IcNetwork, IcShieldCheck } from '../components/icons.jsx';
 
 // Home-page card details for the top-level topics (the `topic:` front matter of lessons, first part).
 // Sub-topics get a generated summary from their lesson titles. Unknown topics fall back to a generic icon.
@@ -12,6 +12,7 @@ const TOPICS = {
   'CI/CD': { image: 'cicd', icon: IcGitBranch, blurb: 'Pipelines from commit to production, quality gates, branching, deployment strategies and release management.' },
   Cloud: { image: 'cloud', icon: IcCloud, blurb: 'Cloud models, regions and zones, AWS services, networking, identity, managed data, serverless and cost.' },
   'Full stack': { image: 'fullstack', icon: IcLayers, blurb: 'JavaScript and TypeScript, React and Redux, Node.js and Express: the browser and server side of a full-stack application.' },
+  'AI engineering': { image: 'ai', icon: IcSparkles, blurb: 'How language models work, and how to build reliable software with them.' },
   Spring: { image: 'spring', icon: IcLeaf, blurb: 'Spring Core, Boot, MVC, Data, Security, testing, caching, observability, Cloud and messaging.' },
 };
 
@@ -27,6 +28,7 @@ const AURORA = {
   cloud: ['#38bdf8', '#818cf8', '#f0abfc'],
   fullstack: ['#f59e0b', '#ef4444', '#8b5cf6'],
   spring: ['#22c55e', '#84cc16', '#06b6d4'],
+  ai: ['#6366f1', '#22d3ee', '#a3e635'],
 };
 const FALLBACK = ['#8b5cf6', '#22d3ee', '#f472b6'];
 /** CSS variables for the aurora glow of a topic; a sub-topic uses its parent's colours, shuffled by its name so siblings differ. */
