@@ -1,0 +1,23 @@
+{
+ "questions": [
+  {
+   "t": "Failures",
+   "v": [
+    {"q": "Which status should not be retried?", "o": ["400 bad request", "429 rate limit", "500 server error", "529 overloaded"], "w": "The same request will fail again."},
+    {"q": "What does jitter do?", "o": ["Spreads retries so clients do not return together", "Makes retries faster", "Removes the need for a cap", "Caches the answer"], "w": "It adds randomness to the wait."},
+    {"q": "A response has a retry-after header. What do you do?", "o": ["Wait at least that long", "Ignore it", "Retry at once", "Change the model ID"], "w": "The server is telling you when to return."},
+    {"q": "Why not add your own retry loop on top of the SDK's?", "o": ["The attempts multiply", "The SDK will crash", "Loops are not allowed", "It disables streaming"], "w": "Retry in one layer."},
+    {"q": "Why set a deadline as well as a timeout?", "o": ["Retries could otherwise add up to a very long wait", "Timeouts do not work", "Deadlines are cheaper per token", "The API requires it"], "w": "The deadline bounds all attempts together."}
+   ]
+  },
+  {
+   "t": "Streaming, limits and caching",
+   "v": [
+    {"q": "Can a stream fail after HTTP 200?", "o": ["Yes, with an error event in the stream", "No, 200 means complete", "Only on the first word", "Only without an SDK"], "w": "Treat the answer as complete only when the stream finishes."},
+    {"q": "What do provider rate limits usually count?", "o": ["Requests, input tokens and output tokens", "Only requests", "Only users", "Only errors"], "w": "A few large requests can reach a token limit."},
+    {"q": "Where should stable content go for prompt caching?", "o": ["At the start of the request", "At the end", "In a header", "Anywhere"], "w": "Only a matching start is reused."},
+    {"q": "Which change breaks a prompt cache?", "o": ["A timestamp at the top of the system prompt", "A different user question at the end", "Reading the usage fields", "Calling again within a minute"], "w": "Everything after a changed character is new."}
+   ]
+  }
+ ]
+}
