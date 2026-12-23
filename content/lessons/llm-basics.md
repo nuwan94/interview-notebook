@@ -20,10 +20,10 @@ You do not need the maths of neural networks to build with a language model. You
 - Why does a model state false things with confidence?
 - How do you estimate the cost of a feature before you build it?
 
-Play the four scenes: how an answer is made, what fills the context window, how temperature changes a choice, and where the money goes.
+Start by doing the model's job. Pick each next word yourself, or let chance pick, and write the same answer a few times.
 
 ```demo
-name: llm-basics-walk
+name: be-the-model
 ```
 
 > **One sentence to remember:** *A model predicts the next token from the text you send, so it knows only what is in that text and its training.*
@@ -86,7 +86,13 @@ That gives you three jobs:
 - Decide what to send: all of it, the last few turns, or a summary.
 - Watch the input size, because it grows with every turn.
 
-A provider may offer **prompt caching**, which makes a repeated start of a request much cheaper. It does not give the model memory.
+A provider may offer [prompt caching](lesson:calling-models-reliably#caching), which makes a repeated start of a request much cheaper. It does not give the model memory.
+
+Send a few messages and watch what each one costs:
+
+```demo
+name: context-tank
+```
 
 ## Sampling and temperature {#sampling}
 
@@ -123,6 +129,12 @@ scores.put("sent", 1.0);
 t=0.2  blocked=0.99  frozen=0.01  sent=0.00
 t=1.0  blocked=0.67  frozen=0.24  sent=0.09
 t=2.0  blocked=0.51  frozen=0.31  sent=0.19
+```
+
+Move the slider, then pick 20 times at a low and a high temperature:
+
+```demo
+name: temperature-lab
 ```
 
 **Check your model before you use this setting.** Many providers and older models let you set temperature. The newest Claude models do not: they reject a non-default `temperature`, `top_p` or `top_k` with an error. On those you steer the behaviour with your instructions, and with a fixed output shape when you need one.
@@ -193,6 +205,12 @@ double perDay = one * 100_000;               // 1700.00
 
 The prices are an example. Keep real ones in configuration, because they change.
 
+Output is a small share of the tokens here, and a much larger share of the money:
+
+```demo
+name: cost-sim
+```
+
 **Latency** has two parts you should measure separately:
 
 - **Time to first token:** how long before anything appears. Streaming makes this what the user feels.
@@ -225,6 +243,8 @@ A bank wants a helper that answers questions about card fees.
 
 ## Related pieces {#related}
 
+- [Prompting and structured output](lesson:prompting-structured-output#parts): how to ask, and how to read the answer.
+- [Calling a model reliably](lesson:calling-models-reliably#timeouts): timeouts, retries, streaming and limits.
 - [Resilience in microservices](lesson:microservice-resilience#timeouts): timeouts, retries and fallbacks for any remote call, including a model.
 
 ## Cheat sheet {#cheatsheet}

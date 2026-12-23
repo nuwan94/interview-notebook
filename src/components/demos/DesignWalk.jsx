@@ -52,7 +52,6 @@ import { AZURE_TEMPLATE_SCENES } from './azureTemplatesScenes.js';
 import { SQL_NOSQL_MIGRATION_SCENES } from './sqlNosqlMigrationScenes.js';
 import { MONOLITH_MICROSERVICES_SCENES } from './monolithMicroservicesScenes.js';
 import { MICROSERVICES_TO_MONOLITH_SCENES } from './microservicesToMonolithScenes.js';
-import { LLM_BASICS_SCENES } from './llmBasicsScenes.js';
 import { REDUX_INTERNALS_SCENES } from './reduxInternalsScenes.js';
 import { REACT_CONTEXT_SCENES } from './reactContextScenes.js';
 import { REACT19_SCENES } from './react19Scenes.js';
@@ -369,4 +368,3 @@ export const NodePerfWalk = () => <Walk scenes={NODE_PERF_SCENES} ariaLabel="Nod
 export const NodeDeployWalk = () => <Walk scenes={NODE_DEPLOY_SCENES} ariaLabel="Node.js deployment walk-through" />;
 export const NodeSecurityWalk = () => <Walk scenes={NODE_SECURITY_SCENES} ariaLabel="Node.js security walk-through" />;
 export const NodeMicroWalk = () => <Walk scenes={NODE_MICRO_SCENES} ariaLabel="Node.js microservices walk-through" />;
-export const LlmBasicsWalk = () => <Walk scenes={LLM_BASICS_SCENES} ariaLabel="How LLMs work walk-through" />;
