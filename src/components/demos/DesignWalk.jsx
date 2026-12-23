@@ -7,7 +7,6 @@ import { useReducedMotion } from '../../lib/prefs.jsx';
 import { Glossed } from '../Term.jsx';
 import { usePlayer, useOnceVisible } from './usePlayer.js';
 import { useDemoPref } from './demoPrefs.js';
-import { PATTERN_SCENES } from './designScenes.js';
 import { CRYPTO_SCENES } from './cryptoScenes.js';
 import { AUTH_SCENES } from './authScenes.js';
 import { OAUTH_SCENES } from './oauthScenes.js';
@@ -272,7 +271,6 @@ export function Walk({ scenes, ariaLabel, icons = false, graph = false, arrays =
   );
 }
 
-export const PatternsWalk = () => <Walk scenes={PATTERN_SCENES} icons graph ariaLabel="Design patterns walk-through" />;
 export const CryptoWalk = () => <Walk scenes={CRYPTO_SCENES} ariaLabel="Encryption walk-through" />;
 export const AuthWalk = () => <Walk scenes={AUTH_SCENES} ariaLabel="Authentication walk-through" />;
 export const OauthWalk = () => <Walk scenes={OAUTH_SCENES} ariaLabel="OAuth 2.0 walk-through" />;

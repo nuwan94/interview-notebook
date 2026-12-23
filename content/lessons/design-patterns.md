@@ -6,7 +6,7 @@ summary: What design patterns are, the creational, structural and behavioural pa
 tags: [Design patterns, OOP, Java, Spring]
 order: 3
 topic: Fundamentals / Object-oriented design
-updated: 2026-11-24
+updated: 2026-12-23
 subnav: true
 ---
 
@@ -22,11 +22,7 @@ Interviewers usually ask three things about a pattern:
 
 This lesson covers the patterns that come up most. The code uses an e-commerce model, and each section names places where you have already met the pattern. The lesson builds on the [OOP concepts](lesson:oop-concepts) and [SOLID](lesson:solid-principles) lessons.
 
-The animation shows three patterns at work: Strategy, Observer and Decorator.
-
-```demo
-name: patterns-walk
-```
+Five of the patterns have a small demo where you can break things: Decorator, Proxy, Strategy, Observer and State. A sixth demo, near the end, lets you practise choosing.
 
 > **One sentence to remember:** *A pattern buys flexibility with extra classes, so use it only when you need that flexibility.*
 
@@ -178,6 +174,12 @@ class RetryingNotifier implements Notifier {
 Notifier n = new RetryingNotifier(new LoggingNotifier(new EmailNotifier()));   // combine at run time
 ```
 
+The order of the layers matters. Reach the goal, then wrap them in a different order:
+
+```demo
+name: decorator-stack
+```
+
 JDK examples: all of `java.io`, such as `new BufferedReader(new InputStreamReader(new FileInputStream(f)))`, and `Collections.unmodifiableList` and `synchronizedList`.
 
 It avoids a subclass for every combination, such as `RetryingLoggingEmailNotifier`, and it follows the open/closed principle. The cost: many small classes, and the order of wrapping matters.
@@ -193,6 +195,12 @@ The client calls the proxy. The proxy decides whether and how to call the real o
 - **Hibernate** returns proxies for entities and collections that it loads lazily.
 
 The classic trap comes from how proxies work. A call **from one method of a bean to another method of the same bean** (`this.save()`) does not go through the proxy. So `@Transactional` or `@Cacheable` on the inner method is silently ignored. The fix is to call through the proxy, for example by moving the method to another bean.
+
+Here is the trap. Crash the program first, then find two different fixes:
+
+```demo
+name: proxy-trap
+```
 
 **Decorator versus proxy:** the structure is almost the same, but the purpose differs. A decorator **adds behaviour** that the caller chose to combine. A proxy **controls access**, and the caller usually does not see it.
 
@@ -250,13 +258,19 @@ class Cart {
 new Cart(total -> total.times(0.9));                            // a lambda is a strategy for a one-method interface
 ```
 
+You use this pattern every time you sort a list. Swap the strategy:
+
+```demo
+name: strategy-sort
+```
+
 Examples in the JDK and Spring:
 
 - `Comparator`: the sort order is a strategy passed to `sort`.
 - The rejection policies of `ThreadPoolExecutor`.
 - Spring Security's `PasswordEncoder`.
 
-Since Java 8, a lambda can replace a strategy class that has one method. The first animation scene shows a strategy being swapped.
+Since Java 8, a lambda can replace a strategy class that has one method.
 
 ### Observer {#observer}
 
@@ -273,6 +287,12 @@ class OrderService {
 ```
 
 Examples in the JDK and Spring: `PropertyChangeListener` and Swing listeners, the reactive `Flow` API (Java 9), and Spring's `ApplicationEventPublisher` with `@EventListener`. (`java.util.Observable` has been deprecated since Java 9.)
+
+One listener below is broken. Place an order and see who misses it:
+
+```demo
+name: observer-board
+```
 
 Watch out for three problems:
 
@@ -331,6 +351,12 @@ enum OrderState {
     OrderState ship()   { throw new IllegalStateException("cannot ship in " + this); }
     OrderState cancel() { throw new IllegalStateException("cannot cancel in " + this); }
 }
+```
+
+Try to break an order made of booleans. Then try the same with a state:
+
+```demo
+name: state-machine
 ```
 
 For complex lifecycles, use a state machine library such as Spring Statemachine.
@@ -426,6 +452,12 @@ Start from the **problem**, not from the pattern:
 | queue, retry or undo operations | Command. |
 | change behaviour with a lifecycle status | State. |
 | pass a request through ordered handlers | Chain of responsibility. |
+
+Now practise. One of these problems needs no pattern at all:
+
+```demo
+name: pick-the-pattern
+```
 
 Try it in the lab: [Strategy and Factory replace an if-else chain](lab:pattern-strategy-factory).
 
