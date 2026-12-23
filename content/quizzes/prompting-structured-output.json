@@ -1,0 +1,23 @@
+{
+ "questions": [
+  {
+   "t": "Prompting",
+   "v": [
+    {"q": "What belongs in a system prompt?", "o": ["Standing instructions about the job and its rules", "Only the user's latest message", "The API key", "The model's training data"], "w": "Per-request facts and input go in the messages."},
+    {"q": "Which instruction is strongest?", "o": ["Keep it under 80 words because it is shown on a phone", "Be short", "Do not be bad", "Answer well"], "w": "A clear limit with its reason."},
+    {"q": "What is the risk with few-shot examples?", "o": ["The model copies them closely", "They are never read", "They disable JSON output", "They remove the context window"], "w": "Use varied, correct examples."},
+    {"q": "Do tags around user text stop prompt injection?", "o": ["No, they help but do not secure", "Yes, completely", "Yes, if the tags are unusual", "Only for short text"], "w": "Limit what the model can do and check in code."}
+   ]
+  },
+  {
+   "t": "Structured output",
+   "v": [
+    {"q": "What does a JSON schema guarantee?", "o": ["Mostly the shape, not that the values are true", "That every value is correct", "That the call never fails", "That the answer is free"], "w": "Validate values and rules in code."},
+    {"q": "What should you read before parsing an answer?", "o": ["The stop reason", "The temperature", "The model's price", "The system prompt"], "w": "A cut-off or refused answer should not be parsed as complete."},
+    {"q": "Why give an enum an 'other' value?", "o": ["So the model is not forced to invent a fit", "To make the schema longer", "To disable validation", "To lower the temperature"], "w": "A way out reduces guessing."},
+    {"q": "What should a repair request contain?", "o": ["The previous answer and why it was rejected", "Only the word 'retry'", "A new API key", "A higher output limit only"], "w": "Specific feedback lets the model correct it."},
+    {"q": "What happens when repair attempts run out?", "o": ["Fail clearly and hand the case on", "Fill in a default silently", "Loop until it works", "Delete the request"], "w": "A visible failure can be fixed."}
+   ]
+  }
+ ]
+}

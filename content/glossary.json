@@ -1637,5 +1637,10 @@
   {"term":"temperature","aliases":[],"short":"A setting for how adventurous the choice of the next token is. Low is steadier. Not every model accepts it.","more":"","in":["llm-basics"]},
   {"term":"sampling","aliases":[],"short":"Picking the next token from the probabilities the model gives.","more":"","in":["llm-basics"]},
   {"term":"hallucination","aliases":["hallucinations"],"short":"A false statement made with confidence, because the model produces likely text rather than checked text.","more":"","in":["llm-basics"]},
-  {"term":"stop reason","aliases":["stop_reason"],"short":"The field in a response that says why the model stopped: finished, out of room, wants a tool or declined.","more":"","in":["llm-basics"]}
+  {"term":"stop reason","aliases":["stop_reason"],"short":"The field in a response that says why the model stopped: finished, out of room, wants a tool or declined.","more":"","in":["llm-basics"]},
+  {"term":"system prompt","aliases":[],"short":"The standing instructions sent with every request: the job, the audience and the rules.","more":"","in":["prompting-structured-output"]},
+  {"term":"structured output","aliases":[],"short":"Making a model answer in a fixed shape, usually JSON that follows a schema, so code can read it.","more":"","in":["prompting-structured-output"]},
+  {"term":"few-shot","aliases":[],"short":"Putting a few worked examples in the prompt to show the format or judgement you want.","more":"","in":["prompting-structured-output"]},
+  {"term":"repair loop","aliases":[],"short":"Sending a rejected answer back to the model with the reason, a limited number of times.","more":"","in":["prompting-structured-output"]},
+  {"term":"prompt injection","aliases":[],"short":"Text a model reads, such as an email or web page, that tries to give it new orders.","more":"","in":["prompting-structured-output"]}
 ]
