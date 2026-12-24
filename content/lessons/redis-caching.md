@@ -6,7 +6,7 @@ summary: Why and how to cache with Redis: cache-aside, read-through, write-throu
 tags: [Redis, Caching, Eviction, TTL, Cache-aside, Cluster, Spring]
 order: 26
 topic: Databases / Consistency and caching
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ This lesson covers the caching patterns, how Redis itself works, and the ways a 
 
 Related lessons: [Spring caching](lesson:spring-caching-async) (the annotations), [SQL vs NoSQL](lesson:sql-vs-nosql) and [ACID vs BASE](lesson:acid-base) (a cache is eventually consistent), and [messaging](lesson:messaging) and the [saga](lesson:saga) outbox idea (clearing caches across services).
 
-The animation has five scenes: the four patterns, expiry and eviction, invalidation, failure modes, and replication and cluster.
+A cache makes you choose between old answers and more work. Find a setting you would accept:
 
 ```demo
-name: redis-walk
+name: stale-or-slow
 ```
 
 > **One sentence to remember:** *A cache is a fast, throw-away copy, so give every key a TTL and never decide anything important from it.*
@@ -132,6 +132,10 @@ Redis removes keys for two different reasons, and people often mix them up.
 
 **LRU** means "least recently used". **LFU** means "least frequently used".
 
+```demo
+name: small-cache
+```
+
 In Redis, LRU and LFU are **approximate**. Redis looks at a small sample of keys (`maxmemory-samples`, default 5) and evicts the best one from that sample. This saves memory and CPU.
 
 Be careful when one Redis holds both cache data and data that must not disappear, such as sessions and locks. An `allkeys-*` policy can delete the important data. Either use a `volatile-*` policy and give a TTL only to cache keys, or run separate Redis instances.
@@ -174,6 +178,10 @@ Now the cache is wrong until the TTL ends. This is rare. The usual answer is a *
 > **Banking rule of thumb:** cache descriptions, rates and reference data freely. For balances and limits, either do not cache them, or cache them for display only and read the database again inside the [transaction](lesson:spring-transactions) that makes the decision.
 
 ## Failure modes {#failures}
+
+```demo
+name: stampede
+```
 
 | Problem | What happens | Typical defences |
 | --- | --- | --- |

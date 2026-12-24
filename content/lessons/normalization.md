@@ -6,7 +6,7 @@ summary: Why one wide table goes wrong (update, insert and delete anomalies), fu
 tags: [Database, SQL, Normalization, Schema Design, Modelling]
 order: 24
 topic: Databases / Fundamentals
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ The short answer: store each fact in one place, so the database cannot contradic
 
 Related lessons: [SQL vs NoSQL](lesson:sql-vs-nosql) (normalise or embed) and [ACID and BASE](lesson:acid-base) (constraints keep data consistent).
 
-The animation has four scenes: the problems of one wide table, splitting it, the normal forms, and denormalizing on purpose.
+Try an ordinary change on one wide table, then on three small ones:
 
 ```demo
-name: normalize-walk
+name: break-the-table
 ```
 
 > **One sentence to remember:** *Every non-key column must depend on the key, the whole key, and nothing but the key.*
@@ -121,6 +121,12 @@ As a result, "Global Equity" repeats on every holding of that fund, and renaming
 **A violation:** `account(account_id, owner, branch_id, branch_city)`. Here `branch_city` depends on `branch_id`, which is not the key. The chain is `account_id → branch_id → branch_city`. So the city repeats on every account of that branch.
 
 **The fix:** split it into `branch(branch_id, city)` and `account(account_id, owner, branch_id)`.
+
+Now do all three steps yourself. Start with one big table and give every column to the key that decides it:
+
+```demo
+name: who-owns-it
+```
 
 ### BCNF (Boyce-Codd) {#bcnf}
 

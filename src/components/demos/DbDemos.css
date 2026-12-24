@@ -1,0 +1,86 @@
+/* hands-on demos of the database lessons: AcidDemos, SqlDemos, StoreMoveDemos, CacheDemos */
+.db-two, .db-three { display: grid; gap: 0.7rem; margin: 0.8rem 0; }
+.db-three { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.db-card { display: flex; flex-direction: column; align-items: flex-start; gap: 0.35rem; min-width: 0; padding: 0.7rem; border: 2px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.live .db-card p { min-height: 2.8rem; }
+.db-card .is-wait { color: var(--color-warn); font-weight: 700; }
+.db-card.is-lock { border-color: var(--color-pen); }
+.db-card.is-cut { border: 2px dashed var(--color-bad); }
+.db-card.is-next { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.db-card strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.db-card small { min-height: 1.1rem; font-size: 0.78rem; line-height: 1.3; }
+.db-card .btn { min-height: 2.75rem; margin-top: auto; }
+
+.db-bars { display: grid; gap: 0.5rem; margin: 0.8rem 0; }
+.db-bars > div { display: grid; grid-template-columns: 1.2rem minmax(0, 1fr) 3.4rem; align-items: center; gap: 0.6rem; }
+.db-bars div div { height: 2.2rem; border-radius: 6px; background: var(--color-paper); }
+.db-bars i { display: block; height: 100%; border: 2px solid var(--color-pen); border-radius: 6px; background: var(--color-pen-soft); transition: width 0.35s ease; }
+.db-bars.is-off i { border-color: var(--color-ink); background: none; border-style: dashed; }
+
+/* tables or documents */
+.live .db-head { margin-bottom: 0.4rem; }
+.db-tables { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; }
+.demo.live :is(.db-tables, .db-docs) li { margin: 0 0 3px; padding: 0.15rem 0.45rem; border: 1px solid var(--color-rule); border-radius: 4px; background: var(--color-paper); font-size: 0.82rem; line-height: 1.4; transition: background-color 0.2s; }
+.demo.live .db-docs { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; }
+.demo.live .db-docs li { margin: 0; padding: 0.4rem 0.6rem; border-radius: 8px; }
+.demo.live :is(.db-tables, .db-docs) li.is-on { border-color: var(--color-pen); background: var(--color-pen-soft); color: var(--color-pen); font-weight: 700; }
+
+/* shard key */
+.db-cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.8rem; height: 13rem; margin: 0.8rem 0; text-align: center; }
+.db-cols > div { display: flex; flex-direction: column; justify-content: flex-end; min-height: 0; }
+.db-cols i { flex: none; min-height: 3px; border-radius: 6px 6px 0 0; background: var(--color-pen); transition: height 0.3s ease; }
+.db-cols .is-warn { background: var(--color-warn); }
+.db-cols .is-bad { background: var(--color-bad); }
+.db-cols b { border-top: 2px solid var(--color-soft); }
+
+/* tables */
+.db-stage { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 0.4rem 1.4rem; min-height: 14rem; }
+.demo.live .db-table { width: auto; margin: 0; border-collapse: collapse; font-size: 0.85rem; line-height: 1.3; background: none; }
+.db-table caption { padding: 0.2rem 0; font-weight: 700; text-align: left; }
+.demo.live .db-table :is(th, td) { padding: 0.35rem 0.5rem; border: 1px solid var(--color-rule); text-align: left; }
+.db-table .is-gone td { color: var(--color-bad); text-decoration: line-through; }
+.demo.live .db-table .is-bad { background: var(--color-bad-soft); color: var(--color-bad); font-weight: 700; }
+.demo.live .db-table .is-ok { background: var(--color-ok-soft); color: var(--color-ok); font-weight: 700; }
+.demo.live .db-owns li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.2rem 0.8rem; margin: 0; padding: 0.35rem 0; border-top: 1px solid var(--color-rule); }
+.db-owns label { display: flex; align-items: center; gap: 0.6rem; }
+.db-owns code { width: 6.6rem; padding: 0; border: 0; background: none; font-size: 0.88rem; }
+.db-owns select { min-height: 2.75rem; padding: 0 0.6rem; border: 1px solid var(--color-soft); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 0.9rem; }
+
+/* moving a store */
+.db-stores { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.8rem 0; }
+.db-stores.is-log { grid-template-columns: 1fr 1fr 1fr; }
+.live .db-stores p { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.3rem; min-height: 9rem; margin-top: 0.3rem; padding: 0.5rem; border: 2px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.db-stores span { height: 1.8rem; padding: 0.15rem 0.5rem; border-radius: 6px; background: var(--color-pen-soft); color: var(--color-pen); font-size: 0.85rem; font-weight: 700; animation: db-in 0.3s ease-out; }
+.db-stores .is-lost { background: var(--color-bad-soft); color: var(--color-bad); }
+@keyframes db-in { from { opacity: 0; transform: translateX(-1rem); } }
+.db-people { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: 4px; max-width: 32rem; margin: 0.8rem 0; }
+.db-people i { aspect-ratio: 1; border-radius: 50%; background: var(--color-rule); }
+.db-people .is-new { background: var(--color-pen); }
+.db-people .is-wrong { background: var(--color-bad); outline: 2px solid var(--color-bad); }
+.db-people .is-found { background: var(--color-ok); outline: 2px solid var(--color-ok); }
+
+/* caches */
+.db-minute { display: grid; grid-template-columns: repeat(60, minmax(0, 1fr)); gap: 1px; margin-top: 1.6rem; }
+.db-minute i { position: relative; height: 3rem; }
+.db-minute .is-change::before { content: '▼'; position: absolute; bottom: 100%; left: 50%; transform: translateX(-50%); font-size: 0.8rem; font-style: normal; color: var(--color-ink); }
+.is-hit:is(i) { background: color-mix(in srgb, var(--color-ok) 40%, transparent); }
+.is-miss:is(i) { background: var(--color-pen); }
+.is-stale:is(i) { background: var(--color-bad); }
+.live .db-key { display: flex; flex-wrap: wrap; gap: 0.2rem 1.1rem; margin: 0.5rem 0; font-size: 0.82rem; }
+.db-key span { display: inline-flex; align-items: center; gap: 0.35rem; }
+.db-key i { width: 0.8rem; height: 0.8rem; }
+.demo.live .db-log { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; min-height: 4.2rem; margin: 0.6rem 0 0; }
+.demo.live .db-log li { margin: 0; padding: 0.3rem 0.35rem; border-top: 4px solid; font-size: 0.8rem; line-height: 1.25; }
+.db-log small { display: block; font-size: 0.72rem; }
+.demo.live .db-log li.is-hit { border-color: var(--color-ok); }
+.demo.live .db-log li.is-miss { border-color: var(--color-bad); }
+.db-crowd { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; height: 9.6rem; overflow: hidden; }
+.db-crowd i { width: 0.55rem; height: 0.55rem; border-radius: 50%; background: var(--color-pen); }
+.db-crowd .is-bad { background: var(--color-bad); }
+
+@container (min-width: 30rem) { .db-two { grid-template-columns: 1fr 1fr; } }
+@container (max-width: 26rem) { .demo.live .db-table { font-size: 0.78rem; } .demo.live .db-table :is(th, td) { padding-inline: 0.35rem; } .demo.live .db-log { grid-template-columns: repeat(4, minmax(0, 1fr)); min-height: 8.4rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .db-bars i, .db-cols i, .db-tables li, .db-docs li { transition: none; }
+  .db-stores span { animation: none; }
+}

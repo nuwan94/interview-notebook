@@ -37,3 +37,30 @@ export function LiveSlider({ label, value, show = String(value), ...range }) {
     </label>
   );
 }
+
+/** A row of choices where exactly one is on. options: [[id, label], ...] */
+export function LiveChoice({ label, options, value, onChange }) {
+  return (
+    <div className="live-choice" role="group" aria-label={label}>
+      {options.map(([id, text]) => (
+        <button key={id} type="button" className="chip" aria-pressed={value === id} onClick={() => onChange(id)}>{text}</button>
+      ))}
+    </div>
+  );
+}
+
+/** One on/off switch. */
+export function LiveToggle({ on, onChange, children }) {
+  return <button type="button" className="chip live-toggle" aria-pressed={on} onClick={() => onChange(!on)}>{children}</button>;
+}
+
+/** The big numbers that answer "what changed?". items: [[value, label, tone?], ...] */
+export function LiveStats({ items }) {
+  return (
+    <p className="live-stats" aria-live="polite">
+      {items.map(([value, label, tone], i) => (
+        <span key={i}><strong className={tone ? `is-${tone}` : undefined}>{value}</strong> {label}</span>
+      ))}
+    </p>
+  );
+}

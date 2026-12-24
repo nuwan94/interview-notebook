@@ -194,3 +194,22 @@
   .tl-pile i, .ct-tank span, .ct-bill span, .rs-talk li, .rs-talk .is-code { animation: none; }
   .tl-bar, .cs-split i, .sb-checks li, .ce-stack li { transition: none; }
 }
+
+/* shared parts: LiveChoice, LiveToggle, LiveStats and the verdict line */
+.live-choice { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.8rem 0; }
+.live-choice .chip, .live-toggle.chip { min-height: 2.75rem; height: auto; padding-block: 0.4rem; border-radius: 10px; font-size: 0.9rem; line-height: 1.3; text-align: left; white-space: normal; }
+.live .live-stats { display: flex; flex-wrap: wrap; gap: 0.2rem 1.8rem; margin: 0.8rem 0; }
+.live-stats strong { font-size: 1.9rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+.live-stats .is-ok { color: var(--color-ok); }
+.live-stats .is-warn { color: var(--color-warn); }
+.live-stats .is-bad { color: var(--color-bad); }
+.live .live-verdict { min-height: 3.2rem; margin-top: 0.8rem; }
+.live-verdict + :is(.btn, .chip), .live-body > p:first-child + .live-toggle { margin-top: 0.6rem; }
+.live-verdict { overflow-wrap: anywhere; }
+.live-verdict + .live-slider { margin-top: 0.8rem; }
+.live-toggle + .btn { display: flex; margin-top: 0.5rem; }
+.live-verdict .live-tag { font-size: 0.95rem; padding: 0.25rem 0.6rem; line-height: 1.4; }
+.live-body > .live-toggle:has(+ .live-toggle) { margin-right: 0.5rem; }
+.live-body > .live-toggle + .live-toggle { margin-top: 0.5rem; }
+.live-toggle + .live-slider, .live-actions + :is(.live-toggle, .live-slider) { margin-top: 0.7rem; }
+.live-body > p:first-child + .live-slider { margin-top: 0.8rem; }

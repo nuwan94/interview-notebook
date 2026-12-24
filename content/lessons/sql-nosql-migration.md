@@ -6,7 +6,7 @@ summary: How to move data between a relational database and a NoSQL store withou
 tags: [Database, Migration, SQL, NoSQL, CDC, Outbox, Backfill, Zero downtime, Spring, DevOps]
 order: 99
 topic: Databases / Schema migrations
-updated: 2026-12-01
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,12 @@ Moving a system from a relational database to a NoSQL store, or back, is one of 
 - How do you switch over, and how do you go back if it goes wrong?
 - Why is a dual write dangerous?
 
-This lesson builds on [SQL vs NoSQL](lesson:sql-vs-nosql#choosing), [schema migrations with Flyway and Liquibase](lesson:flyway-liquibase#safe) and [ACID and BASE](lesson:acid-base). The examples use a bank. Play the four scenes: the phases, keeping the stores in sync, checking the data, and the cut-over.
+This lesson builds on [SQL vs NoSQL](lesson:sql-vs-nosql#choosing), [schema migrations with Flyway and Liquibase](lesson:flyway-liquibase#safe) and [ACID and BASE](lesson:acid-base). The examples use a bank.
+
+The hard part is keeping two stores the same while you move. Try to break the obvious way:
 
 ```demo
-name: sql-nosql-migration-walk
+name: dual-write
 ```
 
 > **One sentence to remember:** *Run the old and the new store side by side, check that they match, move reads and then writes in small steps, and keep a way back until you are sure.*
@@ -187,6 +189,10 @@ Reads are safer to move than writes, because a wrong read can be undone by readi
 2. **A small percentage.** A feature flag sends 1 percent of reads, or one internal tenant, to the new store. Watch errors, latency and mismatches.
 3. **Grow.** 5, 25, 50, 100 percent, with a pause at each step. Roll back at once if a metric turns bad.
 4. **Keep the fallback.** For a while, if the new store fails or is slow, the application can read from the old one.
+
+```demo
+name: shift-reads
+```
 
 Watch these numbers: mismatch rate, error rate, latency (p95 and p99), the lag of the sync, and the load on both stores.
 

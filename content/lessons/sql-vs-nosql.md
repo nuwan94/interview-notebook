@@ -6,7 +6,7 @@ summary: Relational databases versus the NoSQL families (key-value, document, wi
 tags: [Database, SQL, NoSQL, Modelling, Scaling, Spring]
 order: 23
 topic: Databases / Fundamentals
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ A good answer also admits that most systems start with a relational database.
 
 This lesson builds on [ACID and BASE](lesson:acid-base) (what transactions guarantee) and [distributed systems fundamentals](lesson:distributed-systems) (sharding, replication and CAP).
 
-The animation has three scenes: the data model, scaling, and choosing a store.
+The way you read the data decides which model fits. Try three questions on both:
 
 ```demo
-name: sqlnosql-walk
+name: ask-the-store
 ```
 
 > **One sentence to remember:** *SQL stores data by its relationships so you can ask any question later, and NoSQL stores data the way you read it so it scales more easily.*
@@ -147,6 +147,10 @@ There are four steps, from simplest to hardest:
 2. **Add read replicas.** Replicas are copies that serve reads and can take over if the main server fails. They lag a little behind the main server, which is called replication lag ([replication](lesson:distributed-systems#replication)).
 3. **Partition on one node.** You split a huge table by range or by hash, so it is easier to manage.
 4. **Shard.** You split the data across several machines by a **shard key** ([sharding](lesson:distributed-systems#sharding), [consistent hashing](lesson:distributed-systems#consistent-hashing)). This scales writes and data size. The costs are that joins and transactions across shards become hard, moving data between shards (rebalancing) is work, and a poor key creates hot spots.
+
+```demo
+name: shard-key
+```
 
 Relational databases *can* shard, using Vitess for MySQL, Citus for PostgreSQL, or sharding in the application. But sharding is added on top. NoSQL stores shard natively, because their model makes it easy: data is read by key, and there are no joins across items.
 

@@ -6,7 +6,7 @@ summary: What ACID guarantees and how databases implement it (write-ahead log, l
 tags: [Database, Transactions, ACID, BASE, Isolation, Spring]
 order: 25
 topic: Databases / Consistency and caching
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ The first half of the lesson covers ACID: the guarantees a database on one serve
 
 Related lessons: [distributed systems fundamentals](lesson:distributed-systems) (CAP and consistency models), the [Saga pattern](lesson:saga) (what to use when ACID cannot span several services) and [Java concurrency](lesson:java-concurrency) (the same ideas as locks and atomic variables). The examples use bank accounts.
 
-The animation has four scenes: atomicity and durability, the lost update, write skew, and BASE.
+Start with the problem that isolation solves. Let both cashiers read before either one saves:
 
 ```demo
-name: acid-walk
+name: two-cashiers
 ```
 
 > **One sentence to remember:** *ACID makes a transaction all or nothing, safe and permanent, while BASE stays available and lets copies agree later.*
@@ -66,6 +66,10 @@ Databases implement it in two ways:
 - **MVCC** never overwrites committed data in place (explained below).
 
 On top of that, crash recovery uses the **write-ahead log**. Atomicity is about *failure*, not about transactions running at the same time.
+
+```demo
+name: pull-the-plug
+```
 
 ### Consistency {#consistency}
 
@@ -127,7 +131,7 @@ These problems can appear when transactions run at the same time and their steps
 | **Non-repeatable read** | A transaction reads the same row twice and gets different values, because another transaction committed a change in between. |
 | **Phantom read** | A transaction runs the same query twice and gets a different **set of rows**, because another transaction inserted or deleted matching rows. |
 | **Lost update** | Two transactions read a value and both write a new value based on it, so one overwrites the other. |
-| **Write skew** | Two transactions read the same data, each updates a **different** row based on it, and together they break a rule. The joint account in the demo is an example. |
+| **Write skew** | Two transactions read the same data, each updates a **different** row based on it, and together they break a rule. For example, two accounts must hold at least 100 together. Two withdrawals each check the total, and each empties a different account. |
 
 ### The four standard levels {#four-levels}
 
@@ -281,6 +285,12 @@ They are two ends of a range, not two separate camps:
 - A relational database with asynchronous read replicas is already BASE for reads.
 
 ### Living with BASE {#living}
+
+Copies that keep answering will disagree for a while. See it happen:
+
+```demo
+name: late-copies
+```
 
 Eventual consistency is safe only if the design plans for it:
 
