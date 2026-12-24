@@ -6,7 +6,7 @@ summary: Authentication vs authorization, 401 vs 403, and a comparison of the ma
 tags: [Security, Authentication, Authorization, OAuth, OIDC, JWT]
 order: 28
 topic: Security / Foundations
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -14,10 +14,10 @@ This is the map for the security lessons that follow. Interviewers often start w
 
 This lesson gives the words and the comparison. Each major method has its own lesson: OAuth 2.0, OpenID Connect and JWT. The building blocks (hashes, signatures, TLS) are in the [cryptography lesson](lesson:cryptography).
 
-Play the three scenes: who you are and what you may do, a server session, and a signed token.
+Start with the difference that interviewers ask about most. Answer five requests as the server:
 
 ```demo
-name: auth-walk
+name: door-check
 ```
 
 > **One sentence to remember:** *Authentication proves who you are, authorization decides what you may do, and after login every request carries a short-lived proof.*
@@ -95,6 +95,12 @@ This comparison comes up in most interviews.
 | Size | A small id. | Larger, and it grows with the claims. |
 | Browser risk | CSRF, because cookies are sent automatically. | XSS, if the token sits in `localStorage`. |
 | Across domains and services | Awkward. | Natural, for microservices and mobile. |
+
+The biggest difference shows up when you want to end a login early:
+
+```demo
+name: log-out
+```
 
 Neither is "better".
 

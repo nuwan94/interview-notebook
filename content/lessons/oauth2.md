@@ -6,7 +6,7 @@ summary: What OAuth 2.0 is and is not, its four roles, the authorization code fl
 tags: [Security, OAuth, Authorization, Tokens, PKCE]
 order: 29
 topic: Security / OAuth and tokens
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ OAuth 2.0 is the standard behind "let this app use my data". It is also behind m
 
 This lesson builds on the [authentication and authorization overview](lesson:authn-authz) and the [cryptography basics](lesson:cryptography). Login on top of OAuth is the [OpenID Connect lesson](lesson:oidc). The token format is the [JWT lesson](lesson:jwt).
 
-Play the three flows: authorization code with PKCE, client credentials, and refresh tokens.
+See what an app can do with your password, and what it can do with a token:
 
 ```demo
-name: oauth-walk
+name: give-access
 ```
 
 > **One sentence to remember:** *OAuth 2.0 gives an app a limited, revocable access token for an API, with the user's consent and without the user's password.*
@@ -91,6 +91,10 @@ sequenceDiagram
 Why are there two steps and a code? URLs in the browser (the front channel) can leak. So the token is never put in the redirect. The client exchanges the code over a direct, TLS-protected call (the back channel).
 
 **PKCE** (Proof Key for Code Exchange, pronounced "pixie", RFC 7636) stops a stolen authorization code from being used. Only the party that holds the original verifier can finish the exchange. It was made for mobile apps. It is now recommended for **all** clients, and it is required in OAuth 2.1.
+
+```demo
+name: steal-the-code
+```
 
 ### Client credentials {#client-credentials}
 

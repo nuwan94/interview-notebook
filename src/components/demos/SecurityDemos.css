@@ -1,0 +1,46 @@
+/* hands-on demos of the security lessons: AuthDemos, CryptoDemos, TokenDemos */
+.sc-request { display: grid; gap: 0.3rem; margin: 0.8rem 0; padding: 0.8rem; border: 2px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.sc-request code { padding: 0; border: 0; background: none; font-size: 1.15rem; font-weight: 700; overflow-wrap: anywhere; }
+.sc-turn { min-height: 7rem; }
+.sc-turn .btn { min-height: 2.75rem; margin-top: 0.7rem; }
+.sc-over { display: grid; place-content: center; justify-items: center; gap: 0.7rem; min-height: 17rem; text-align: center; }
+.sc-over strong { font-size: 2rem; }
+
+.sc-hour { position: relative; height: 4.4rem; margin-top: 0.8rem; border-radius: 6px; background: linear-gradient(var(--color-paper), var(--color-paper)) bottom / 100% 2.4rem no-repeat; }
+.sc-hour i { position: absolute; bottom: 0; height: 2.4rem; background: var(--color-bad); transition: width 0.3s ease; }
+.sc-hour span { position: absolute; bottom: 0; height: 4.2rem; padding-left: 0.3rem; border-left: 2px solid var(--color-ink); font-size: 0.8rem; line-height: 1.2; }
+.sc-axis { display: flex; justify-content: space-between; margin: 0.2rem 0 0.6rem; font-size: 0.8rem; color: var(--color-soft); }
+
+.sc-people { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0.8rem 0; }
+.sc-people > div { display: flex; flex-direction: column; gap: 0.4rem; padding: 0.7rem; border: 2px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.sc-people span { min-height: 2.4rem; color: var(--color-soft); font-size: 0.85rem; line-height: 1.3; }
+.sc-people .is-yes { color: var(--color-pen); font-weight: 700; }
+.sc-people .is-eve .is-yes { color: var(--color-bad); }
+.sc-people > .is-open { border-color: var(--color-pen); background: var(--color-pen-soft); }
+.sc-people .btn { min-height: 2.75rem; padding-inline: 0.3rem; font-size: 0.85rem; }
+.live .sc-provider { padding: 0.7rem; border: 2px dashed var(--color-soft); border-radius: 10px; }
+.live .sc-provider.is-open { border: 2px solid var(--color-pen); background: var(--color-pen-soft); }
+
+.sc-input { width: 100%; min-height: 2.9rem; margin: 0.7rem 0; padding: 0 0.8rem; border: 2px solid var(--color-soft); border-radius: 10px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 1.1rem; }
+.live .sc-hex { display: grid; grid-template-columns: repeat(16, minmax(0, 1fr)); gap: 2px; font-family: var(--font-mono); font-size: clamp(0.65rem, 3.2cqi, 0.95rem); text-align: center; }
+.sc-hex span { padding: 0.2rem 0; border-radius: 3px; background: var(--color-warn-soft); color: var(--color-warn); }
+.sc-hex .is-same { background: var(--color-rule); color: var(--color-ink); }
+
+.live .sc-token { min-height: 6rem; font-family: var(--font-mono); font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
+.sc-token .is-head { color: var(--color-warn); }
+.sc-token .is-body { color: var(--color-bad); }
+.sc-token .is-sign { color: var(--color-pen); }
+.live .sc-parts code { padding: 0; border: 0; background: none; font-size: 0.82rem; overflow-wrap: anywhere; }
+
+.demo.live .sc-list { margin: 0.6rem 0; }
+.demo.live .sc-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.6rem; margin: 0; padding: 0.55rem 0; border-top: 1px solid var(--color-rule); line-height: 1.3; }
+.sc-list .live-tag { flex: none; }
+.live .sc-facts { display: grid; gap: 0.6rem; min-height: 11rem; align-content: start; margin: 0.8rem 0 0; }
+.sc-facts dt { font-size: 0.8rem; color: var(--color-soft); }
+.sc-facts dd { margin: 0; }
+.sc-facts code { padding: 0; border: 0; background: none; font-size: 0.88rem; font-weight: 700; overflow-wrap: anywhere; }
+.sc-facts .is-ok { color: var(--color-ok); }
+.sc-facts .is-bad { color: var(--color-bad); }
+
+@container (max-width: 26rem) { .live .sc-hex { grid-template-columns: repeat(8, minmax(0, 1fr)); font-size: 0.9rem; } .sc-people { gap: 0.4rem; } .sc-people > div { padding: 0.5rem; } }
+@media (prefers-reduced-motion: reduce) { .sc-hour i { transition: none; } }

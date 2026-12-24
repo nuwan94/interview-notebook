@@ -6,7 +6,7 @@ summary: How encryption works and when to use which kind: symmetric and asymmetr
 tags: [Security, Cryptography, Encryption, TLS]
 order: 27
 topic: Security / Foundations
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ The authentication lessons (OAuth 2.0, OpenID Connect, JWT) all build on these i
 
 The examples use the usual names. **Alice** and **Bob** want to talk. **Eve** listens to the network. **Mallory** changes messages on the way.
 
-The animation has four scenes: symmetric encryption, asymmetric encryption, a digital signature, and hybrid encryption as TLS uses it.
+The key you choose decides who can read a message and who could have written it:
 
 ```demo
-name: crypto-walk
+name: who-can-open
 ```
 
 > **One sentence to remember:** *Encrypt data with a symmetric key, share that key or prove identity with a key pair, hash passwords slowly, and never invent your own crypto.*
@@ -208,6 +208,10 @@ A cryptographic hash has these properties:
 - **Collision resistance:** you cannot find *any* two inputs with the same digest.
 - **Avalanche effect:** changing one bit of the input changes about half the bits of the output.
 
+```demo
+name: one-letter
+```
+
 Use **SHA-256**, **SHA-3** or SHA-512. **MD5 and SHA-1 are broken** for collision resistance: people have produced real collisions. Do not use them for security.
 
 Hashing is **not encryption**. There is no key and no way back.
@@ -230,6 +234,10 @@ A plain `SHA-256(password)` is **not** safe storage, for two reasons:
 
 - Hashes are very fast, so an attacker with a stolen table can try billions of guesses per second.
 - The same password always gives the same hash, so attackers can use **rainbow tables** (huge lists of passwords with their hashes, computed in advance).
+
+```demo
+name: crack-it
+```
 
 A password hash needs:
 

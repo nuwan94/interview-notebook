@@ -6,7 +6,7 @@ summary: How OpenID Connect adds identity to OAuth 2.0: the ID token, claims and
 tags: [Security, OIDC, OpenID Connect, SSO, Authentication, JWT]
 order: 30
 topic: Security / OAuth and tokens
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Interviewers ask questions like these:
 
 This lesson builds on the [overview](lesson:authn-authz). It uses the signed tokens from the [JWT lesson](lesson:jwt).
 
-Play the three scenes: the login flow, ID token vs access token, and single sign-on.
+Why is an access token not enough for a login? Try to enter a bank with a token from a game:
 
 ```demo
-name: oidc-walk
+name: wrong-app-token
 ```
 
 > **One sentence to remember:** *OIDC is the OAuth code flow plus the `openid` scope, and it returns an ID token that says who logged in.*
@@ -145,6 +145,10 @@ A client is set up with only the **issuer URL** and discovers the rest. Key rota
 ### Single sign-on and logout {#sso}
 
 The provider keeps its own login session, which is a cookie at the provider. When a second app sends the user there, the provider finds the session and sends the user straight back with a code. There is no password prompt. That is **SSO**. Each app still builds its own local session from its ID token.
+
+```demo
+name: one-login
+```
 
 **Logout** has layers:
 

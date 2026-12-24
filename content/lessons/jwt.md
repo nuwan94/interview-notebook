@@ -6,7 +6,7 @@ summary: What a JSON Web Token is, its three parts and claims, signed (JWS) vs e
 tags: [Security, JWT, Tokens, Signatures, Authentication]
 order: 31
 topic: Security / OAuth and tokens
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ JWT (pronounced "jot") is the token format behind most modern API security. OAut
 
 This lesson builds on [signatures and HMAC](lesson:cryptography#signatures) and on the [sessions vs tokens comparison](lesson:authn-authz#session-vs-token). It is also the token format of [OAuth 2.0](lesson:oauth2#validate) and of the [OIDC ID token](lesson:oidc#id-token).
 
-Play the three scenes: issue and verify, tampering attacks, and HS256 vs RS256.
+Everything depends on the signature and on how the server checks it. Try to get around both:
 
 ```demo
-name: jwt-walk
+name: forge-token
 ```
 
 > **One sentence to remember:** *Anyone can read a JWT, only the key holder can sign it, and the receiver must check it with the algorithm and key it chose itself.*
@@ -97,7 +97,7 @@ Try it in the lab: [Issuing and verifying a JWT](lab:jwt-sign-verify).
 - With **HS256**, every verifier holds the secret, so every verifier can **forge** tokens. If one service leaks the secret, all of them are compromised. The secret must be long and random, at least 256 bits. Otherwise it can be guessed offline.
 - With **RS256** or **ES256**, only the issuer holds the private key. Verifiers use a public key from the issuer's **JWKS** endpoint.
 
-That is why identity providers use asymmetric algorithms, as the third demo scene shows. See [HMAC vs signatures](lesson:cryptography#hmac).
+That is why identity providers use asymmetric algorithms. See [HMAC vs signatures](lesson:cryptography#hmac).
 
 ### Key ids and rotation {#kid}
 
@@ -132,6 +132,12 @@ flowchart TD
   style C fill:#fdeccd,stroke:#a65b0a
   style E fill:#fdeccd,stroke:#a65b0a
   style F fill:#fdeccd,stroke:#a65b0a
+```
+
+Each check stops a different bad token:
+
+```demo
+name: bad-tokens
 ```
 
 Follow these rules:
