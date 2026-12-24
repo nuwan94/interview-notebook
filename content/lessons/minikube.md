@@ -6,7 +6,7 @@ summary: What minikube is and how it runs a local Kubernetes cluster: drivers, p
 tags: [minikube, Kubernetes, Local development, Addons, Ingress, Drivers]
 order: 46
 topic: Containers / Kubernetes
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ Interviews ask questions like these:
 - How do you use an image you built on your laptop?
 - How is minikube different from kind?
 
-This lesson builds on [Kubernetes](lesson:kubernetes) and [Docker](lesson:docker). Its companion lesson is [kind](lesson:kind). The animation has three scenes: starting a cluster, reaching your applications, and images and addons.
+This lesson builds on [Kubernetes](lesson:kubernetes) and [Docker](lesson:docker). Its companion lesson is [kind](lesson:kind). The cluster starts with one command. Reaching your app is the harder part:
 
 ```demo
-name: minikube-walk
+name: no-way-in
 ```
 
 > **One sentence to remember:** *minikube runs a real Kubernetes cluster on your laptop and adds one-command extras for learning and development.*

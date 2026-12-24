@@ -6,7 +6,7 @@ summary: What Dev Containers are and how devcontainer.json works: images, Featur
 tags: [Dev Containers, Docker, VS Code, Codespaces, Developer experience, Spring Boot]
 order: 44
 topic: Containers / Docker
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Interviewers ask questions like these:
 - How do you add a database?
 - What are the security risks?
 
-This lesson builds on [Docker](lesson:docker) and [Docker Compose](lesson:docker-compose). Play the three scenes: reopening in a container, the configuration and lifecycle, and services, prebuilds and security.
+This lesson builds on [Docker](lesson:docker) and [Docker Compose](lesson:docker-compose). This is the problem that it solves:
 
 ```demo
-name: devcontainer-walk
+name: on-my-machine
 ```
 
 > **One sentence to remember:** *A dev container runs your editor's tools inside a container that `devcontainer.json` describes, so the whole team shares one environment and fixes a broken one by rebuilding it.*
@@ -146,6 +146,10 @@ A **Template** is a starting `.devcontainer` folder, such as "Java" or "Java and
 | `postAttachCommand` | Every time the editor attaches. | Print instructions. |
 
 A command can be a string, an array, or an object of named commands that run in parallel. Keep commands **idempotent**, which means running them twice does no harm, and keep them quick. Slow work belongs in a prebuild.
+
+```demo
+name: when-to-run-it
+```
 
 ## Adding a database: dev containers with Docker Compose {#compose}
 

@@ -6,7 +6,7 @@ summary: What kind is and how it runs Kubernetes nodes as Docker containers: cre
 tags: [kind, Kubernetes, Docker, Local development, CI, Testing]
 order: 47
 topic: Containers / Kubernetes
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Interviews ask questions like these:
 - How do you reach a service in it?
 - What is it not good for?
 
-This lesson assumes you know [Docker](lesson:docker) and [Kubernetes](lesson:kubernetes). Its sibling lesson is [minikube](lesson:minikube). The animation has three scenes: a cluster made of containers, images and access, and testing in CI.
+This lesson assumes you know [Docker](lesson:docker) and [Kubernetes](lesson:kubernetes). Its sibling lesson is [minikube](lesson:minikube). Nearly everybody meets this error on the first day:
 
 ```demo
-name: kind-walk
+name: image-is-missing
 ```
 
 > **One sentence to remember:** *kind runs each Kubernetes node as a Docker container, so you can create and throw away a real cluster in a minute.*

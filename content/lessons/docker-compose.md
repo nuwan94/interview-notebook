@@ -6,7 +6,7 @@ summary: How Docker Compose defines and runs a multi-container application: serv
 tags: [Docker, Compose, Containers, Local development, Spring Boot, Testcontainers]
 order: 43
 topic: Containers / Docker
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ Interviewers ask questions like these:
 - How do you handle secrets and settings for each environment?
 - When is Compose not enough?
 
-This lesson builds on [Docker](lesson:docker) and leads towards [Kubernetes](lesson:kubernetes). Play the two scenes: what `up` creates, and the development workflow.
+This lesson builds on [Docker](lesson:docker) and leads towards [Kubernetes](lesson:kubernetes). The first surprise for most people is the start order:
 
 ```demo
-name: compose-walk
+name: started-not-ready
 ```
 
 > **One sentence to remember:** *Compose turns one YAML file into a private network, named volumes and containers that find each other by service name, which is great for local work and not an orchestrator for production clusters.*
@@ -97,6 +97,10 @@ The command is **`docker compose`**. This is Compose V2, a plugin of the Docker 
 4. It creates and starts the containers in **dependency order**. It shows their logs, or returns at once with `-d`.
 
 Every service can reach the others by its **service name**, through Docker's built-in DNS. So the app connects to `db:5432`. Inside a container, `localhost` means that container itself. Only the ports under `ports:` are published to your machine. `expose:` only documents a port for other containers.
+
+```demo
+name: find-the-database
+```
 
 ```bash
 docker compose up -d --build        # create and start in the background, rebuilding changed images

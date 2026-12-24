@@ -6,7 +6,7 @@ summary: What OpenShift adds to Kubernetes (projects, routes, Source-to-Image bu
 tags: [OpenShift, Kubernetes, Containers, Routes, SCC, Operators, S2I, GitOps]
 order: 48
 topic: Containers / Kubernetes
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -17,10 +17,10 @@ Banks and other regulated companies often run **Red Hat OpenShift** instead of p
 - Why does my image fail with a permission error?
 - What is an Operator?
 
-This lesson assumes you know the basics from [Docker](lesson:docker) and [Kubernetes](lesson:kubernetes). Everything you learned there still applies. The animation has five scenes: the platform layers, a build and deploy, routes and the router, security constraints, and operators with delivery.
+This lesson assumes you know the basics from [Docker](lesson:docker) and [Kubernetes](lesson:kubernetes). Everything you learned there still applies. One difference surprises almost every team:
 
 ```demo
-name: openshift-walk
+name: not-as-root
 ```
 
 > **One sentence to remember:** *OpenShift is Kubernetes with security on by default and the extra parts a company needs already built in.*

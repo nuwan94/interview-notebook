@@ -6,7 +6,7 @@ summary: The Kubernetes architecture and core objects (Pod, Deployment, Service,
 tags: [Kubernetes, Containers, DevOps]
 order: 45
 topic: Containers / Kubernetes
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -17,10 +17,10 @@ After "what is a container?" ([Docker](lesson:docker)), the next question is "ho
 - set probes and resources correctly,
 - debug a `CrashLoopBackOff`.
 
-The service side is in [Spring Boot](lesson:spring-boot), [observability](lesson:spring-observability) (probes and metrics) and [Spring Cloud](lesson:spring-cloud), which Kubernetes partly replaces. Play the five scenes: objects, rolling update, probes and shutdown, resources and scaling, and configuration.
+The service side is in [Spring Boot](lesson:spring-boot), [observability](lesson:spring-observability) (probes and metrics) and [Spring Cloud](lesson:spring-cloud), which Kubernetes partly replaces. The main idea of Kubernetes fits into one small game:
 
 ```demo
-name: kubernetes-walk
+name: keep-them-alive
 ```
 
 > **One sentence to remember:** *You describe the state you want in YAML, and Kubernetes keeps comparing it with reality and fixing the difference, so give every app probes, resource limits and a graceful shutdown.*
@@ -165,6 +165,10 @@ Shutdown goes like this. Kubernetes removes the pod from the endpoints and sends
 Try it in the lab: [Probes: restart, remove from traffic, or wait](lab:k8s-probes). The [probes and pod lifecycle lesson](lesson:kubernetes-probes) goes through every setting, rollouts, tuning and failure modes in detail.
 
 ## Resources and scaling {#resources}
+
+```demo
+name: ask-for-room
+```
 
 - **Requests** are what the scheduler reserves. **Limits** are the ceiling. A container above its **CPU** limit is **throttled**. A container above its **memory** limit is **OOMKilled** (exit 137).
 - The QoS classes are **Guaranteed** (requests equal limits), **Burstable**, and **BestEffort** (no requests or limits). BestEffort pods are evicted first when the node is short of resources.

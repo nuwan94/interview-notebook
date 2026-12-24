@@ -6,14 +6,14 @@ summary: What a container really is, image layers and caching, writing a good Do
 tags: [Docker, Containers, DevOps]
 order: 42
 topic: Containers / Docker
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
-Almost every Java or Spring Boot service ships as a container image. So interviewers ask what an image is, how layers and caching work, how you would write a Dockerfile for a Spring Boot app, and what goes wrong with the JVM inside a container. The next lesson, [Kubernetes](lesson:kubernetes), runs these images at scale. The services themselves come from [Spring Boot](lesson:spring-boot) and the [microservice patterns](lesson:microservice-patterns). Play the four scenes: image layers and cache, image versus container, networking and Compose, and multi-stage builds.
+Almost every Java or Spring Boot service ships as a container image. So interviewers ask what an image is, how layers and caching work, how you would write a Dockerfile for a Spring Boot app, and what goes wrong with the JVM inside a container. The next lesson, [Kubernetes](lesson:kubernetes), runs these images at scale. The services themselves come from [Spring Boot](lesson:spring-boot) and the [microservice patterns](lesson:microservice-patterns). Start with a build that is slow for no good reason:
 
 ```demo
-name: docker-walk
+name: reorder-the-file
 ```
 
 > **One sentence to remember:** *An image is a read-only package of your app, and a container is a running copy of it, so build small images, order the Dockerfile for the cache, and keep data in volumes.*
@@ -171,6 +171,10 @@ The everyday commands are `docker compose up -d`, `docker compose logs -f app` a
 `depends_on` on its own only sets the start order. To wait until the database is ready, use `condition: service_healthy`, or make the app retry its connection. Compose is for local development and tests. Production uses an orchestrator such as [Kubernetes](lesson:kubernetes).
 
 ## The JVM in a container {#jvm}
+
+```demo
+name: room-for-the-rest
+```
 
 - Modern JVMs (Java 10 and later, and 8u191 and later) are **container-aware**. They read the memory and CPU limits of the cgroup and ignore the size of the host.
 - Set the heap as a **percentage**: `-XX:MaxRAMPercentage=75`. If the heap takes the whole limit, nothing is left for **non-heap memory**: metaspace, thread stacks, direct buffers and the code cache. Then the kernel kills the container. This is `OOMKilled`, exit code **137**.
