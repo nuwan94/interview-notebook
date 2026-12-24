@@ -6,16 +6,16 @@ summary: How identity and security work on AWS for Java and Spring Boot, IAM pri
 tags: [AWS, IAM, KMS, Secrets Manager, Cognito, Security, CloudTrail, GuardDuty, Encryption, Java, Spring Boot]
 order: 59
 topic: Cloud / AWS
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
 A bank checks security first on any cloud design, so interviews go deep. They ask what an IAM role is and why it replaces access keys. They ask how a request is evaluated when several policies apply, and what a service control policy does. They ask how a task or a pipeline gets permissions, how KMS envelope encryption works, and where secrets live and how they rotate. They ask how Cognito relates to OAuth and OIDC, and how you detect and respond to a problem.
 
-This lesson follows the [service map](lesson:aws-service-map#security). It builds on [cloud basics](lesson:cloud-basics#iam) and the [shared responsibility model](lesson:cloud-basics#responsibility). It links to [authentication and authorization](lesson:authn-authz) and [cryptography](lesson:cryptography). Play the four scenes: roles, envelope encryption, secrets, and detection.
+This lesson follows the [service map](lesson:aws-service-map#security). It builds on [cloud basics](lesson:cloud-basics#iam) and the [shared responsibility model](lesson:cloud-basics#responsibility). It links to [authentication and authorization](lesson:authn-authz) and [cryptography](lesson:cryptography). Every request to AWS gets a yes or a no. This is how:
 
 ```demo
-name: aws-security-walk
+name: one-no-wins
 ```
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
@@ -142,6 +142,10 @@ Other common guardrails deny leaving the organization, creating IAM users or acc
 
 ## AWS KMS {#kms}
 
+```demo
+name: open-the-envelope
+```
+
 **KMS** creates and controls encryption keys. Policy authorises every use, and CloudTrail logs it. The keys are protected in FIPS-validated hardware, and **the key material never leaves KMS**.
 
 - **Key types.**
@@ -150,7 +154,7 @@ Other common guardrails deny leaving the organization, creating IAM users or acc
   - **Customer managed**: you set the key policy, the rotation, tags and aliases, and you can disable the key or schedule its deletion.
   - Banks mostly use **customer managed keys** for data in scope, because they give control and an audit trail.
 - **Symmetric or asymmetric.** Symmetric keys (AES-256-GCM) cover encryption. Asymmetric keys (RSA, ECC) cover signing and key agreement, and the public key is available outside KMS.
-- **Envelope encryption** (the second scene). KMS encrypts a **data key**, and the data key encrypts the data. `Encrypt` and `Decrypt` handle only **4 KB**. So for larger data the application calls `GenerateDataKey`, encrypts locally with AES-GCM, **discards the plaintext key** and stores the **encrypted data key** beside the ciphertext. Most AWS services (S3, EBS, RDS, DynamoDB) do this for you. The **AWS Encryption SDK** does it for your own code ([cryptography](lesson:cryptography#hybrid)).
+- **Envelope encryption.** KMS encrypts a **data key**, and the data key encrypts the data. `Encrypt` and `Decrypt` handle only **4 KB**. So for larger data the application calls `GenerateDataKey`, encrypts locally with AES-GCM, **discards the plaintext key** and stores the **encrypted data key** beside the ciphertext. Most AWS services (S3, EBS, RDS, DynamoDB) do this for you. The **AWS Encryption SDK** does it for your own code ([cryptography](lesson:cryptography#hybrid)).
 - **Key policy.** Every key has a resource policy that is the **root of access**. A key policy that delegates to IAM (the default allows the account root) lets IAM policies grant use. Separate **key administrators** (who manage the key) from **key users** (who encrypt and decrypt). Deny use outside the organization.
 - **Grants** give temporary, narrow permission to use a key. AWS services use them on your behalf.
 - **Rotation.** Automatic **yearly rotation** of the key material keeps the same key ID and the old versions, so nothing has to be re-encrypted. Rotating by hand means a new key and an alias switch.
@@ -162,7 +166,7 @@ Other common guardrails deny leaving the organization, creating IAM users or acc
 
 ## Secrets {#secrets}
 
-- **Secrets Manager** stores a secret (a database credential, an API key, a certificate) encrypted with KMS. IAM and resource policies control access. It versions the secret and replicates it across regions. It **rotates it automatically** by calling a Lambda function (managed rotation exists for RDS and Aurora). The third scene shows this. It charges per secret and per API call.
+- **Secrets Manager** stores a secret (a database credential, an API key, a certificate) encrypted with KMS. IAM and resource policies control access. It versions the secret and replicates it across regions. It **rotates it automatically** by calling a Lambda function (managed rotation exists for RDS and Aurora). It charges per secret and per API call.
 - **Parameter Store** (in Systems Manager) holds configuration. `String` parameters are plain. `SecureString` parameters are KMS-encrypted. The standard tier is free and cheaper than Secrets Manager, but it has **no built-in rotation**.
 - **Rules.** Nothing secret in source control, images, environment files, logs or tickets. Applications read secrets at start-up (or periodically) with their role, and keep them in memory only.
 - **Avoid secrets where you can.** Use **IAM roles** instead of AWS keys. Use **IAM database authentication** (a 15 minute token) or RDS Proxy instead of a stored database password ([databases](lesson:aws-databases#connections)). Use OIDC federation instead of pipeline keys.
@@ -188,7 +192,7 @@ Other common guardrails deny leaving the organization, creating IAM users or acc
 
 ## Detection and response {#detection}
 
-Prevention sometimes fails. So record, check, alert and respond (the fourth scene):
+Prevention sometimes fails. So record, check, alert and respond:
 
 | Service | What it does |
 | --- | --- |

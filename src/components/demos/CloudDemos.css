@@ -1,0 +1,78 @@
+/* hands-on demos: CloudDemos, CloudDataDemos, TemplateDemos */
+.cu-zones { display: flex; gap: 0.6rem; margin: 0.8rem 0; }
+.cu-zones button { flex: 1; min-width: 0; display: grid; align-content: space-between; justify-items: center; min-height: 8.6rem; padding: 0.6rem 0.3rem; border: 2px solid var(--color-ok); border-radius: 12px; background: var(--color-ok-soft); color: var(--color-ink); font: inherit; cursor: pointer; }
+.cu-zones button:focus-visible, .cu-cols button:focus-visible, .cu-check:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+.cu-zones span { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px; }
+.cu-zones i { width: 1.1rem; height: 1.1rem; border-radius: 4px; background: var(--color-ok); }
+.cu-zones .is-off { border: 2px dashed var(--color-bad); background: var(--color-bad-soft); }
+.cu-zones .is-off i { background: none; box-shadow: inset 0 0 0 2px var(--color-bad); }
+.cu-load { display: flex; height: 9rem; margin: 0.9rem 0; border-bottom: 2px solid var(--color-ink); background: var(--color-paper); }
+.cu-load i { position: relative; flex: 1; min-width: 0; }
+.cu-load b, .cu-load u, .cu-load s { position: absolute; inset-inline: 0; bottom: 0; }
+.cu-load b { background: var(--color-pen-soft); }
+.cu-load u { background: var(--color-pen); }
+.cu-load s { background: var(--color-bad); }
+.cu-accounts { display: grid; grid-template-columns: 1fr 1fr; margin: 0.8rem 0; border: 2px solid var(--color-ink); border-radius: 12px; }
+.cu-accounts > div { padding: 0.5rem 0.7rem 0.7rem; border-radius: 10px; }
+.cu-accounts.is-split { gap: 0.6rem; border-color: transparent; }
+.cu-accounts.is-split > div { border: 2px solid var(--color-ink); }
+.cu-accounts span { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; margin-top: 0.3rem; }
+.cu-accounts i { height: 1.2rem; border-radius: 4px; background: var(--color-pen); }
+.cu-accounts .is-hit i { background: var(--color-bad); }
+.cu-app { margin: 0.8rem 0; }
+.cu-lb { padding: 0.5rem; border: 2px solid var(--color-pen); border-radius: 10px; font-weight: 700; text-align: center; }
+.cu-cols { display: flex; gap: 0.6rem; margin-top: 0.6rem; }
+.cu-cols > div { flex: 1; display: grid; gap: 0.5rem; padding: 0.5rem; border: 2px dashed var(--color-rule); border-radius: 12px; text-align: center; }
+.cu-cols button { min-height: 2.9rem; border: 2px solid var(--color-ok); border-radius: 8px; background: var(--color-ok-soft); color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.cu-cols .is-off { border: 2px dashed var(--color-bad); background: var(--color-bad-soft); }
+.cu-day { display: flex; gap: 2px; margin: 0.9rem 0; }
+.cu-day i { flex: 1; min-width: 0; display: flex; flex-direction: column-reverse; gap: 2px; }
+.cu-day b { height: 0.5rem; border-radius: 2px; }
+.cu-day .is-plan { background: var(--color-ok); }
+.cu-day .is-full { background: var(--color-warn); }
+.cu-day .is-idle { box-shadow: inset 0 0 0 1px var(--color-ok); }
+.cu-calls { display: grid; align-content: start; gap: 4px; min-height: 9.5rem; margin: 0.8rem 0; padding: 0.4rem; border-radius: 6px; background: var(--color-paper); }
+.cu-calls i { height: 0.5rem; border-radius: 3px; background: var(--color-ok); }
+.cu-calls .is-cold { background: var(--color-bad); }
+
+.cu-shelf { display: grid; gap: 0.6rem; margin: 0.8rem 0; }
+.cu-shelf > div { display: grid; grid-template-columns: 1fr auto; column-gap: 0.6rem; align-items: center; padding: 0.4rem 0.6rem; border: 2px solid transparent; border-radius: 10px; }
+.cu-shelf .is-best { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.cu-shelf small { grid-column: 1 / -1; }
+.cu-shelf span { display: flex; height: 1rem; border-radius: 4px; background: var(--color-paper); overflow: hidden; }
+.cu-shelf i { background: var(--color-pen); }
+.cu-shelf .is-read { background: var(--color-warn); }
+.cu-pays { display: grid; grid-template-columns: repeat(8, 1fr); gap: 6px; margin: 0.8rem 0; }
+.cu-pays i { aspect-ratio: 1; max-height: 2.6rem; border: 2px dashed var(--color-rule); border-radius: 6px; }
+.cu-pays .is-paid { border: 0; background: var(--color-ok); }
+.cu-pays .is-gone { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.cu-parts { position: relative; display: flex; gap: 6px; height: 8rem; margin: 0.9rem 0; border-bottom: 2px solid var(--color-ink); }
+.cu-parts i { position: relative; flex: 1; background: var(--color-paper); }
+.cu-parts b { position: absolute; inset: auto 0 0; background: var(--color-pen); }
+.cu-parts .is-bad { background: var(--color-bad); }
+.cu-parts span { position: absolute; inset-inline: 0; bottom: 50%; border-top: 3px dashed var(--color-warn); }
+.demo.live .cu-doors { width: 100%; margin: 0.8rem 0; border-collapse: separate; border-spacing: 4px; table-layout: fixed; font-size: 0.9rem; }
+.demo.live .cu-doors th { padding: 0.35rem 0.2rem; border: 0; background: none; color: var(--color-ink); text-align: left; vertical-align: middle; white-space: normal; overflow-wrap: anywhere; font-family: inherit; font-size: inherit; line-height: 1.3; }
+.demo.live .cu-doors td { padding: 0.35rem 0.2rem; border: 0; border-radius: 8px; background: var(--color-paper); text-align: center; vertical-align: middle; font-weight: 700; }
+.demo.live .cu-doors .is-ok { background: var(--color-ok-soft); color: var(--color-ok); }
+.demo.live .cu-doors .is-bad { background: var(--color-bad-soft); color: var(--color-bad); }
+.demo.live .cu-doors .is-gone { color: var(--color-bad); text-decoration: line-through; }
+.cu-check { width: 100%; min-height: 2.75rem; border: 2px solid var(--color-pen); border-radius: 8px; background: none; color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.cu-check[aria-pressed='true'] { background: var(--color-pen-soft); }
+.live .cu-label { margin: 0.9rem 0 0.2rem; font-size: 0.9rem; }
+.cu-gate { display: grid; align-content: center; gap: 0.2rem; min-height: 6.5rem; margin: 0.8rem 0; padding: 0.6rem 0.9rem; border: 3px solid var(--color-bad); border-radius: 12px; background: var(--color-bad-soft); }
+.cu-gate.is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.cu-gate b { font-size: 1.6rem; line-height: 1.2; }
+.cu-rules { display: grid; justify-items: start; gap: 0.4rem; }
+.cu-rules > * { margin-block: 0; }
+.cu-input { display: grid; gap: 0.2rem; margin: 0.8rem 0; font-size: 0.9rem; }
+.cu-input input { width: 100%; min-height: 2.75rem; padding: 0.4rem 0.6rem; border: 2px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 1rem; }
+.cu-three { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.8rem 0; text-align: center; }
+.cu-three > div { display: grid; align-content: space-between; min-height: 4.6rem; padding: 0.5rem 0.3rem; border: 2px solid var(--color-ok); border-radius: 10px; background: var(--color-ok-soft); }
+.cu-three .is-bad { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.cu-steps { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem; margin-bottom: 0.6rem; }
+.cu-steps .btn { justify-content: center; min-height: 2.9rem; }
+.cu-tables { display: flex; gap: 0.6rem; margin: 0.8rem 0; text-align: center; }
+.cu-tables > div { flex: 1; display: grid; padding: 0.6rem; border: 2px solid var(--color-ok); border-radius: 10px; background: var(--color-ok-soft); }
+.cu-tables .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.cu-tables .is-new { border: 2px dashed var(--color-pen); background: none; }

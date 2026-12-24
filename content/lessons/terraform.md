@@ -6,7 +6,7 @@ summary: Infrastructure as code with Terraform, declarative versus imperative, t
 tags: [Terraform, IaC, Infrastructure as code, OpenTofu, State, Modules, CI/CD, AWS, DevOps, Cloud]
 order: 96
 topic: Cloud / Infrastructure as code
-updated: 2026-11-28
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ A cloud interview often asks how you build the infrastructure, not only what it 
 - How do you run Terraform in a pipeline?
 - Where do secrets go?
 
-This lesson builds on [Cloud basics](lesson:cloud-basics#cloud-native), [the AWS service map](lesson:aws-service-map#bank) and [CI/CD fundamentals](lesson:cicd-fundamentals#stages). The examples use AWS and a bank. Play the four scenes: init, plan and apply, state and drift, modules and environments, and the pipeline.
+This lesson builds on [Cloud basics](lesson:cloud-basics#cloud-native), [the AWS service map](lesson:aws-service-map#bank) and [CI/CD fundamentals](lesson:cicd-fundamentals#stages). The examples use AWS and a bank. The plan is the part that saves you:
 
 ```demo
-name: terraform-walk
+name: read-the-plan
 ```
 
 > **One sentence to remember:** *You write the infrastructure you want, Terraform shows the plan, and only then does it change anything.*
@@ -69,7 +69,7 @@ The important distinction is **provisioning** (creating the servers, networks an
 
 ## The workflow: init, plan, apply {#workflow}
 
-Terraform has four main commands (the first scene):
+Terraform has four main commands:
 
 1. **`terraform init`** prepares the folder. It downloads the provider plugins and connects the backend (where the state is stored). Run it once, and again when a provider or module changes.
 2. **`terraform plan`** compares your code with the real infrastructure and shows the difference. It changes nothing.
@@ -93,7 +93,7 @@ Terraform will perform the following actions:
 
   # aws_db_instance.main must be replaced
 -/+ resource "aws_db_instance" "main" {
-      ~ engine_version = "15.4" -> "16.1" # forces replacement
+      ~ storage_encrypted = false -> true # forces replacement
     }
 
 Plan: 2 to add, 1 to change, 1 to destroy.
@@ -253,7 +253,11 @@ resource "aws_db_instance" "main" {
 
 ## State: the file that links code to reality {#state}
 
-Terraform keeps a **state file** (`terraform.tfstate`). It records which real resource belongs to each block in your code, with all of its attributes (the second scene).
+Terraform keeps a **state file** (`terraform.tfstate`). It records which real resource belongs to each block in your code, with all of its attributes.
+
+```demo
+name: somebody-clicked
+```
 
 Why it is needed:
 
@@ -316,7 +320,7 @@ The `moved` block is the safe way to rename. Without it, Terraform sees one reso
 
 ## Modules {#modules}
 
-A **module** is a folder of Terraform files used as one unit. It has **inputs** (variables) and **outputs**. The code you run directly is the **root module**. It calls other modules (the third scene).
+A **module** is a folder of Terraform files used as one unit. It has **inputs** (variables) and **outputs**. The code you run directly is the **root module**. It calls other modules.
 
 ```text
 infra/
@@ -394,7 +398,7 @@ The operator `~> 5.0` means "5.0 or newer, but below 6.0". `~> 5.31.0` means "5.
 
 ## Terraform in a pipeline {#pipeline}
 
-People should not run `terraform apply` for production from a laptop. A pipeline makes every change reviewed, logged and repeatable (the fourth scene, [CI/CD stages](lesson:cicd-fundamentals#stages)).
+People should not run `terraform apply` for production from a laptop. A pipeline makes every change reviewed, logged and repeatable ([CI/CD stages](lesson:cicd-fundamentals#stages)).
 
 **On a pull request:**
 
@@ -705,7 +709,7 @@ A backend with locking prevents this. The second run waits or fails until the fi
 
 Stop, and do not apply until you understand why.
 
-1. Read which attribute "forces replacement". It is often an engine version, a name, an availability zone or a storage setting.
+1. Read which attribute "forces replacement". It is often a name, the encryption setting, an availability zone or a storage setting.
 2. Check whether the provider can change it in place, with a different argument, or whether the change really needs a new database.
 3. If it does, plan a migration (a snapshot and restore, or a blue-green copy), not a plain apply.
 4. Protect against the mistake: `prevent_destroy`, the provider's deletion protection, and a policy that blocks destroys of data stores.

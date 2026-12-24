@@ -6,16 +6,16 @@ summary: How to store data on AWS and choose between object, block and file stor
 tags: [AWS, S3, EBS, EFS, Backup, Storage, Encryption, Lifecycle, Java]
 order: 56
 topic: Cloud / AWS
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
 Almost every system stores files, documents, disks or backups. AWS gives three kinds of storage for them. Interviews ask what the difference between object, block and file storage is. They ask how S3 works and why it is so durable, and how storage classes and lifecycle rules cut cost. They ask how you secure a bucket, how an upload can skip your API, what EBS and EFS are for, how backups are protected from deletion, and how a bank meets retention and audit rules.
 
-This lesson follows the [service map](lesson:aws-service-map#storage). Play the four scenes: a presigned upload, storage classes, securing a bucket, and disks, files and backup.
+This lesson follows the [service map](lesson:aws-service-map#storage). The cheapest storage is not always cheap:
 
 ```demo
-name: aws-storage-walk
+name: cheapest-shelf
 ```
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
@@ -66,7 +66,7 @@ If an application needs to **write into the middle of a file**, or needs a norma
 | **Glacier Flexible Retrieval** | Rare, minutes to hours. | Very low. | Archives. |
 | **Glacier Deep Archive** | Very rare, up to 12 hours. | The lowest. | Long-term retention of compliance data. |
 
-**Lifecycle rules** (the second scene) move or delete objects automatically, by age, prefix or tag. For example: Standard, then Standard-IA after 30 days, then Glacier after 90 days, then expire after the retention period.
+**Lifecycle rules** move or delete objects automatically, by age, prefix or tag. For example: Standard, then Standard-IA after 30 days, then Glacier after 90 days, then expire after the retention period.
 
 Rules can also **abort incomplete multipart uploads** and **expire old versions**. These are two common hidden costs.
 
@@ -74,7 +74,11 @@ Mind the **minimum storage duration** and the **minimum object size** of the che
 
 ## Upload and download patterns {#patterns}
 
-- **Presigned URLs** (the first scene). The API creates a URL, signed with its own credentials, that allows exactly one operation (a `PUT` or a `GET`) for a short time. The client uses it directly against S3. So large files never pass through your servers.
+```demo
+name: bend-the-url
+```
+
+- **Presigned URLs.** The API creates a URL, signed with its own credentials, that allows exactly one operation (a `PUT` or a `GET`) for a short time. The client uses it directly against S3. So large files never pass through your servers.
   - Limit the lifetime to minutes.
   - Fix the object key and the content type on the server side. The signature is only as narrow as you make it.
   - Use **presigned POST** to add conditions such as a maximum size.
@@ -85,7 +89,7 @@ Mind the **minimum storage duration** and the **minimum object size** of the che
 
 ## Securing a bucket {#security}
 
-Add these layers, as in the third scene:
+Add these layers:
 
 1. **Block Public Access** on the account and on every bucket. This is the single most important control. **Disable ACLs** by setting object ownership to *bucket owner enforced*, so only policies grant access.
 2. **Policies.** IAM policies on roles, and a **bucket policy** on the bucket. Inside one account, access is allowed if either one allows it and nothing denies it. An explicit deny always wins. Give each application a role limited to its prefix. Use **access points** when there are many consumers.
@@ -103,7 +107,7 @@ The most common real incidents are a **public bucket**, an **over-broad role** a
 
 ## EBS {#ebs}
 
-**Elastic Block Store** provides network-attached disks for EC2 (the fourth scene):
+**Elastic Block Store** provides network-attached disks for EC2:
 
 - **Placement.** A volume lives in **one AZ** and attaches to an instance in that zone. If you choose, it lasts longer than the instance. It is replicated within its zone.
 - **Types.**
@@ -130,7 +134,7 @@ The most common real incidents are a **public bucket**, an **over-broad role** a
 
 ## AWS Backup {#backup}
 
-**AWS Backup** applies one policy to many services (EBS, EFS, RDS, DynamoDB, S3, EC2 and more). The last frame of the fourth scene shows it.
+**AWS Backup** applies one policy to many services (EBS, EFS, RDS, DynamoDB, S3, EC2 and more).
 
 - A **backup plan** sets the schedule, the retention (for example daily for 35 days and monthly for a year), and **copy rules** to another region and account. Resources are selected by **tags**, so a new tagged resource is protected automatically.
 - A **backup vault** stores the recovery points, encrypted with a KMS key. **Vault Lock** makes the vault **WORM**: nobody, including administrators, can delete the backups before their retention ends. That protects them from **ransomware and from a compromised account**. Keep the vault in a **separate account** to limit the blast radius further.

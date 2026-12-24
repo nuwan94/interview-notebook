@@ -6,7 +6,7 @@ summary: Azure infrastructure as code with ARM templates and Bicep, how Azure Re
 tags: [Azure, ARM, Bicep, IaC, Infrastructure as code, Deployment stacks, DevOps, Cloud, Java]
 order: 98
 topic: Cloud / Infrastructure as code
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ On Azure, the built-in way to create infrastructure from code is the **ARM templ
 - What is a deployment stack?
 - How is this different from CloudFormation and Terraform?
 
-This lesson builds on [CloudFormation](lesson:cloudformation#what), [Terraform](lesson:terraform#what) and [CI/CD fundamentals](lesson:cicd-fundamentals#stages). The examples use a bank. Play the four scenes: from Bicep to a deployment, the what-if preview, modes and scopes, and the pipeline.
+This lesson builds on [CloudFormation](lesson:cloudformation#what), [Terraform](lesson:terraform#what) and [CI/CD fundamentals](lesson:cicd-fundamentals#stages). The examples use a bank. One setting decides what happens to a resource that you forgot:
 
 ```demo
-name: azure-templates-walk
+name: not-in-the-file
 ```
 
 > **One sentence to remember:** *You write Bicep, Azure Resource Manager deploys it, and `what-if` shows the changes before they happen.*

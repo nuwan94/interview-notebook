@@ -6,16 +6,16 @@ summary: How traffic reaches and leaves a service on AWS, VPC with subnets, rout
 tags: [AWS, VPC, ALB, Route 53, CloudFront, API Gateway, Networking, Security group, Java, Spring Boot]
 order: 58
 topic: Cloud / AWS
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
 Networking is where cloud security, availability and cost meet. Interviewers like it because it shows whether you understand what happens to a request. They ask how a VPC is laid out and what makes a subnet public. They ask how a private service reaches the internet or S3, and how security groups differ from network ACLs. They ask what a load balancer does, how Route 53 and CloudFront fit in front, when to use API Gateway instead of a load balancer, and how a bank connects its data centre.
 
-This lesson follows the [service map](lesson:aws-service-map#networking) and builds on [cloud basics](lesson:cloud-basics#networking). Play the four scenes: the VPC, the path from user to container, private connections, and API Gateway.
+This lesson follows the [service map](lesson:aws-service-map#networking) and builds on [cloud basics](lesson:cloud-basics#networking). The most important work in a network is closing doors:
 
 ```demo
-name: aws-network-walk
+name: close-the-doors
 ```
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
@@ -42,6 +42,10 @@ A **VPC** (Virtual Private Cloud) is your isolated network inside one region. Yo
 - **The default VPC.** Every region has one, with public subnets. Do not use it for real workloads. Some banks delete it.
 
 ## Reaching the internet and AWS services {#egress}
+
+```demo
+name: the-nat-bill
+```
 
 - **Internet gateway (IGW).** A horizontally scaled gateway that connects the VPC to the internet. It carries inbound and outbound traffic for public addresses. It costs nothing by itself.
 - **NAT gateway.** It lets resources in private subnets **start** connections to the internet (a partner API, a package repository) and receive the replies. Nothing outside can start a connection to them.

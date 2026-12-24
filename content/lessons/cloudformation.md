@@ -6,7 +6,7 @@ summary: AWS infrastructure as code with CloudFormation, the template sections, 
 tags: [CloudFormation, IaC, Infrastructure as code, AWS, CDK, StackSets, DevOps, Cloud, Java]
 order: 97
 topic: Cloud / Infrastructure as code
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ An AWS interview often asks how you build the infrastructure, and CloudFormation
 - How do you deploy the same template to fifty accounts?
 - How is CloudFormation different from Terraform and CDK?
 
-This lesson builds on [Terraform](lesson:terraform#what), [the AWS service map](lesson:aws-service-map#operations) and [CI/CD fundamentals](lesson:cicd-fundamentals#stages). The examples use a bank. Play the four scenes: template to stack, a change set, rollback and drift, and many accounts at once.
+This lesson builds on [Terraform](lesson:terraform#what), [the AWS service map](lesson:aws-service-map#operations) and [CI/CD fundamentals](lesson:cicd-fundamentals#stages). The examples use a bank. Two short lines in a template decide if your data survives:
 
 ```demo
-name: cloudformation-walk
+name: keep-the-data
 ```
 
 > **One sentence to remember:** *A template describes the resources you want, AWS builds them as one stack, and a change set shows what an update will do before it happens.*
@@ -241,6 +241,10 @@ CloudFormation **rolls back automatically** when a change fails:
 A **`CreationPolicy`** with `cfn-signal` makes CloudFormation wait until an instance reports that its start-up script finished. Without it, CloudFormation only knows that the instance started, not that the application works.
 
 ## Drift {#drift}
+
+```demo
+name: same-template-again
+```
 
 **Drift** is when the real resource no longer matches the template, because someone changed it in the console. CloudFormation can look for it. **Drift detection** compares the actual properties with the expected ones, and marks each resource `IN_SYNC` or `MODIFIED`, and the stack `DRIFTED` or `IN_SYNC`.
 

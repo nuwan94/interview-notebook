@@ -6,7 +6,7 @@ summary: What cloud computing is and why teams use it, IaaS, PaaS, FaaS and SaaS
 tags: [Cloud, AWS, Azure, GCP, IaaS, PaaS, High availability, Elasticity, Security]
 order: 53
 topic: Cloud / Basics
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ Interviewers ask questions like these:
 - How do you control cost?
 - Why is the cloud attractive, and what are its risks?
 
-The examples use **AWS** first, with the Azure and Google Cloud names beside it. Play the four scenes: service models, regions and zones, elasticity, and shared responsibility.
+The examples use **AWS** first, with the Azure and Google Cloud names beside it. The first idea to understand is the zone:
 
 ```demo
-name: cloud-walk
+name: lose-a-zone
 ```
 
 > **One sentence to remember:** *Rent capacity on demand through an API, spread it across zones, scale it with the load, give each identity the least privilege it needs, and remember that you secure what you put in the cloud.*
@@ -53,7 +53,7 @@ The costs are real too. The bills can surprise you. The security model is new. Y
 
 ## Service models {#models}
 
-The models differ in **how much the provider manages for you**. This is the first scene.
+The models differ in **how much the provider manages for you**.
 
 | Model | You manage | The provider manages | AWS example | Azure / GCP |
 | --- | --- | --- | --- | --- |
@@ -75,7 +75,7 @@ The rule of thumb is that **the higher up you go, the less you operate and the l
 
 ## Regions, zones and the edge {#regions}
 
-Geography decides latency, availability and your legal position. This is the second scene.
+Geography decides latency, availability and your legal position.
 
 - A **region** is a geographic area with several groups of data centres, for example `ap-southeast-1` (Singapore) or `ap-southeast-3` (Jakarta). Services and prices differ by region. **Your data stays in the region** you choose, unless you copy it.
 - An **availability zone (AZ)** is one or more separate data centres in a region. Each has its own power, cooling and network, and fast private links join them. Zones fail **independently**, so spreading across them survives the loss of one data centre.
@@ -112,15 +112,19 @@ Remove single points of failure, use **health checks**, and combine this with [r
 
 ## Elasticity and scaling {#elasticity}
 
+```demo
+name: follow-the-load
+```
+
 - **Vertical scaling (scale up)** means a bigger machine. It is simple, but it has a ceiling and needs a restart.
 - **Horizontal scaling (scale out)** means more machines behind a load balancer. It needs a **stateless** app, with session state in a shared store such as Redis and files in object storage. It has no practical ceiling.
-- **Auto scaling** means a group adds or removes instances by a **policy**. A policy can be target tracking at 70 percent CPU, a schedule (before the salary-day peak), or a queue length. This is the third scene. Set a minimum for availability. Set a maximum, so a bug cannot create a bill without limit.
+- **Auto scaling** means a group adds or removes instances by a **policy**. A policy can be target tracking at 70 percent CPU, a schedule (before the salary-day peak), or a queue length. Set a minimum for availability. Set a maximum, so a bug cannot create a bill without limit.
 - **Elasticity** is the *property* that capacity follows load. **Scalability** is the *ability* to handle more load. A system can scale and still not be elastic, for example when it needs a manual change.
 - Scale the **whole path**. A database is often the next bottleneck, so use read replicas, caching, or a database that scales (DynamoDB, Aurora).
 
 ## Shared responsibility {#responsibility}
 
-The provider and the customer split the security work. This is the fourth scene.
+The provider and the customer split the security work.
 
 | | Provider ("security **of** the cloud") | Customer ("security **in** the cloud") |
 | --- | --- | --- |

@@ -6,16 +6,16 @@ summary: How to choose and run databases on AWS for Java and Spring Boot, the pu
 tags: [AWS, RDS, Aurora, DynamoDB, ElastiCache, Database, Java, Spring Boot, High availability]
 order: 57
 topic: Cloud / AWS
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
 AWS does not offer one database. It offers a family of them, and each is built for one kind of data and one kind of question. Interviews ask how you choose between RDS, Aurora and DynamoDB. They ask what Multi-AZ and a read replica are, and how they differ. They ask how Aurora is built, how DynamoDB tables and indexes are designed, and how you protect a database from too many connections. They also ask how caching fits in, how you fail over and recover, and how a bank secures and audits it.
 
-This lesson follows the [service map](lesson:aws-service-map#databases) and builds on [SQL and NoSQL](lesson:sql-vs-nosql) and [ACID](lesson:acid-base). Play the four scenes: RDS high availability, Aurora, DynamoDB, and caching and connections.
+This lesson follows the [service map](lesson:aws-service-map#databases) and builds on [SQL and NoSQL](lesson:sql-vs-nosql) and [ACID](lesson:acid-base). Two copies of a database are not the same thing:
 
 ```demo
-name: aws-database-walk
+name: kill-the-primary
 ```
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
@@ -57,7 +57,7 @@ Do not use one database for everything. Do not use DynamoDB as a relational data
 RDS runs a standard engine for you. It handles provisioning, patching, backups, failover and monitoring. You keep the schema, the queries and the tuning.
 
 - **Instances and storage.** You choose an **instance class**: memory optimised `r`, general `m`, burstable `t`, or Graviton `g`. You also choose **storage**: gp3 by default, io2 for high IOPS, with **storage autoscaling**. You cannot log in to the host (except with RDS Custom).
-- **Multi-AZ** (the first scene). A **synchronous standby** in another zone. A write is acknowledged only after the standby has it, so a failure loses no committed data. On failure, RDS **promotes the standby and moves the DNS name of the endpoint**. This takes about one to two minutes.
+- **Multi-AZ.** A **synchronous standby** in another zone. A write is acknowledged only after the standby has it, so a failure loses no committed data. On failure, RDS **promotes the standby and moves the DNS name of the endpoint**. This takes about one to two minutes.
   - In the classic *Multi-AZ instance* mode, the standby cannot serve reads.
   - The newer **Multi-AZ DB cluster** has **two readable standbys** and faster failover.
 - **Read replicas.** **Asynchronous** copies that serve reads, to scale read traffic.
@@ -77,7 +77,7 @@ RDS runs a standard engine for you. It handles provisioning, patching, backups, 
 
 ## Amazon Aurora {#aurora}
 
-Aurora keeps the MySQL or PostgreSQL interface and replaces the storage layer (the second scene):
+Aurora keeps the MySQL or PostgreSQL interface and replaces the storage layer:
 
 - **Shared cluster storage.** One volume for each cluster, stored as **six copies across three zones**. It is made of 10 GB pieces, grows automatically up to 128 TiB, and heals itself. The compute instances do not own the data, so adding or replacing one is quick.
 - **Writer and readers.** One **writer** and up to **15 readers**, all on the same storage. Replica lag is typically in the **milliseconds**. A **cluster endpoint** always points to the writer. A **reader endpoint** load-balances over the readers.
@@ -89,7 +89,11 @@ Aurora keeps the MySQL or PostgreSQL interface and replaces the storage layer (t
 
 ## Amazon DynamoDB {#dynamodb}
 
-DynamoDB is a **serverless key-value and document store**. It gives single-digit millisecond reads and writes at any scale (the third scene). It is not a relational database in a new place. You **design the table around the questions you will ask**.
+```demo
+name: one-busy-partition
+```
+
+DynamoDB is a **serverless key-value and document store**. It gives single-digit millisecond reads and writes at any scale. It is not a relational database in a new place. You **design the table around the questions you will ask**.
 
 - **Keys.** A **partition key** is hashed to spread items over partitions. An optional **sort key** keeps the items that share a partition key in order, so you can query a range. Together they identify an item. Choose a partition key with **many distinct, evenly used values**.
 - **Items.** Up to **400 KB**, with flexible attributes. A `Query` reads one partition by key (and a sort key condition), and it is efficient. A `Scan` reads everything. Avoid it on production paths.
@@ -113,7 +117,7 @@ DynamoDB is a **serverless key-value and document store**. It gives single-digit
 
 ## ElastiCache and MemoryDB {#cache}
 
-In-memory stores answer in microseconds and take load off the database (the fourth scene). The [Redis caching lesson](lesson:redis-caching) covers the patterns and the Spring integration.
+In-memory stores answer in microseconds and take load off the database. The [Redis caching lesson](lesson:redis-caching) covers the patterns and the Spring integration.
 
 - **ElastiCache** runs **Redis OSS or Valkey** (with replication, automatic Multi-AZ failover and optional cluster mode for sharding), or **Memcached** (simple, multi-threaded, no persistence). The cache is a **copy**. The database stays the source of truth.
 - **Patterns.** **Cache-aside**: read the cache, and on a miss read the database and fill the cache. **Write-through.** **TTLs** with explicit invalidation. Decide how stale each entity may be.
@@ -127,7 +131,7 @@ In-memory stores answer in microseconds and take load off the database (the four
 
 ## Connections and Java {#connections}
 
-A database has a limited number of connections, and cloud workloads create many (the last scene):
+A database has a limited number of connections, and cloud workloads create many:
 
 - **Pool size.** Use **HikariCP** (the default in Spring Boot) with a **small pool**. A few dozen connections can serve thousands of requests. A pool of 20 for each instance, times 100 instances, is 2,000 connections, which can overwhelm a database. Size the pool from the `max_connections` of the database and the number of application instances.
 - **RDS Proxy.** A managed **connection pool** between the application and the database.

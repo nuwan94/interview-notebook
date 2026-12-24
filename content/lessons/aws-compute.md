@@ -6,16 +6,16 @@ summary: How to choose and run compute on AWS for Java and Spring Boot, EC2 inst
 tags: [AWS, EC2, Lambda, ECS, EKS, Fargate, Auto Scaling, Compute, Java]
 order: 55
 topic: Cloud / AWS
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
 Compute is where your code runs. AWS offers it at several levels of control. Interviews ask how you choose between EC2, containers and Lambda, and how an Auto Scaling group works. They ask how you release to a fleet, what a cold start is and what to do about it in Java, how ECS differs from EKS, what Fargate does, how a container gets AWS permissions, and how you cut the cost.
 
-This lesson follows the [service map](lesson:aws-service-map#compute). Play the three scenes: an EC2 fleet, a Lambda call, and ECS against EKS.
+This lesson follows the [service map](lesson:aws-service-map#compute). Start with a surprise that many Java teams meet:
 
 ```demo
-name: aws-compute-walk
+name: cold-and-warm
 ```
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
@@ -45,7 +45,7 @@ A good default for a new Spring Boot service is **a container on ECS Fargate or 
 
 ## EC2 {#ec2}
 
-EC2 gives you virtual machines. These are the parts to know (the first scene):
+EC2 gives you virtual machines. These are the parts to know:
 
 - **AMI.** The machine image with the OS and the software. Use **golden AMIs** that a pipeline builds (Packer or EC2 Image Builder). They already have the patches, the agents and your Java runtime, so every instance starts the same.
 - **Instance types.** A name such as `m7g.large` has four parts. The *family* is `m`. The *generation* is `7`. Extra letters show features: `g` is AWS Graviton (ARM), `i` is Intel and `a` is AMD. The *size* is `large`.
@@ -60,6 +60,10 @@ EC2 gives you virtual machines. These are the parts to know (the first scene):
 
 ### Purchasing options {#purchasing}
 
+```demo
+name: buy-the-mix
+```
+
 | Option | Price | Commitment | Use for |
 | --- | --- | --- | --- |
 | **On-Demand** | Full price, per second. | None. | Unpredictable or short workloads. |
@@ -71,7 +75,7 @@ A common mix is **Savings Plans for the baseline, On-Demand for the peak and Spo
 
 ## Auto Scaling groups {#auto-scaling}
 
-An **Auto Scaling group (ASG)** keeps a fleet of identical instances (the second and third scenes):
+An **Auto Scaling group (ASG)** keeps a fleet of identical instances:
 
 - **Launch template.** It defines what to launch: the AMI, the instance type (or several, with an allocation strategy), the IAM role, security groups, metadata options, user data and storage. Templates are **versioned**.
 - **Capacity.** You set `min`, `desired` and `max`. Put the group in subnets in **at least two AZs**. It balances across them and replaces an instance that fails.
@@ -89,7 +93,7 @@ An **Auto Scaling group (ASG)** keeps a fleet of identical instances (the second
 
 ## Lambda {#lambda}
 
-Lambda runs a function in response to an **event**. You manage no servers, and you pay for **requests and GB-seconds** (the second scene).
+Lambda runs a function in response to an **event**. You manage no servers, and you pay for **requests and GB-seconds**.
 
 - **Triggers.**
   - *Synchronous*: API Gateway, an ALB, or an SDK invoke.
@@ -124,7 +128,7 @@ A Java handler for an SQS trigger is in the coding questions below.
 
 ## ECS and Fargate {#ecs}
 
-**Amazon ECS** is the container orchestrator of AWS itself (the third scene):
+**Amazon ECS** is the container orchestrator of AWS itself:
 
 - **Task definition.** The blueprint of a task. It lists the container images, CPU and memory, ports, environment variables, **secrets** from Secrets Manager or Parameter Store, log settings, a health check, and **two roles**.
   - The **task execution role** lets ECS pull the image, read the secrets and write the logs.

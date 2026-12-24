@@ -6,16 +6,16 @@ summary: A guided map of AWS for a Java and Spring Boot developer, the global in
 tags: [AWS, Cloud, EC2, S3, Lambda, RDS, DynamoDB, IAM, VPC, SQS]
 order: 54
 topic: Cloud / AWS
-updated: 2026-11-30
+updated: 2026-12-24
 subnav: true
 ---
 
 AWS has more than two hundred services, and nobody knows all of them. Interviews test a **map**. You need to know about twenty-five services. For each one, know its category, the problem it solves, when to pick it over a look-alike, and how it combines with the others in a real system.
 
-This lesson is that map. Each category has a lesson of its own to follow: compute, storage, databases, networking, security, messaging and operations. Play the three scenes: a web application layer by layer, an event-driven flow, and an account structure.
+This lesson is that map. Each category has a lesson of its own to follow: compute, storage, databases, networking, security, messaging and operations. Before the services comes one decision: how many accounts?
 
 ```demo
-name: aws-walk
+name: blast-radius
 ```
 
 *The AWS service icons in the diagrams are the official AWS Architecture Icons, shown unmodified. This site is not affiliated with, endorsed by or sponsored by Amazon Web Services.*
@@ -144,7 +144,13 @@ The tables below add what each service is for, and its Azure and Google Cloud eq
 
 ## Putting it together: a web application {#webapp}
 
-The first scene shows the standard layered design for a Spring Boot service:
+Break this application, and see what each layer does:
+
+```demo
+name: switch-one-off
+```
+
+This is the standard layered design for a Spring Boot service:
 
 1. **Edge.** Route 53 resolves the name. CloudFront caches static content and sits in front of the API. **WAF** filters the requests.
 2. **Entry.** An **Application Load Balancer** in public subnets is the only public entry. It ends TLS with an **ACM** certificate and health-checks the targets.
@@ -156,7 +162,7 @@ The first scene shows the standard layered design for a Spring Boot service:
 
 ## Putting it together: an event-driven flow {#events}
 
-The second scene shows how messaging decouples services. The pattern fits payments and notifications.
+Messaging decouples services. The pattern fits payments and notifications.
 
 - A producer publishes an event to **SNS**, which **fans out** to one **SQS** queue for each consumer. A new consumer subscribes without any change to the producer.
 - A queue **buffers** a spike, so a slow consumer does not lose messages or slow down the producer. The consumer reads in batches and scales with the queue length. It can be a Spring Boot service with `@SqsListener`, or **Lambda**.
@@ -166,7 +172,7 @@ The second scene shows how messaging decouples services. The pattern fits paymen
 
 ## Accounts and Organizations {#accounts}
 
-The third scene shows why one account is not enough:
+One account is not enough, as the first demo shows:
 
 - An **AWS account** is the basic boundary for **permissions, billing and limits**. Separate accounts for production, non-production, logging and security tools limit the **blast radius** and make audits simpler.
 - **AWS Organizations** groups the accounts in **organisational units (OUs)**. It gives consolidated billing and **service control policies (SCPs)**. An SCP is a guardrail that sets the maximum permissions in an account, for example "only these regions" and "CloudTrail cannot be turned off". An SCP never grants anything. It only limits.
