@@ -1,0 +1,20 @@
+/* hands-on demos: TuningDemos */
+.demo.live .tn-cases { display: grid; gap: 0.6rem; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .tn-cases li { display: grid; gap: 0.35rem; margin: 0; padding: 0.55rem 0.7rem; border-left: 4px solid; border-radius: 6px; line-height: 1.4; }
+.demo.live .tn-cases li::before { content: none; }
+.demo.live .tn-cases .is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .tn-cases .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.tn-cases .live-choice { margin: 0; }
+.tn-plot { display: block; width: 100%; max-width: 34rem; margin: 0.7rem auto; border-radius: 8px; background: var(--color-paper); }
+.tn-plot polyline { fill: none; stroke: var(--color-pen); stroke-width: 2.5; stroke-linejoin: round; }
+.tn-plot .is-true { stroke: var(--color-soft); stroke-width: 1.5; stroke-dasharray: 5 4; }
+.tn-plot circle { fill: var(--color-warn); }
+.tn-shown { display: grid; gap: 5px; margin: 0.8rem 0; }
+.tn-shown button { min-height: 2.6rem; padding: 0.3rem 0.7rem; border: 2px solid var(--color-pen); border-radius: 8px; background: var(--color-pen-soft); color: var(--color-ink); font: inherit; line-height: 1.35; text-align: left; cursor: pointer; }
+.tn-shown button[aria-pressed='false'] { border: 2px dashed var(--color-soft); background: none; color: var(--color-soft); text-decoration: line-through; }
+.tn-shown button:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+.tn-bars { display: grid; gap: 0.6rem; margin: 0.8rem 0; }
+.tn-bars > div { display: grid; grid-template-columns: 1fr auto; align-items: baseline; gap: 2px 0.6rem; line-height: 1.35; }
+.tn-bars small { display: block; }
+.tn-bars i { grid-column: 1 / -1; height: 0.7rem; border-radius: 3px; background: var(--color-pen); }
+.tn-bars .is-ok { background: var(--color-ok); }

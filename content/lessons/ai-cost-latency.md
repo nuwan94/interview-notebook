@@ -208,6 +208,7 @@ Now it costs $6,900, and the first word comes after 3.6 seconds. The last line i
 - [Calling a model reliably](lesson:calling-models-reliably#caching): how the prompt cache and streaming work.
 - [Observability for LLM apps](lesson:llm-observability#cost): finding the expensive calls.
 - [Workflows and multi-agent systems](lesson:ai-workflows#router): routers and parallel calls.
+- [Prompting, RAG or fine-tuning?](lesson:fine-tuning): when an own small model pays off.
 - [Caching with Redis](lesson:redis-caching): expiry and invalidation in general.
 
 ## Cheat sheet {#cheatsheet}

@@ -233,6 +233,7 @@ An assistant helps the staff in branches with product rules: 40,000 pages, chang
 - [How LLMs work](lesson:llm-basics): tokens, the context window and why models invent facts.
 - [Tool use](lesson:tool-use): for live data, and for search as a tool.
 - [Memory and context management](lesson:context-memory): how much to send, and what to leave out.
+- [Prompting, RAG or fine-tuning?](lesson:fine-tuning): when search is the right remedy.
 - [Evals](lesson:evals): testing search and answers with real cases.
 - [Agents and the agent loop](lesson:agents): when one search is not enough.
 - [SQL and NoSQL](lesson:sql-vs-nosql): where the documents and their rights live.
