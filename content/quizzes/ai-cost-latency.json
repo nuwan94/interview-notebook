@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "The basics", "v": [
+    {"q":"An AI feature is too expensive. What comes first?","o":["Measure the parts of one answer","Switch to the smallest model","Shorten all answers","Turn off streaming"],"w":"Most guesses about the largest part are wrong."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"Which number compares two models fairly?","o":["Cost for each finished task","Price for a million tokens","Tokens for each second","Length of the prompt"],"w":"A cheap model that needs three attempts is not cheap."}
+  ]},
+  {"t": "Cost", "v": [
+    {"q":"Writing to the cache costs 1.25 times and reading 0.05 times the normal price. After how many reuses does it pay off?","o":["One","Five","Ten","Never"],"w":"0.25 more once, 0.95 less at each reuse."}
+  ]},
+  {"t": "Cost", "v": [
+    {"q":"Which change has no risk for the quality of answers?","o":["Using the prompt cache","A smaller model","Less thinking","Reusing answers for similar questions"],"w":"The model reads exactly the same text."}
+  ]},
+  {"t": "Cost", "v": [
+    {"q":"Which job fits a batch?","o":["Monthly letters to customers","Answers in a chat","A fraud check before a payment","A summary for a colleague on the phone"],"w":"Nobody waits for it."}
+  ]},
+  {"t": "Latency", "v": [
+    {"q":"What does streaming change?","o":["The time until the first word","The total time","The price","The quality"],"w":"It feels faster and takes just as long."}
+  ]},
+  {"t": "Latency", "v": [
+    {"q":"Streaming is on, and the first word still takes 10 seconds. What is a likely reason?","o":["The model thinks for a long time first","The answer is too long","The price is too low","The batch is full"],"w":"Thinking comes before the first visible word."}
+  ]},
+  {"t": "Latency", "v": [
+    {"q":"The answer gets twice as long. What happens to the writing time?","o":["It doubles","It stays the same","It gets shorter","It grows by a tenth"],"w":"Tokens are written one after another."}
+  ]},
+  {"t": "Saved answers", "v": [
+    {"q":"What is the danger of reusing answers for similar questions?","o":["A small word changes the meaning, and the answer is wrong","It costs more than a model call","It needs a large model","Streaming no longer works"],"w":"\"At home\" and \"abroad\" look alike to a computer."}
+  ]},
+  {"t": "Saved answers", "v": [
+    {"q":"What must be in the key of a shared answer cache?","o":["Everything that changes the answer, also the user's rights","Only the question","Only the time","The name of the server"],"w":"Otherwise somebody sees an answer that is not for them."}
+  ]}
+ ]
+}

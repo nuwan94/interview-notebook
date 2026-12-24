@@ -145,7 +145,7 @@ Many calls start the same way: the same instructions, tools and documents. **Pro
 - Short prompts are below the minimum size and are silently not cached.
 - Check the usage fields for cache reads. If they stay at zero, something in the start is changing.
 
-Prices, minimum sizes and lifetimes differ by model and can change.
+Prices, minimum sizes and lifetimes differ by model and can change. [Cost and latency engineering](lesson:ai-cost-latency#caching) shows when caching pays off.
 
 This prompt starts with the time, so the cache makes it more expensive. Fix it:
 

@@ -1696,5 +1696,10 @@
   {"term":"lethal trifecta","aliases":[],"short":"Private data, text from strangers and a way to send something out, together in one system. Then data can be stolen.","more":"","in":["ai-security"]},
   {"term":"data exfiltration","aliases":["exfiltration"],"short":"Secret data leaves a system without permission, for example inside the address of a picture.","more":"","in":["ai-security"]},
   {"term":"red teaming","aliases":["red team"],"short":"People try to break a system on purpose, to find its weak points before others do.","more":"","in":["ai-security"]},
-  {"term":"excessive agency","aliases":[],"short":"An AI system has more tools or rights than its task needs.","more":"","in":["ai-security"]}
+  {"term":"excessive agency","aliases":[],"short":"An AI system has more tools or rights than its task needs.","more":"","in":["ai-security"]},
+  {"term":"semantic cache","aliases":[],"short":"Saves answers and reuses them for questions with a similar meaning. A small difference in words can make the answer wrong.","more":"","in":["ai-cost-latency"]},
+  {"term":"batch processing","aliases":["batch API"],"short":"Many model requests sent together, with results some hours later and at a lower price.","more":"","in":["ai-cost-latency"]},
+  {"term":"effort setting","aliases":[],"short":"A setting for how much a model thinks and writes. Less effort is faster and cheaper.","more":"","in":["ai-cost-latency"]},
+  {"term":"model cascade","aliases":[],"short":"A small model answers first. A larger one is asked only if a check fails.","more":"","in":["ai-cost-latency"]},
+  {"term":"cost per task","aliases":[],"short":"All tokens and attempts until a task is finished, and not only the price of one call.","more":"","in":["ai-cost-latency"]}
 ]

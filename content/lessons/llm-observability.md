@@ -211,6 +211,7 @@ Without the document IDs in the search span, the team would have changed the pro
 
 - [Distributed tracing](lesson:distributed-tracing): traces, spans, sampling and OpenTelemetry.
 - [Evals](lesson:evals): testing before the release, with cases found in production.
+- [Cost and latency engineering](lesson:ai-cost-latency): what to do with the expensive calls that you found.
 - [Calling a model reliably](lesson:calling-models-reliably#observe): stop reasons, retries and request IDs.
 - [Spring observability](lesson:spring-observability): metrics, logs and alerts in Java.
 

@@ -1,0 +1,31 @@
+/* hands-on demos: CostSpeedDemos */
+.cs-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
+.cs-row > * { margin: 0; }
+.cs-bill { display: grid; align-content: start; gap: 5px; min-height: 10.6rem; margin: 0.8rem 0; }
+.cs-bill > div { display: grid; grid-template-columns: 7.6rem 1fr 2rem; align-items: center; gap: 0.5rem; font-size: 0.92rem; line-height: 1.4; }
+.cs-bill i { height: 1rem; border-radius: 4px; background: var(--color-pen); }
+.cs-bill b { text-align: right; }
+.cs-time { position: relative; display: flex; height: 2.4rem; margin: 0.9rem 0 0.5rem; border-radius: 6px; background: var(--color-paper); }
+.cs-time i:first-child { border-radius: 6px 0 0 6px; }
+.cs-time u { position: absolute; inset-block: -6px; width: 3px; background: var(--color-ink); }
+.cs-time .is-a, .cs-key .is-a { background: var(--color-warn); }
+.cs-time .is-b, .cs-key .is-b { background: var(--color-soft); }
+.cs-time .is-c, .cs-key .is-c { background: var(--color-ok); }
+.cs-time .is-d, .cs-key .is-d { background: var(--color-pen); }
+.demo.live .cs-key { display: flex; flex-wrap: wrap; gap: 0.1rem 0.9rem; margin: 0; padding: 0; list-style: none; font-size: 0.88rem; }
+.demo.live .cs-key li { display: flex; align-items: center; gap: 0.35rem; margin: 0; padding: 0; line-height: 1.5; }
+.demo.live .cs-key li::before, .demo.live .cs-jobs li::before, .demo.live .cs-ask li::before { content: none; }
+.cs-key i { width: 0.75rem; height: 0.75rem; border-radius: 3px; }
+.demo.live .cs-jobs { display: grid; gap: 5px; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .cs-jobs li { margin: 0; padding: 0; border-radius: 8px; line-height: 1.35; }
+.demo.live .cs-jobs .is-ok { background: var(--color-ok-soft); }
+.demo.live .cs-jobs .is-bad { background: var(--color-bad-soft); }
+.cs-jobs button { display: flex; justify-content: space-between; align-items: center; gap: 0.6rem; width: 100%; min-height: 2.75rem; padding: 0.3rem 0.7rem; border: 2px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; line-height: 1.3; text-align: left; cursor: pointer; }
+.cs-jobs button[aria-pressed='true'] { border-color: var(--color-pen); }
+.cs-jobs button:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+.cs-jobs small:not(:empty) { display: block; padding: 0.25rem 0.7rem 0.35rem; }
+.demo.live .cs-ask { display: grid; gap: 4px; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .cs-ask li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; margin: 0; padding: 0.3rem 0.7rem; border-radius: 8px; background: var(--color-paper); line-height: 1.4; }
+.demo.live .cs-ask .is-ok { background: var(--color-ok-soft); }
+.demo.live .cs-ask .is-bad { background: var(--color-bad-soft); }
+.cs-ask b { font-size: 0.85rem; }
