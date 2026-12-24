@@ -1690,5 +1690,11 @@
   {"term":"prompt template","aliases":["prompt templates"],"short":"A prompt with named places that are filled with data before each call.","more":"","in":["prompt-releases"]},
   {"term":"prompt store","aliases":["prompt registry"],"short":"A service that keeps prompts with versions, outside of the code.","more":"","in":["prompt-releases"]},
   {"term":"model retirement","aliases":["model deprecation"],"short":"The provider switches a model off on an announced date. Calls to it fail after that.","more":"","in":["prompt-releases"]},
-  {"term":"sticky rollout","aliases":[],"short":"Each customer always gets the same version, because a hash of their number decides.","more":"","in":["prompt-releases"]}
+  {"term":"sticky rollout","aliases":[],"short":"Each customer always gets the same version, because a hash of their number decides.","more":"","in":["prompt-releases"]},
+  {"term":"indirect prompt injection","aliases":[],"short":"Orders for a model that are hidden in content such as an email or a web page, written by a third person.","more":"","in":["ai-security"]},
+  {"term":"jailbreak","aliases":["jailbreaks"],"short":"A user's attempt to make a model break its rules.","more":"","in":["ai-security"]},
+  {"term":"lethal trifecta","aliases":[],"short":"Private data, text from strangers and a way to send something out, together in one system. Then data can be stolen.","more":"","in":["ai-security"]},
+  {"term":"data exfiltration","aliases":["exfiltration"],"short":"Secret data leaves a system without permission, for example inside the address of a picture.","more":"","in":["ai-security"]},
+  {"term":"red teaming","aliases":["red team"],"short":"People try to break a system on purpose, to find its weak points before others do.","more":"","in":["ai-security"]},
+  {"term":"excessive agency","aliases":[],"short":"An AI system has more tools or rights than its task needs.","more":"","in":["ai-security"]}
 ]

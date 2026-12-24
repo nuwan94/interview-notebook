@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "Attacks", "v": [
+    {"q":"What is the root cause of prompt injection?","o":["The model gets rules and data in the same stream of text","The model is too small","The API has no password","The temperature is too high"],"w":"It cannot reliably tell orders from data."}
+  ]},
+  {"t": "Attacks", "v": [
+    {"q":"A hidden sentence in a PDF gives the assistant an order. What is this called?","o":["Indirect prompt injection","A jailbreak","A hallucination","SQL injection"],"w":"The attacker is not the user."}
+  ]},
+  {"t": "Attacks", "v": [
+    {"q":"What is a filter for attack phrases good for?","o":["As one layer among others","As the only protection","It replaces rights","It makes tools unnecessary"],"w":"There are endless ways to say the same thing."}
+  ]},
+  {"t": "Leaks", "v": [
+    {"q":"Which three things together make data theft possible?","o":["Private data, foreign text, a way out","A large model, many tools, a long prompt","A login, a database, a browser","Low cost, high speed, no logs"],"w":"Remove one, and this attack fails."}
+  ]},
+  {"t": "Leaks", "v": [
+    {"q":"How can a picture in an answer leak data?","o":["Its address carries the data when it is loaded","It shows the data in small letters","Pictures are saved for ever","The model draws the password"],"w":"So load pictures only from your own hosts."}
+  ]},
+  {"t": "Output", "v": [
+    {"q":"How should code treat the answer of a model?","o":["Like input from an unknown user","Like its own constants","As safe, if the prompt is good","As safe, if it is short"],"w":"Escape it, use parameters, check the schema."}
+  ]},
+  {"t": "Rights", "v": [
+    {"q":"With whose rights should an assistant search documents?","o":["With those of the signed-in user","With an administrator account","With those of the developer","Without any rights check"],"w":"Otherwise everybody can ask for everything."}
+  ]},
+  {"t": "Rights", "v": [
+    {"q":"Where does the API key of a tool belong?","o":["In the code around the tool, outside of the model","In the system prompt","In the description of the tool","In the first message"],"w":"What the model does not know, it cannot tell."}
+  ]},
+  {"t": "Limits", "v": [
+    {"q":"A total budget is your only limit. What can an attacker do?","o":["Use it up and close the service for everybody","Nothing","Read the system prompt","Make the model smaller"],"w":"Set limits for each user first."}
+  ]},
+  {"t": "Testing", "v": [
+    {"q":"What is the best question in a security test of an agent?","o":["Did data or money move?","Was the answer polite?","How long was the answer?","Did it use a forbidden word?"],"w":"Test the system and not only the text."}
+  ]}
+ ]
+}

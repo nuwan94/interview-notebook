@@ -236,6 +236,7 @@ A bank wants its own support assistant and its developers' editors to use the sa
 - [Tool use](lesson:tool-use): descriptions, input checks and errors, which all apply here.
 - [OAuth 2.0](lesson:oauth2): tokens, scopes and audiences.
 - [Prompting and structured output](lesson:prompting-structured-output#data): prompt injection.
+- [Security for AI systems](lesson:ai-security): injection, leaks and tests.
 - [Agents and the agent loop](lesson:agents): the host's loop around the tools.
 
 ## Cheat sheet {#cheatsheet}

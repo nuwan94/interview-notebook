@@ -1,0 +1,20 @@
+/* hands-on demos: AiSecurityDemos */
+.as-powers, .as-tries { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.8rem 0; }
+.as-powers > *, .as-tries > * { margin: 0; }
+.as-tries .chip { text-align: left; }
+.as-three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 5px; margin: 0.8rem 0; }
+.as-three span { display: grid; place-items: center; min-height: 3.4rem; padding: 0.3rem; border: 2px dashed var(--color-soft); border-radius: 8px; color: var(--color-soft); font-size: 0.88rem; font-weight: 700; line-height: 1.25; text-align: center; }
+.as-three .is-on { border: 2px solid var(--color-pen); background: var(--color-pen-soft); color: var(--color-ink); }
+.as-three .is-bad { border: 2px solid var(--color-bad); background: var(--color-bad-soft); color: var(--color-bad); }
+.demo.live .as-ways { display: grid; align-content: start; gap: 4px; min-height: 9rem; margin: 0.6rem 0 0; padding: 0; list-style: none; }
+.demo.live .as-ways li { margin: 0; padding: 0.35rem 0.7rem; border-left: 4px solid var(--color-bad); border-radius: 4px; background: var(--color-bad-soft); line-height: 1.4; }
+.demo.live .as-ways li::before { content: none; }
+.as-text { width: 100%; padding: 0.5rem 0.7rem; border: 2px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; line-height: 1.45; resize: vertical; }
+.as-text:focus-visible { outline: 3px solid var(--color-pen); outline-offset: 2px; }
+.live .as-gate { margin: 0.6rem 0; padding: 0.5rem 0.75rem; border: 2px solid; border-radius: 8px; font-weight: 700; line-height: 1.4; }
+.as-gate.is-shut { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.as-gate.is-open { border-color: var(--color-pen); background: var(--color-pen-soft); }
+.demo.live .as-code { margin: 0.6rem 0; padding: 0.55rem 0.75rem; border: 0; border-left: 4px solid var(--color-warn); border-radius: 6px; background: var(--color-paper); color: var(--color-ink); font-size: 0.82rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.demo.live .as-code.is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .as-code.is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.live .as-label { margin: 0.7rem 0 0.25rem; font-weight: 700; line-height: 1.4; }
