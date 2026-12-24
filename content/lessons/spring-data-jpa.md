@@ -6,7 +6,7 @@ summary: How Spring Data repositories, JPA and Hibernate fit together, entity ma
 tags: [Spring, JPA, Hibernate, Spring Data, ORM, Database]
 order: 88
 topic: Spring / Data
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ For a Spring Boot role, a persistence round is almost certain. Expect:
 
 It builds on [Spring Boot](lesson:spring-boot) (which sets up the `DataSource` and `EntityManager`), [AOP](lesson:spring-aop) (repository and `@Transactional` proxies), [normalization](lesson:normalization) (the schema you map) and [ACID and BASE](lesson:acid-base) (transactions and locking).
 
-The demo has three scenes: entity states, the N+1 problem, and the lazy-loading error.
+JPA writes SQL for you, so you must know how much. This harmless loop is the most common trap:
 
 ```demo
-name: spring-jpa-walk
+name: count-the-queries
 ```
 
 > **One sentence to remember:** *Inside a transaction, Hibernate tracks your entities and writes their changes for you.*
@@ -144,6 +144,10 @@ The **persistence context** is a map of entities by ID that Hibernate tracks. It
 - **Flush** happens at commit, before a JPQL query whose result it could affect (`FlushModeType.AUTO`), or when you call `flush()`. The SQL runs at flush, not at your Java call.
 - **First-level cache:** calling `findById` twice in one context returns the same instance, with one query. This cache belongs to one transaction and is not shared. The **second-level cache** (optional and shared) is a separate feature.
 - `save()` on a new entity persists it. On an entity with an ID, it calls `merge`: Hibernate loads the row, copies your state onto it, and returns the managed instance.
+
+```demo
+name: forgot-to-save
+```
 
 ### Lazy loading {#lazy}
 

@@ -6,7 +6,7 @@ summary: How Spring Security works inside (filter chain, SecurityContext, Authen
 tags: [Security, Spring, Spring Boot, Authentication, Authorization]
 order: 87
 topic: Spring / Web and security
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ This is where the theory of the earlier lessons becomes code. For a Spring Boot 
 
 It applies [authentication and authorization](lesson:authn-authz), [OAuth 2.0](lesson:oauth2), [OIDC](lesson:oidc) and [JWT](lesson:jwt). The examples use Spring Security 6 on Spring Boot 3, which needs [Java 17](lesson:java-version-history#java-17) or newer.
 
-The demo has four scenes. Each follows one request down the filter chain, drawn as a column of filters in their real order.
+Three correct rules can still make an unsafe application:
 
 ```demo
-name: security-walk
+name: first-match
 ```
 
 > **One sentence to remember:** *Spring Security is a chain of filters that runs before your controllers.*
@@ -200,7 +200,7 @@ Choose by type of client:
 ### CSRF, CORS and headers {#csrf-cors}
 
 - **CSRF** protection is on by default. It protects requests that change state and are authenticated by a cookie (see [CSRF](lesson:authn-authz#q-csrf-q)).
-  - Keep it for session-based web apps.
+  - Keep it for session-based web apps, as the demo below shows.
   - Turning it off is acceptable only for stateless token APIs.
   - Single-page apps often use `CookieCsrfTokenRepository.withHttpOnlyFalse()`, so the script can read the token and send it in `X-XSRF-TOKEN`.
 - **CORS** is a browser rule that decides which other origins may call your API. It is **not** protection against clients that are not browsers.
@@ -208,6 +208,10 @@ Choose by type of client:
   - List exact origins and methods. Never use `*` together with credentials.
   - CORS must run before security, which is why it belongs in the chain.
 - **Headers:** Spring Security adds sensible defaults (HSTS, `X-Content-Type-Options`, frame options, cache control). For browser apps, add a **Content Security Policy** too.
+
+```demo
+name: forged-form
+```
 
 ## Authorization in depth {#authorization}
 

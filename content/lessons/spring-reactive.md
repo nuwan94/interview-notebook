@@ -6,7 +6,7 @@ summary: The thread-per-request model and its limits, reactive programming with 
 tags: [Spring, WebFlux, Reactor, Reactive, Virtual Threads, Concurrency]
 order: 86
 topic: Spring / Web and security
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ subnav: true
 
 It builds on [Spring MVC](lesson:spring-mvc) (the blocking model), [Java concurrency](lesson:java-concurrency) (threads and executors) and [Spring Cloud](lesson:spring-cloud) (`WebClient`).
 
-The demo has three scenes: thread per request, the reactive event loop, and virtual threads. Each lane is a thread and time runs left to right.
+A service can be full while its CPU does nothing. Find out why:
 
 ```demo
-name: spring-reactive-walk
+name: idle-and-full
 ```
 
 > **One sentence to remember:** *WebFlux never waits, virtual threads make waiting cheap, and virtual threads are usually enough.*

@@ -6,7 +6,7 @@ summary: The three pillars of observability in a Spring Boot service, Actuator e
 tags: [Spring, Observability, Actuator, Micrometer, Tracing, Logging, Metrics]
 order: 92
 topic: Spring / Production and quality
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ The production-readiness question is: "How do you know your service is healthy, 
 
 This lesson builds on [Spring Boot](lesson:spring-boot#actuator) (Actuator basics), [Spring Cloud](lesson:spring-cloud) and the [microservice patterns](lesson:microservice-patterns) (distributed tracing, health checks).
 
-The demo has three scenes: a distributed trace, metrics to alerts, and health probes.
+Your dashboard says the average is fine. Look closer:
 
 ```demo
-name: spring-obs-walk
+name: average-lies
 ```
 
 > **One sentence to remember:** *Metrics say something is wrong, traces say where, logs say why.*
@@ -87,6 +87,10 @@ A **probe** is a check the platform (such as Kubernetes) runs against your app a
 - **Readiness** (`/actuator/health/readiness`) says the instance can take traffic. If it fails, the platform **stops routing** to it, without a restart. It can include dependencies the app cannot work without. It goes DOWN first on a graceful shutdown (`server.shutdown=graceful`).
 - A **startup probe** covers slow starts. The details, tuning and failure modes are in [Kubernetes probes](lesson:kubernetes-probes).
 
+```demo
+name: wrong-probe
+```
+
 Custom health indicators check dependencies. Keep them fast, and cache their results. Group them with `management.endpoint.health.group.readiness.include=readinessState,db`.
 
 ## Metrics with Micrometer {#metrics}
@@ -123,6 +127,10 @@ class TransferService {
 - **Tags (labels)** must have **low cardinality**: only a few possible values, such as status, type or outcome. A tag with a user id, an account number or a URL containing ids creates millions of time series. That can crash the metrics backend.
 - **Use percentiles, not averages.** p95 and p99 latency show the slow tail that users feel. Averages hide it. Use histograms (`management.metrics.distribution.percentiles-histogram`), so percentiles can be combined across instances.
 - Monitor the **four golden signals**: latency, traffic, errors and saturation. For services, use the **RED** method: rate, errors, duration. For resources, use **USE**: utilisation, saturation, errors.
+
+```demo
+name: label-explosion
+```
 
 ## Distributed tracing {#tracing}
 

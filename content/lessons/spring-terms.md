@@ -6,7 +6,7 @@ summary: Short notes on every major Spring term (IoC, beans, AOP, MVC, WebFlux, 
 tags: [Spring, Overview, Glossary, Spring Boot, Spring Data, Spring MVC, JPA]
 order: 79
 topic: Spring / Fundamentals
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -18,10 +18,10 @@ subnav: true
 
 This page gives a short note for each term. Each note says **what the term is** and **what it adds**. Each section links to the full lesson.
 
-Play the walk-through first. It follows one payment request through the layers. Then it shows the container and how the projects fit together.
+The quickest way to see what a project adds is to do without it:
 
 ```demo
-name: spring-map-walk
+name: take-it-away
 ```
 
 > **One sentence to remember:** *Spring Framework is the core, Spring Boot sets it up for you, and the other Spring projects are optional add-ons.*

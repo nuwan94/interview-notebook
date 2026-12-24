@@ -1,0 +1,47 @@
+/* hands-on demos: SpringCoreDemos, SpringDataDemos */
+.sg-beans { display: flex; gap: 0.7rem; margin: 0.8rem 0; }
+.sg-beans > div { display: grid; flex: 1; justify-items: center; padding: 0.7rem; border: 2px solid var(--color-pen); border-radius: 10px; background: var(--color-pen-soft); }
+.sg-stack { display: grid; gap: 4px; margin: 0.8rem 0; }
+.sg-stack button { min-height: 2.75rem; border: 2px solid var(--color-pen); border-radius: 6px; background: var(--color-pen-soft); color: var(--color-ink); font: inherit; font-weight: 700; cursor: pointer; }
+.sg-stack [aria-pressed='true'] { border-style: dashed; border-color: var(--color-bad); background: none; color: var(--color-bad); text-decoration: line-through; }
+.demo.live .sg-chips { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.4rem; min-height: 8rem; margin: 0.9rem 0 0; }
+.demo.live .sg-chips li { margin: 0; padding: 0.2rem 0.7rem; border: 2px solid var(--color-pen); border-radius: 8px; background: var(--color-pen-soft); font-size: 0.9rem; line-height: 1.6; }
+.demo.live .sg-chips .is-you { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.demo.live .sg-layers { display: grid; gap: 4px; margin: 0.8rem 0; }
+.demo.live .sg-layers li { margin: 0; }
+.sg-layers button { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 0.8rem; width: 100%; min-height: 2.75rem; padding: 0.2rem 0.8rem; border: 2px dashed var(--color-rule); border-radius: 8px; background: none; color: var(--color-soft); font: inherit; font-size: 0.92rem; line-height: 1.4; text-align: left; cursor: pointer; }
+.sg-layers [aria-pressed='true'] { border-style: solid; background: var(--color-paper); color: var(--color-ink); }
+.sg-layers .is-win { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.sg-layers code { padding: 0; border: 0; background: none; color: inherit; font-size: 0.82rem; }
+.demo.live .sg-console { min-height: 4.4rem; margin: 0.8rem 0; padding: 0.8rem; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); color: var(--color-ink); font-family: var(--font-mono); font-size: 0.88rem; line-height: 1.5; white-space: pre-wrap; overflow-wrap: anywhere; }
+.sg-bars { display: grid; gap: 0.8rem; margin: 0.9rem 0; }
+.sg-bars > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.7rem; }
+.sg-bars i { grid-row: 2; grid-column: 1 / -1; height: 1.4rem; border-radius: 0 6px 6px 0; background: var(--color-soft); transition: width 0.25s ease; }
+.sg-bars .is-ok i { background: var(--color-ok); }
+
+.sg-proxy { display: grid; grid-template-columns: 5rem minmax(1.5rem, 1fr) minmax(0, 13rem); align-items: center; min-height: 9.6rem; margin: 0.8rem 0; }
+.sg-caller { padding: 0.6rem; border: 2px solid var(--color-ink); border-radius: 8px; text-align: center; }
+.sg-proxy > i { height: 3px; background: var(--color-ink); }
+.sg-shell { display: grid; gap: 0.4rem; padding: 0.7rem; border: 3px dashed var(--color-rule); border-radius: 12px; text-align: center; line-height: 1.4; }
+.sg-shell > div { padding: 0.6rem; border: 2px solid var(--color-soft); border-radius: 8px; background: var(--color-paper); }
+.sg-proxy.is-other .sg-shell { border: 3px solid var(--color-ok); background: var(--color-ok-soft); }
+.sg-proxy.is-made .sg-shell { border-color: transparent; }
+.sg-proxy.is-self { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+.sg-proxy.is-self .sg-shell { grid-area: 1 / 1; width: 15rem; padding-bottom: 3.6rem; }
+.sg-proxy.is-self .sg-caller { grid-area: 1 / 1; z-index: 1; align-self: end; margin-bottom: 1.1rem; padding: 0.15rem 0.8rem; border-color: var(--color-bad); background: var(--color-bad-soft); }
+.sg-proxy.is-self > i { display: none; }
+.sg-nest, .sg-nest div { padding: 0.6rem; border: 2px solid var(--color-pen); border-radius: 10px; text-align: center; }
+.sg-nest { margin: 0.8rem 0; background: var(--color-pen-soft); }
+.sg-nest div { margin-top: 0.4rem; background: var(--color-paper); }
+.sg-nest small { font-weight: 700; }
+.sg-dots { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 3px; min-height: 5.4rem; margin: 0.8rem 0; }
+.sg-dots i { width: 0.7rem; height: 0.7rem; border-radius: 2px; background: var(--color-pen); }
+.sg-dots .is-more { background: var(--color-bad); }
+.demo.live .sg-rows { display: grid; grid-template-columns: 1fr 1fr; gap: 0.6rem; margin: 0.8rem 0; }
+.demo.live .sg-rows li { display: grid; margin: 0; padding: 0.5rem 0.8rem; border: 2px solid var(--color-ok); border-radius: 8px; background: var(--color-ok-soft); line-height: 1.5; }
+.demo.live .sg-rows .is-bad { border: 2px dashed var(--color-bad); background: none; color: var(--color-bad); }
+.demo.live .sg-stops { display: grid; gap: 4px; margin: 0.8rem 0; }
+.demo.live .sg-stops li { margin: 0; padding: 0.25rem 0.8rem; border-left: 6px solid var(--color-rule); border-radius: 4px; background: var(--color-paper); color: var(--color-soft); line-height: 1.5; }
+.demo.live .sg-stops .is-ok { border-color: var(--color-ok); color: var(--color-ink); }
+.demo.live .sg-stops .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); color: var(--color-bad); font-weight: 700; }
+@media (prefers-reduced-motion: reduce) { .sg-bars i { transition: none; } }

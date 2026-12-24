@@ -6,7 +6,7 @@ summary: Cross-cutting concerns and aspect-oriented programming in Spring, JDK d
 tags: [Spring, AOP, Proxy, Aspect, Transactional]
 order: 82
 topic: Spring / Fundamentals
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ subnav: true
 
 This lesson builds on the [Spring core](lesson:spring-core) lifecycle, where a post-processor creates the proxies. It is also the base for [transactions](lesson:acid-base#transactional), caching, async methods and method security.
 
-The demo has three scenes: a call through a proxy, the self-invocation trap, and a chain of advice.
+Spring wraps your object in a **proxy**, and the extra behaviour lives in that wrapper. So it matters how you call the object:
 
 ```demo
-name: spring-aop-walk
+name: through-the-proxy
 ```
 
 > **One sentence to remember:** *Spring wraps a bean in a proxy that adds behaviour around its methods, so only calls that go through the proxy get that behaviour.*
@@ -159,6 +159,10 @@ The order matters:
 
 - Security should be outside the transaction, so a rejected caller never opens a transaction.
 - A **retry aspect must be outside the transaction aspect**, so each retry gets a fresh transaction.
+
+```demo
+name: order-the-advice
+```
 
 ## Built on proxies {#built-on}
 

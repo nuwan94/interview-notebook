@@ -6,7 +6,7 @@ summary: Spring's cache abstraction with Caffeine and Redis (cache-aside, TTL, e
 tags: [Spring, Caching, Redis, Async, Scheduling, Executor]
 order: 91
 topic: Spring / Production and quality
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ Production Spring services rely on three annotations that look simple but fail i
 
 All three are [proxy-based](lesson:spring-aop), so they share the self-invocation limits. This lesson pairs with [Spring transactions](lesson:spring-transactions) (async and transactions), [messaging](lesson:messaging) and the [distributed scheduler](lesson:distributed-scheduler) design.
 
-The demo has three scenes: cache-aside, `@Async` with a thread pool, and scheduling in a cluster.
+One annotation turns on caching. One small mistake in it gives people the wrong answer:
 
 ```demo
-name: spring-async-walk
+name: wrong-key
 ```
 
 > **One sentence to remember:** *Caches, thread pools and schedulers all need explicit limits, or they fail in production.*
@@ -126,6 +126,10 @@ class Notifier {
         return CompletableFuture.completedFuture(null);
     }
 }
+```
+
+```demo
+name: left-behind
 ```
 
 - `@Async` runs the method on an **executor** (a thread pool). Call it from **another bean**, so the call goes through the proxy. Self-invocation runs synchronously.

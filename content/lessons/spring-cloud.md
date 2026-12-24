@@ -6,7 +6,7 @@ summary: How the Spring Cloud projects implement microservice patterns (Gateway,
 tags: [Spring Cloud, Microservices, Gateway, Resilience4j, Circuit Breaker, Service Discovery, Config]
 order: 93
 topic: Spring / Microservices
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ This lesson maps each pattern to its Spring implementation. It builds on:
 - [Spring Security](lesson:spring-security): checking tokens at the edge,
 - [messaging](lesson:messaging): asynchronous communication.
 
-The demo has three scenes: the gateway with discovery, the circuit breaker states, and central configuration.
+Services come and go, and a caller must still find one that answers:
 
 ```demo
-name: spring-cloud-walk
+name: stale-list
 ```
 
 > **One sentence to remember:** *Spring Cloud implements the distributed-system patterns, but on Kubernetes use only the pieces you need.*

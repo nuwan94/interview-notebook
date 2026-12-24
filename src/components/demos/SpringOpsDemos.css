@@ -1,0 +1,59 @@
+/* hands-on demos: SpringOpsDemos, SpringApiDemos */
+.so-nodes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; margin: 0.8rem 0; }
+.so-nodes > div { display: grid; justify-items: center; padding: 0.7rem 0.3rem; border: 2px solid var(--color-ok); border-radius: 10px; background: var(--color-ok-soft); }
+.so-nodes b { font-size: 1.15rem; }
+.so-nodes .is-down { border: 2px dashed var(--color-bad); background: none; color: var(--color-bad); }
+.so-nodes .is-idle { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.demo.live .so-steps { display: grid; gap: 4px; margin: 0.8rem 0; counter-reset: n; }
+.demo.live .so-steps li { margin: 0; padding: 0.5rem 0.8rem; border: 2px dashed var(--color-rule); border-radius: 8px; color: var(--color-soft); }
+.demo.live .so-steps .is-done { border: 2px solid var(--color-pen); background: var(--color-pen-soft); color: var(--color-ink); font-weight: 700; }
+.so-lane { display: flex; gap: 0.4rem; margin: 0.9rem 0; }
+.so-lane i { display: grid; flex: 1; place-items: center; height: 2.8rem; border-radius: 8px; font-style: normal; font-weight: 700; }
+.so-lane .is-bad { background: var(--color-bad); color: var(--color-paper); }
+.so-lane .is-wait { border: 2px dashed var(--color-warn); color: var(--color-warn); }
+.so-lane .is-ok { border: 2px solid var(--color-ok); background: var(--color-ok-soft); color: var(--color-ok); }
+.demo.live .so-log { display: grid; align-content: start; gap: 4px; min-height: 9.6rem; margin: 0.8rem 0 0; }
+.demo.live .so-log li { display: grid; grid-template-columns: 4rem 3rem 1fr; align-items: baseline; margin: 0; padding: 0.2rem 0.8rem; border-left: 6px solid var(--color-ok); background: var(--color-paper); line-height: 1.5; }
+.demo.live .so-log .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.so-threads { display: grid; grid-template-columns: minmax(0, 1fr) 2.4rem minmax(0, 1.4fr); align-items: center; margin: 0.8rem 0; }
+.so-threads > div { display: grid; align-content: center; min-height: 7.4rem; padding: 0.7rem; border: 2px solid var(--color-pen); border-radius: 10px; font-size: 0.92rem; line-height: 1.4; }
+.so-threads > i { border-top: 3px dashed var(--color-bad); }
+.so-threads > i.is-ok { border-top: 3px solid var(--color-ok); }
+.so-threads .is-bad { border-color: var(--color-bad); }
+.so-threads div.is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.so-squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(0.7rem, 1fr)); gap: 3px; margin: 0.8rem 0; }
+.so-squares i, .so-ctx i { aspect-ratio: 1; border-radius: 2px; background: var(--color-pen); }
+.so-squares .is-bad { background: var(--color-bad); }
+.so-ctx { display: grid; grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 4px; margin: 0.8rem 0; }
+.so-ctx i { background: var(--color-rule); }
+.so-ctx .is-start { background: var(--color-warn); }
+.so-meter { height: 2.2rem; margin: 0.8rem 0; border-radius: 6px; background: var(--color-paper); overflow: hidden; }
+.so-meter i { display: block; height: 100%; background: var(--color-ok); transition: width 0.25s ease; }
+.so-meter .is-bad { background: var(--color-bad); }
+
+.so-tests { display: grid; grid-template-columns: repeat(auto-fit, minmax(8.6rem, 1fr)); gap: 0.4rem; margin-top: 0.8rem; }
+.so-tests .btn { display: grid; justify-items: center; min-height: 3.6rem; font-size: 0.88rem; }
+.so-tests .btn[aria-pressed='true'] { border-color: var(--color-pen); background: var(--color-pen-soft); }
+.so-pages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.6rem; min-height: 9.6rem; margin: 0.8rem 0; }
+.so-pages > div { display: grid; align-content: start; gap: 4px; }
+.so-pages b { padding: 0.25rem 0.5rem; border-radius: 6px; background: var(--color-paper); }
+.so-pages .is-bad { background: var(--color-bad-soft); color: var(--color-bad); }
+.so-server { display: flex; flex-wrap: wrap; gap: 0.4rem 0.8rem; margin: 0.8rem 0; padding: 0.7rem; border: 2px solid var(--color-ink); border-radius: 10px; }
+.so-server small { width: 100%; }
+.so-server b { padding: 0.1rem 0.6rem; border-radius: 6px; background: var(--color-paper); }
+.so-server .is-new { background: var(--color-ok-soft); color: var(--color-ok); }
+.so-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+.so-two > div { display: grid; gap: 0.2rem; padding: 0.7rem; border: 2px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+.so-two .btn { justify-content: center; min-height: 2.75rem; margin-top: 0.4rem; }
+.demo.live .so-rules { display: grid; gap: 4px; margin: 0.8rem 0; }
+.demo.live .so-rules li { display: flex; flex-wrap: wrap; align-items: center; gap: 0.2rem 0.7rem; margin: 0; padding: 0.3rem 0; border-top: 1px solid var(--color-rule); line-height: 1.4; }
+.so-rules .btn { justify-content: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
+.so-rules code { padding: 0; border: 0; background: none; font-size: 0.88rem; }
+.so-rules b { margin-left: auto; font-size: 0.85rem; }
+.demo.live .so-matrix { width: 100%; margin: 0.8rem 0; border-collapse: separate; border-spacing: 3px; table-layout: fixed; background: none; }
+.demo.live .so-matrix :is(th, td) { padding: 0.4rem 0.2rem; border: 0; background: none; font-size: 0.88rem; line-height: 1.3; text-align: center; }
+.demo.live .so-matrix tr { border: 0; }
+.demo.live .so-matrix td.is-ok { border-radius: 6px; background: var(--color-ok-soft); color: var(--color-ok); font-weight: 700; }
+.demo.live .so-matrix td.is-bad { border-radius: 6px; background: var(--color-bad); color: var(--color-paper); font-weight: 700; }
+.so-evil { display: grid; justify-items: center; gap: 0.6rem; margin: 0.8rem 0; padding: 0.9rem; border: 2px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); }
+@media (prefers-reduced-motion: reduce) { .so-meter i { transition: none; } }

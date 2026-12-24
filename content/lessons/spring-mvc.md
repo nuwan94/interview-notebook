@@ -6,7 +6,7 @@ summary: How a request flows through Spring MVC (filter, DispatcherServlet, hand
 tags: [Spring, Spring MVC, REST, Controller, Validation, Exception Handling]
 order: 84
 topic: Spring / Web and security
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ For a Spring Boot role, web layer questions always come up. Expect:
 
 Spring MVC sits on [Spring Boot](lesson:spring-boot), which provides embedded Tomcat and Jackson, and on the [core container](lesson:spring-core). [Spring Security](lesson:spring-security) protects it with a chain of filters. The Servlet API underneath (the container, servlets, sessions, JSP) is explained in [Jakarta EE and servlets](lesson:jakarta-ee). A later REST lesson goes deeper into idempotency and API contracts.
 
-The demo has three scenes: the request flow, validation and errors, and filter versus interceptor versus advice.
+A request passes several checks before your code runs. This one does not get far:
 
 ```demo
-name: spring-mvc-walk
+name: send-a-request
 ```
 
 > **One sentence to remember:** *Every request goes through one `DispatcherServlet`, which calls your controller and sends every error to one global handler.*

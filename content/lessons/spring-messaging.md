@@ -6,7 +6,7 @@ summary: How Spring implements message-driven services (Spring Kafka, Spring AMQ
 tags: [Spring, Messaging, Kafka, RabbitMQ, Outbox, Idempotency, Dead Letter]
 order: 94
 topic: Spring / Microservices
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ The concepts (brokers, delivery guarantees, idempotency) are in the [messaging l
 
 It builds on [Spring transactions](lesson:spring-transactions) (events and commits), [Spring Cloud](lesson:spring-cloud) and the [Saga pattern](lesson:saga). The examples show Kafka and RabbitMQ side by side.
 
-The demo has three scenes: listener acknowledgement and dead letters, the idempotent consumer, and partitions and ordering.
+A consumer can crash at any moment. The worst moment is between two steps:
 
 ```demo
-name: spring-msg-walk
+name: crash-in-between
 ```
 
 > **One sentence to remember:** *Every message can arrive twice, so make every handler idempotent.*
@@ -104,6 +104,10 @@ DefaultErrorHandler errorHandler(KafkaTemplate<Object, Object> template) {
 - **Dead-letter topic or queue (DLT/DLQ):** keeps the failed message. Its headers hold the exception, the stack trace and the original position (topic, partition, offset). Alert on its size. Provide a tool to inspect messages and **replay** them after the fix.
 - **Poison pills:** a message that cannot even be deserialised would loop forever. Use `ErrorHandlingDeserializer`, so the failure becomes a handled error instead of a crash loop.
 - **RabbitMQ:** configure `spring.rabbitmq.listener.simple.retry.*`, or a dead-letter exchange on the queue. Set `default-requeue-rejected=false` to avoid endless requeue loops.
+
+```demo
+name: one-bad-message
+```
 
 ### Idempotent consumers {#idempotent}
 

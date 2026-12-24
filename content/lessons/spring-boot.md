@@ -6,7 +6,7 @@ summary: What Spring Boot adds on top of Spring, how starters and auto-configura
 tags: [Spring Boot, Auto-configuration, Configuration, Profiles, Starters]
 order: 81
 topic: Spring / Fundamentals
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ After the [Spring core](lesson:spring-core) container, the next interview questi
 
 Boot is not a different framework. It is Spring plus three things: **sensible defaults already chosen, managed library versions, and a built-in server**. Next in the series: [AOP and proxies](lesson:spring-aop).
 
-The demo has three scenes: startup, auto-configuration stepping back, and which property value wins.
+Boot looks at your jars and your beans, and fills in the rest:
 
 ```demo
-name: spring-boot-walk
+name: step-back
 ```
 
 > **One sentence to remember:** *Boot creates the beans you would have written yourself, and steps back wherever you define your own.*
@@ -158,6 +158,10 @@ Boot reads properties from many sources, in layers. A later source overrides an 
 5. Operating system **environment variables**, such as `BANK_FEE_RATE` (relaxed binding maps it to `bank.fee-rate`).
 6. Java system properties, such as `-Dbank.fee-rate=...`.
 7. **Command-line arguments**, such as `--bank.fee-rate=...`. These win over everything.
+
+```demo
+name: who-wins
+```
 
 This is what lets one built image run in every environment. You change values with environment variables, not by rebuilding.
 

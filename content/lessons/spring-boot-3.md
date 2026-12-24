@@ -6,7 +6,7 @@ summary: The changes in Spring Boot 3 and Spring Framework 6 that interviews and
 tags: [Spring Boot 3, Spring 6, Jakarta EE, Migration, Native Image, Observability]
 order: 83
 topic: Spring / Fundamentals
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ subnav: true
 
 This lesson sums up the release line so you can answer briefly. It touches [Spring Boot essentials](lesson:spring-boot), [Spring Security](lesson:spring-security), [Spring MVC](lesson:spring-mvc), [observability](lesson:spring-observability) and [virtual threads](lesson:spring-reactive#virtual).
 
-The demo has three scenes: the migration path, the Observation API, and AOT with native images.
+An upgrade is a row of errors, one behind the other:
 
 ```demo
-name: spring-boot3-walk
+name: upgrade-to-three
 ```
 
 > **One sentence to remember:** *Boot 3 needs Java 17 and renames `javax` to `jakarta`, and in return gives you better observability, virtual threads and native images.*
@@ -136,6 +136,10 @@ The costs:
 - fewer libraries are compatible,
 - debugging is harder,
 - peak speed is lower than a warmed-up JIT compiler.
+
+```demo
+name: native-or-jvm
+```
 
 Alternatives are tuning the JVM (class data sharing, layered jars), **CRaC** checkpoint and restore, or virtual threads and lazy initialisation.
 

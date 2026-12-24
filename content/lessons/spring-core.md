@@ -6,7 +6,7 @@ summary: What Inversion of Control and dependency injection are, how the Spring 
 tags: [Spring, IoC, Dependency Injection, Beans, ApplicationContext]
 order: 80
 topic: Spring / Fundamentals
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ Every Spring interview starts here. Typical questions are:
 
 Everything else in Spring (Boot, MVC, Data, transactions, security) is built on this container. The next lessons are [Spring Boot essentials](lesson:spring-boot) and [AOP and proxies](lesson:spring-aop). The examples use a small banking domain.
 
-The demo has four scenes: the container starting up, bean scopes, the bean lifecycle, and a circular dependency.
+The container creates your objects and connects them. Here it has nothing to work with yet:
 
 ```demo
-name: spring-core-walk
+name: wire-the-beans
 ```
 
 > **One sentence to remember:** *You say what each object needs, and the Spring container creates the objects and connects them.*
@@ -175,6 +175,10 @@ A common trap: you inject a **prototype or request-scoped bean into a singleton*
 - use a scoped proxy: `@Scope(value = "request", proxyMode = ScopedProxyMode.TARGET_CLASS)`.
 
 Another classic bug is a singleton that holds state. For example, a field `private BigDecimal lastAmount;` in a `@Service` is shared by every request and every thread.
+
+```demo
+name: shared-bean
+```
 
 ## Lifecycle {#lifecycle}
 

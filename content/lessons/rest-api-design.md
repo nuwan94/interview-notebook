@@ -6,7 +6,7 @@ summary: Designing REST APIs that survive retries and change, resource modelling
 tags: [REST, API Design, Idempotency, Pagination, HTTP, Spring]
 order: 85
 topic: Spring / Web and security
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ subnav: true
 
 This matters most in banking, where a duplicated POST means money moves twice. The lesson connects to [ACID and BASE](lesson:acid-base#lost-update) (lost updates), [messaging](lesson:messaging) (idempotent consumers) and [Spring Cloud](lesson:spring-cloud) (retries and rate limiting).
 
-The demo has three scenes: idempotency keys, offset versus cursor paging, and ETag with If-Match.
+A small choice in an API can show up as a strange bug on the screen:
 
 ```demo
-name: rest-api-walk
+name: turn-the-page
 ```
 
 > **One sentence to remember:** *Assume every request can be lost, repeated or reordered, and design for it.*
@@ -118,6 +118,10 @@ When two clients edit the same resource, one can silently overwrite the other. T
 - Updates send `If-Match: "v3"`. If the current version is different, the server answers **`412 Precondition Failed`**. The client then fetches the resource again and merges its change.
 - The server can require the header by answering `428 Precondition Required` when it is missing. This forces every client to take part.
 - Reads can send `If-None-Match` and get **`304 Not Modified`** when nothing changed. This saves bandwidth and also helps caching.
+
+```demo
+name: both-save
+```
 
 ```java
 @PutMapping("/customers/{id}")

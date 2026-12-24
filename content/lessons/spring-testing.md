@@ -6,7 +6,7 @@ summary: The testing pyramid for Spring Boot, plain unit tests with JUnit 5 and 
 tags: [Spring, Testing, JUnit, Mockito, MockMvc, Testcontainers]
 order: 90
 topic: Spring / Production and quality
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ Interviewers want to hear that you test at the right level. Expect:
 
 The answer is the **test pyramid**, built with Spring's *test slices*. It builds on [Spring core](lesson:spring-core) (constructor injection makes unit tests easy), [Spring MVC](lesson:spring-mvc) (what a controller test covers), [Spring Data JPA](lesson:spring-data-jpa) and [transactions](lesson:spring-transactions).
 
-The demo has three scenes: the test slices, testing a controller, and Testcontainers.
+Each kind of test sees some bugs and is blind to others:
 
 ```demo
-name: spring-testing-walk
+name: catch-the-bug
 ```
 
 > **One sentence to remember:** *Test each thing at the cheapest level that can prove it.*
@@ -199,6 +199,10 @@ Embedded H2 differs from production in its SQL dialect, types, JSON support, loc
 - **Test configuration:** `@TestPropertySource`, `@ActiveProfiles("test")`, `@TestConfiguration` (extra beans for a test, such as a fixed `Clock`) and `@Import`.
 - **Waiting for async work:** use **Awaitility**, as in `await().atMost(5, SECONDS).untilAsserted(...)`. Never use `Thread.sleep`.
 - **Test data:** use builders or object mothers, not shared mutable fixtures. Reset state between tests with a transaction rollback, `@Sql`, or container reuse with cleanup.
+
+```demo
+name: count-the-contexts
+```
 
 ### Transactions in tests {#tx}
 

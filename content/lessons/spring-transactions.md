@@ -6,7 +6,7 @@ summary: How declarative transactions work in Spring (proxy and transaction mana
 tags: [Spring, Transactions, Transactional, Propagation, Rollback]
 order: 89
 topic: Spring / Data
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ subnav: true
 
 This lesson goes deeper than the introduction in [ACID and BASE](lesson:acid-base#transactional). It builds on [AOP and proxies](lesson:spring-aop) (the mechanism) and [Spring Data JPA](lesson:spring-data-jpa) (the persistence context). It leads into the [Saga pattern](lesson:saga), for transactions that span services.
 
-The demo has three scenes: propagation, rollback rules, and publishing after commit. Transactions are drawn as boxes, and a method inside a box runs in that transaction.
+One transactional method calls another. This is where most surprises come from:
 
 ```demo
-name: spring-tx-walk
+name: what-survives
 ```
 
 > **One sentence to remember:** *`@Transactional` is a proxy that commits on a normal return and rolls back on an unchecked exception.*
@@ -123,6 +123,10 @@ So catching an exception from a joined call does not save the transaction. If th
 - **Swallowed exceptions commit:** the proxy only sees what leaves the method.
 - **Marking in code:** `TransactionAspectSupport.currentTransactionStatus().setRollbackOnly()`.
 - An exception thrown **during the commit itself** (a constraint violation at flush, deferred constraints) appears after your method has returned, at the proxy.
+
+```demo
+name: commit-anyway
+```
 
 ### Why it sometimes does not start {#not-starting}
 
