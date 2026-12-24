@@ -6,7 +6,7 @@ summary: A side-by-side comparison of the monolith, the modular monolith and mic
 tags: [Microservices, Monolith, Migration, Strangler fig, Modular monolith, Architecture, Spring, Gateway]
 order: 35
 topic: Microservices / Fundamentals
-updated: 2026-12-01
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -18,10 +18,12 @@ subnav: true
 - How do you migrate a live system, step by step?
 - How do you know a migration is working, or that it went too far?
 
-This lesson goes wide on the **comparison** and the **migration strategies**. For how to find service boundaries, the modular monolith in detail and splitting the shared database, see [Decomposition and migration](lesson:monolith-to-microservices#boundaries). For moving the data itself, see [SQL and NoSQL migration](lesson:sql-nosql-migration#phases). The examples use a bank. Play the four scenes: the three styles, the strangler fig, extracting one service, and the decision.
+This lesson goes wide on the **comparison** and the **migration strategies**. For how to find service boundaries, the modular monolith in detail and splitting the shared database, see [Decomposition and migration](lesson:monolith-to-microservices#boundaries). For moving the data itself, see [SQL and NoSQL migration](lesson:sql-nosql-migration#phases). The examples use a bank.
+
+Inside a monolith, a call between two modules cannot get lost. See what changes when the network sits between them:
 
 ```demo
-name: monolith-microservices-walk
+name: longer-chain
 ```
 
 > **One sentence to remember:** *Start simple, split only for a reason you can name, and move one small slice at a time with a way back.*

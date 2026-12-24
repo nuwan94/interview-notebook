@@ -6,7 +6,7 @@ summary: The theory behind microservices and databases that interviewers probe: 
 tags: [Distributed systems, CAP, Consistency, Replication, Raft, Consensus]
 order: 32
 topic: Microservices / Fundamentals
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -27,10 +27,10 @@ Typical questions:
 - Why can't you trust timestamps?
 - What is consistent hashing?
 
-The animation has four scenes: a network split (CP or AP), quorum reads and writes, Raft consensus, and consistent hashing. The examples use banking data.
+The examples use banking data. Start with the question behind the CAP theorem: what should a system do when its parts cannot talk?
 
 ```demo
-name: distributed-walk
+name: cut-the-cable
 ```
 
 > **One sentence to remember:** *The network will split and machines will fail, so every design trades consistency against availability and speed.*
@@ -195,6 +195,10 @@ Say you have **N** replicas. A write waits for **W** confirmations, and a read a
 
 If **W + R > N**, every group of replicas that a read asks shares at least one replica with every group that took a write. So a read always sees the latest confirmed write. The replica with the highest version number wins. A typical setting is N=3, W=2, R=2.
 
+```demo
+name: overlap-copies
+```
+
 | Setting | Effect |
 | --- | --- |
 | W = N, R = 1 | Reads are fast. Writes fail if any replica is down. |
@@ -245,6 +249,10 @@ Replication and partitioning work together: each shard is replicated.
 With `hash(key) mod N`, changing N moves almost every key to a new node.
 
 **Consistent hashing** fixes this. Nodes and keys sit on the same circle of hash values, called the **hash ring**. A key belongs to the first node you meet going clockwise from the key. When you add or remove a node, only the keys next to it move. That is about **1/N** of all keys.
+
+```demo
+name: move-the-keys
+```
 
 **Virtual nodes** improve this further. Each real node owns many points on the ring. This spreads the load evenly, and when a node fails, its keys go to many neighbours instead of one.
 

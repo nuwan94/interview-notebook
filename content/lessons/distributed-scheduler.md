@@ -6,7 +6,7 @@ summary: How to run scheduled jobs correctly when a service has many instances: 
 tags: [Scheduling, Distributed systems, Quartz, ShedLock, Spring, Kubernetes]
 order: 41
 topic: Microservices / State and coordination
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ This lesson covers the options, from a one-line lock to a full scheduling servic
 
 It builds on [microservice patterns](lesson:microservice-patterns) and uses [idempotency](lesson:microservice-patterns#idempotency) a lot. Its coordination ideas are like [locks in Java](lesson:java-concurrency), but across processes instead of threads.
 
-The animation has three scenes: duplicate runs and a lock, leader failover with fencing, and workers claiming tasks from a database.
+A job that is right on one server goes wrong on three. Fix it, and then make the job slower:
 
 ```demo
-name: scheduler-walk
+name: three-clocks
 ```
 
 > **One sentence to remember:** *A scheduled job may run more than once in a cluster, so make it idempotent.*
@@ -137,7 +137,11 @@ The fix is a **fencing token**:
 2. The leader sends this number with each write.
 3. The resource (a database, storage or a downstream API) **rejects tokens lower than the highest it has seen**.
 
-The second scene of the animation shows this.
+Try it with and without the check:
+
+```demo
+name: old-leader
+```
 
 ```mermaid
 sequenceDiagram
@@ -190,6 +194,10 @@ Lighter tools with the same database-backed idea are **db-scheduler** and **JobR
 For high volume or dynamic jobs, make each task a **row**, and let workers claim the rows that are due.
 
 The key is `SELECT ... FOR UPDATE SKIP LOCKED`, which PostgreSQL, MySQL 8 and Oracle support. A worker locks the rows it takes and ignores rows that other workers have locked. So workers never block each other and never take the same row.
+
+```demo
+name: claim-jobs
+```
 
 ```sql
 -- claim up to 10 due tasks, with a lease

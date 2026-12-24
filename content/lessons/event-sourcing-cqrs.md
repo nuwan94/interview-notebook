@@ -6,7 +6,7 @@ summary: How event sourcing and CQRS work and when to use them: commands, events
 tags: [Microservices, Event sourcing, CQRS, Events, Projections, Axon, Consistency]
 order: 40
 topic: Microservices / State and coordination
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ Event sourcing and CQRS come up when an interviewer asks about audit trails, led
 
 This lesson goes deeper than the overview in [state management](lesson:microservice-state). Related lessons: the [saga pattern](lesson:saga) (processes that span services), [messaging](lesson:messaging) (how events travel), [microservice patterns](lesson:microservice-patterns) (database per service and the outbox) and [distributed systems](lesson:distributed-systems) (consistency).
 
-The animation has five scenes: commands and events, the event store, read models, eventual consistency, and changing events.
+Here is an account that stores no balance at all:
 
 ```demo
-name: event-sourcing-walk
+name: replay-events
 ```
 
 > **One sentence to remember:** *Store every change as an event that never changes, and build the current state and all read views from those events.*
@@ -118,6 +118,10 @@ Try it in the lab: [Read models built from events](lab:ms-es-read-models).
 ## Eventual consistency {#consistency}
 
 The read model is updated **after** the event is stored. So a screen that reads straight after a write may show old data for a short time. **Eventual consistency** means the two sides agree after a short delay, not at the same instant.
+
+```demo
+name: late-view
+```
 
 Ways to deal with it:
 

@@ -6,7 +6,7 @@ summary: Broker-independent messaging concepts for microservices: queues vs publ
 tags: [Messaging, Microservices, Events, Queues, Reliability]
 order: 37
 topic: Microservices / Communication
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -16,10 +16,10 @@ The answer does not depend on a product. RabbitMQ, ActiveMQ, Amazon SQS and SNS,
 
 It deepens the [asynchronous communication section](lesson:microservice-patterns#sync-async) of the patterns lesson. It is also the base for the [outbox pattern](lesson:microservice-patterns#outbox), [sagas](lesson:saga) and [reliable job queues](lesson:distributed-scheduler#skip-locked). The examples use a banking-style system.
 
-Play the four scenes: queue vs publish/subscribe, acknowledgement and duplicates, retries and dead letters, and ordering.
+A broker sends a message again when it hears no confirmation. See what that does to money:
 
 ```demo
-name: messaging-walk
+name: twice-delivered
 ```
 
 > **One sentence to remember:** *Messaging decouples services, but it brings duplicates and reordering, so consumers must handle both.*
@@ -193,6 +193,10 @@ Failures are of two kinds:
 
 - **Transient failures,** such as a database that is briefly down. A retry will work.
 - **Permanent failures,** such as a malformed message or a bug. A retry never works. This is a **poison message**.
+
+```demo
+name: poison-message
+```
 
 Handle both kinds in this way:
 

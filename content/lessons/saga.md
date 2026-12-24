@@ -6,7 +6,7 @@ summary: How a saga keeps data consistent across microservices without distribut
 tags: [Microservices, Saga, Transactions, Consistency, Orchestration, Choreography]
 order: 39
 topic: Microservices / State and coordination
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ subnav: true
 
 With [database per service](lesson:microservice-patterns#db-per-service) there is no single ACID transaction across services. Two-phase commit is avoided too ([why](lesson:microservice-patterns#q-two-phase)). The example is a trip booking: a flight, a hotel and a payment, each in its own service. This lesson builds on the [microservice patterns lesson](lesson:microservice-patterns), especially the [transactional outbox](lesson:microservice-patterns#outbox) and [idempotency](lesson:microservice-patterns#idempotency).
 
-Play the three scenes: an orchestrated saga, a failure with compensation, and a choreographed saga.
+A saga cannot roll back, so the order of its steps matters. This one starts in a bad order:
 
 ```demo
-name: saga-walk
+name: order-the-saga
 ```
 
 > **One sentence to remember:** *A saga is a chain of small local transactions, and a failed step is repaired by undoing the earlier ones.*

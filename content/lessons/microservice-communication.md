@@ -6,7 +6,7 @@ summary: How microservices talk to each other and to clients: synchronous vs asy
 tags: [Microservices, REST, gRPC, API gateway, BFF, Versioning, Contracts, Service discovery, Spring Cloud Gateway]
 order: 35
 topic: Microservices / Communication
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -29,10 +29,10 @@ Related lessons:
 - [Kubernetes](lesson:kubernetes), for Services and DNS,
 - [authentication](lesson:authn-authz) and [JWT](lesson:jwt), for what the gateway checks.
 
-The animation has four scenes: REST, gRPC or events; the API gateway and BFF; contracts and versioning; and finding other services.
+The first choice is whether to wait for an answer at all:
 
 ```demo
-name: communication-walk
+name: wait-or-not
 ```
 
 > **One sentence to remember:** *Use events when no answer is needed now, REST at the edge behind one gateway, and change every API only in steps that keep old callers working.*
@@ -128,6 +128,10 @@ Try it in the lab: [One front door: gateway and backend for frontend](lab:ms-api
 ## Contracts, compatibility and versioning {#contracts}
 
 An API is a **contract** between teams that deploy on their own schedules. You cannot change it and fix every caller at the same moment. So you change it in steps that never break a caller.
+
+```demo
+name: break-the-client
+```
 
 | Change | Safe? |
 | --- | --- |

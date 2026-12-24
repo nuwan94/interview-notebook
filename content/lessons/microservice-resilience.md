@@ -6,7 +6,7 @@ summary: How to design services that survive failure: why failures cascade, time
 tags: [Microservices, Resilience, Circuit breaker, Retry, Bulkhead, Timeout, Resilience4j, Load shedding]
 order: 36
 topic: Microservices / Communication
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -27,10 +27,10 @@ This lesson explains each idea, how they fit together, and how to configure them
 - [Kubernetes](lesson:kubernetes) covers probes and autoscaling.
 - [Idempotency in state management](lesson:microservice-state) covers what makes retries safe.
 
-Play the five scenes: timeouts and retries, the circuit breaker, bulkheads, load shedding, and graceful degradation.
+A slow service does more damage than a dead one. Try to keep this site up:
 
 ```demo
-name: resilience-walk
+name: slow-service
 ```
 
 > **One sentence to remember:** *Assume every remote call can fail or hang, so limit its time, retry a little, and fall back to a smaller answer.*
@@ -80,6 +80,10 @@ Many failures are **transient**. Examples are a dropped connection, a brief over
 - **Use exponential backoff**, such as 100 ms, 200 ms and 400 ms, with **jitter**, which is random variation. Then a thousand clients do not retry in step.
 - **Cap the attempts**, to two or three, and cap the total time.
 - **Retry at one layer only.** If three layers each retry three times, one request can become 27 calls. This is a **retry storm**, and it can finish off a service that is trying to recover. Use a **retry budget**, for example extra calls of at most 10 percent of normal traffic.
+
+```demo
+name: retry-storm
+```
 
 A related technique is the **hedged request**. If no answer comes in the usual time, send a second request to another instance and use whichever reply arrives first. It cuts the slowest response times at the cost of extra load. Use it only for idempotent reads.
 

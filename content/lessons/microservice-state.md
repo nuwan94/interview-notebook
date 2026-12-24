@@ -6,7 +6,7 @@ summary: Where state lives in a microservice system and how to manage it: statel
 tags: [Microservices, State, Stateless, Sessions, Idempotency, Event sourcing, CQRS, Kubernetes]
 order: 38
 topic: Microservices / State and coordination
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -25,10 +25,10 @@ This lesson answers them. It builds on these lessons:
 - [the saga pattern](lesson:saga) and [messaging](lesson:messaging) for state that spans services.
 - [Kubernetes](lesson:kubernetes) for where the instances run.
 
-Play the five scenes: staying stateless, where each kind of state lives, idempotent retries, event sourcing with CQRS, and stateful workloads on Kubernetes.
+See what goes wrong when a server keeps state in its own memory:
 
 ```demo
-name: microservice-state-walk
+name: lost-cart
 ```
 
 > **One sentence to remember:** *Keep services stateless, give every piece of state one owner, and make every call safe to retry.*
@@ -143,6 +143,10 @@ class Account {
 ## Idempotency: making retries safe {#idempotency}
 
 Networks lose responses, clients time out, and brokers deliver messages at least once. So **every call may arrive more than once**.
+
+```demo
+name: press-twice
+```
 
 An operation is **idempotent** if doing it twice has the same effect as doing it once. `GET`, `PUT` and `DELETE` are idempotent by definition. `POST /payments` is not, so you make it idempotent.
 

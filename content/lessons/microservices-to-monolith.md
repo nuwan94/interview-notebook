@@ -6,7 +6,7 @@ summary: Why teams merge services back into a larger unit and how to do it witho
 tags: [Microservices, Monolith, Consolidation, Migration, Modular monolith, Architecture, Spring Modulith, Gateway]
 order: 36
 topic: Microservices / Fundamentals
-updated: 2026-12-01
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,12 @@ Most lessons about architecture move in one direction: from a monolith to micros
 - What happens to the databases and the sagas?
 - What do you lose when you merge?
 
-This lesson builds on [Monolith vs microservices](lesson:monolith-vs-microservices#reverse) and [Decomposition and migration](lesson:monolith-to-microservices#modular). The examples use a bank. Play the four scenes: the signs, the merge steps, the data, and what to keep apart.
+This lesson builds on [Monolith vs microservices](lesson:monolith-vs-microservices#reverse) and [Decomposition and migration](lesson:monolith-to-microservices#modular). The examples use a bank.
+
+Your own change history shows which services belong together. Find them:
 
 ```demo
-name: microservices-to-monolith-walk
+name: change-together
 ```
 
 > **One sentence to remember:** *If services always change together, merge them behind the same contract, in small steps with a way back.*

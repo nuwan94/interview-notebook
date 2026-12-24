@@ -6,7 +6,7 @@ summary: The core microservice patterns interviewers ask about: when to use micr
 tags: [Microservices, Architecture, Resilience, Spring Cloud, Patterns]
 order: 33
 topic: Microservices / Fundamentals
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ This lesson puts the patterns in five groups: structure, communication, resilien
 
 The examples use a small banking system with an account service, a ledger service, a transfer service and a notification service.
 
-The animation has three scenes: the circuit breaker, the API gateway with service discovery, and the transactional outbox.
+Two patterns come up in almost every interview. The first is the circuit breaker:
 
 ```demo
-name: microservice-walk
+name: breaker-switch
 ```
 
 > **One sentence to remember:** *Microservices buy independent teams and scaling with network failures and split data, and each pattern pays one of those costs.*
@@ -268,6 +268,10 @@ A service often has to update its database **and** publish an event. Doing these
 - If it publishes first and the database change then fails, the event describes something that never happened.
 
 A distributed transaction over the database and the broker (2PC) is avoided in microservices.
+
+```demo
+name: lost-event
+```
 
 The **outbox** pattern solves this:
 

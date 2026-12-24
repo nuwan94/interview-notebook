@@ -6,7 +6,7 @@ summary: How to decide service boundaries and migrate safely: monolith vs micros
 tags: [Microservices, DDD, Bounded context, Strangler fig, Modular monolith, Migration, Spring Modulith]
 order: 34
 topic: Microservices / Fundamentals
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -27,10 +27,10 @@ It builds on [microservice patterns](lesson:microservice-patterns), which gives 
 - [Monolith vs microservices](lesson:monolith-vs-microservices#compare), a full comparison, a decision guide and a catalogue of migration strategies.
 - [Microservices back to a monolith](lesson:microservices-to-monolith#signals), when and how to merge services back.
 
-The animation has four scenes: finding the boundaries, the strangler fig, splitting the database, and the modular monolith.
+The hardest part is deciding where to cut. Try it on a small bank:
 
 ```demo
-name: decomposition-walk
+name: draw-boundaries
 ```
 
 > **One sentence to remember:** *Draw boundaries around business capabilities, clean them up inside the monolith, then move one slice at a time and split the database last.*
@@ -129,6 +129,10 @@ The **strangler fig** is a vine that grows around a tree until it replaces it. T
 3. **Route** that slice's requests to the new service. Everything else still goes to the monolith. If the new service misbehaves, switch the route back.
 4. Repeat, and move the riskier and more tangled slices later. Keep the data in step during the move, with events or **change data capture** (CDC), which reads the database's change log.
 5. When nothing is routed to the monolith any more, **switch it off**.
+
+```demo
+name: turn-the-tap
+```
 
 Why it works:
 
