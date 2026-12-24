@@ -1637,7 +1637,7 @@
   {"term":"temperature","aliases":[],"short":"A setting for how adventurous the choice of the next token is. Low is steadier. Not every model accepts it.","more":"","in":["llm-basics"]},
   {"term":"sampling","aliases":[],"short":"Picking the next token from the probabilities the model gives.","more":"","in":["llm-basics"]},
   {"term":"hallucination","aliases":["hallucinations"],"short":"A false statement made with confidence, because the model produces likely text rather than checked text.","more":"","in":["llm-basics"]},
-  {"term":"stop reason","aliases":["stop_reason"],"short":"The field in a response that says why the model stopped: finished, out of room, wants a tool or declined.","more":"","in":["llm-basics"]},
+  {"term":"stop reason","aliases":["stop_reason"],"short":"The field in a response that says why the model stopped: finished, out of room, wants a tool or declined.","more":"","in":["llm-basics","agents"]},
   {"term":"system prompt","aliases":[],"short":"The standing instructions sent with every request: the job, the audience and the rules.","more":"","in":["prompting-structured-output"]},
   {"term":"structured output","aliases":[],"short":"Making a model answer in a fixed shape, usually JSON that follows a schema, so code can read it.","more":"","in":["prompting-structured-output"]},
   {"term":"few-shot","aliases":[],"short":"Putting a few worked examples in the prompt to show the format or judgement you want.","more":"","in":["prompting-structured-output"]},
@@ -1647,5 +1647,7 @@
   {"term":"time to first token","aliases":[],"short":"How long after the request the first piece of the answer arrives.","more":"","in":["calling-models-reliably"]},
   {"term":"tool use","aliases":["tool calling","function calling"],"short":"A model asks your code to run a function by naming it and giving JSON input. Your code decides, runs it and sends back the result.","more":"","in":["tool-use"]},
   {"term":"tool result","aliases":[],"short":"What your code sends back for a tool call: the output or an error message, with the ID of the call.","more":"","in":["tool-use"]},
-  {"term":"parallel tool calls","aliases":[],"short":"Several tool requests in one model reply, which saves round trips to the model.","more":"","in":["tool-use"]}
+  {"term":"parallel tool calls","aliases":[],"short":"Several tool requests in one model reply, which saves round trips to the model.","more":"","in":["tool-use"]},
+  {"term":"agent loop","aliases":["AI agent"],"short":"A model chooses a tool, your code runs it, and the result goes back, again and again until the task is done or your code stops it.","more":"","in":["agents"]},
+  {"term":"task budget","aliases":[],"short":"A token budget that the model is told about so it can finish neatly. On the Claude API it is a hint, not a hard limit.","more":"","in":["agents"]}
 ]

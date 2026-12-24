@@ -228,6 +228,7 @@ The last one is a useful trick. When an action is risky, let the tool **propose*
 
 ## Related pieces {#related}
 
+- [Agents and the agent loop](lesson:agents): this cycle run many times, with goals and stop rules.
 - [Prompting and structured output](lesson:prompting-structured-output): the same schemas, for answers instead of actions.
 - [Calling a model reliably](lesson:calling-models-reliably): each turn is a model call that can fail.
 - [REST API design](lesson:rest-api-design#idempotency): good tools and good APIs have a lot in common.

@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "The basics", "v": [
+    {"q":"What makes something an agent and not a workflow?","o":["The model chooses the next step","It uses more than one model","It runs on a schedule","It has a chat window"],"w":"In a workflow, your code fixes the steps."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"Which task fits an agent best?","o":["Find out why a payment failed","Send a statement every month","Sort one email into a folder","Copy a form into a database"],"w":"The steps cannot be written down in advance."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"Why does a 20-turn run cost more than 20 times one turn?","o":["Each turn sends the whole history again","The provider charges a loop fee","Tools get slower with each turn","The model changes after 10 turns"],"w":"So every turn is longer than the last."}
+  ]},
+  {"t": "Checking the work", "v": [
+    {"q":"Each step works 95% of the time. About how many 20-step runs have no mistake?","o":["36%","95%","75%","5%"],"w":"0.95 to the power 20 is about 0.36."}
+  ]},
+  {"t": "Checking the work", "v": [
+    {"q":"What is the best proof that a coding agent is finished?","o":["The tests run and pass","The model says it is sure","The reply is long","No tool returned an error in the last turn"],"w":"Use a fact from outside the model."}
+  ]},
+  {"t": "Checking the work", "v": [
+    {"q":"Why should a goal include a way out?","o":["Without one, the model may invent a success","It makes replies shorter","The API requires it","It removes the need for a turn limit"],"w":"Let it say that it could not finish."}
+  ]},
+  {"t": "Stopping and asking", "v": [
+    {"q":"Which rule catches a stuck agent earliest?","o":["Stop when the same call repeats","A limit of 50 turns","A sentence in the prompt","A larger context window"],"w":"The turn limit is still needed for agents that wander."}
+  ]},
+  {"t": "Stopping and asking", "v": [
+    {"q":"The stop reason is max_tokens. What does that mean?","o":["The reply was cut off","The task is finished","The agent used all its turns","The model refused"],"w":"Do not treat it as success or run a half-written call."}
+  ]},
+  {"t": "Stopping and asking", "v": [
+    {"q":"Which action should wait for a person?","o":["Refunding a payment","Reading a help page","Saving a draft","Searching the customer's own payments"],"w":"Ask by how hard the action is to undo."}
+  ]},
+  {"t": "Stopping and asking", "v": [
+    {"q":"What goes wrong if the agent asks before every step?","o":["People approve without reading","The model runs out of tools","The API refuses the request","The agent loses its permissions"],"w":"Fewer questions get more attention."}
+  ]}
+ ]
+}

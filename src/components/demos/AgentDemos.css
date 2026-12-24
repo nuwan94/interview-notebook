@@ -1,0 +1,50 @@
+/* hands-on demos of the agents lesson: ClosedRoads, LongRuns, StopRules, AskFirst */
+
+/* closed roads */
+.cr-town { position: relative; display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); max-width: 30rem; margin: 0.9rem 0; }
+.cr-town button { aspect-ratio: 1; min-width: 0; padding: 0; border: 1px solid var(--color-rule); background: var(--color-paper); color: var(--color-ok); font: inherit; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+.cr-town button:hover:not(:disabled) { background: var(--color-pen-soft); }
+.cr-town button:disabled { cursor: default; }
+.cr-town button[aria-pressed='true'] { background: repeating-linear-gradient(45deg, var(--color-soft) 0 5px, var(--color-rule) 5px 10px); }
+.cr-town button.is-goal { background: var(--color-ok-soft); }
+.cr-town button.is-known { box-shadow: inset 0 0 0 3px var(--color-pen); }
+.cr-van { position: absolute; top: calc((var(--y) + 0.08) * 100% / var(--rows)); left: calc((var(--x) + 0.08) * 100% / var(--cols)); display: grid; place-items: center; width: calc(52% / var(--cols)); aspect-ratio: 1; border-radius: 6px; font-size: 0.85rem; font-style: normal; font-weight: 700; pointer-events: none; transition: top 0.35s ease, left 0.35s ease; }
+.cr-van.is-agent { margin: calc(32% / var(--cols)) 0 0 calc(32% / var(--cols)); border-radius: 50%; }
+.cr-van.is-script { border: 2px solid var(--color-warn); background: var(--color-warn-soft); color: var(--color-warn); }
+.cr-van.is-agent { border: 2px solid var(--color-pen); background: var(--color-pen-soft); color: var(--color-pen); }
+.live .cr-score { display: grid; gap: 0.7rem; margin: 0; }
+.cr-score dt { font-size: 0.88rem; }
+.cr-score dt i { display: inline-block; width: 0.8rem; height: 0.8rem; margin-right: 0.4rem; vertical-align: -0.05rem; }
+.cr-score .is-script { border-radius: 2px; background: var(--color-warn); }
+.cr-score .is-agent { border-radius: 50%; background: var(--color-pen); }
+.cr-score dd { min-height: 1.8rem; margin: 0; }
+
+/* long runs */
+.lr-sum strong, .st-sum strong, .af-sum strong { font-size: 2rem; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.lr-plot { display: flex; flex-direction: column; gap: 2px; margin-top: 0.8rem; border-inline: 2px solid var(--color-soft); background: var(--color-paper); }
+.lr-plot i { height: 3px; transition: width 0.25s ease; }
+.lr-plot .is-ok { background: var(--color-ok); }
+.lr-plot .is-bad { background: var(--color-bad); }
+.lr-axis { display: flex; justify-content: space-between; margin: 0.2rem 0 0.6rem; font-size: 0.8rem; color: var(--color-soft); }
+
+/* stop rules */
+.live .st-sum { display: flex; flex-wrap: wrap; gap: 0.2rem 1.8rem; margin-top: 0.7rem; }
+.demo.live .st-list { margin: 0.8rem 0; }
+.demo.live .st-list li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0.3rem 0.6rem; margin: 0; padding: 0.5rem 0; line-height: 1.3; }
+.st-list div { display: grid; grid-template-columns: repeat(30, minmax(0, 1fr)); gap: 2px; width: 100%; }
+.st-list i { height: 1.1rem; border-radius: 2px; background: var(--color-rule); transition: background-color 0.2s; }
+.st-list i.is-ok { background: var(--color-ok); }
+.st-list i.is-warn { background: var(--color-warn); }
+.st-list i.is-bad { background: var(--color-bad); }
+
+/* ask first */
+.live .af-sum { min-height: 4.6rem; margin-top: 0.7rem; }
+.af-sum span { margin-right: 0.8rem; }
+.demo.live .af-list li { display: flex; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0; padding: 0.4rem 0; border-top: 1px solid var(--color-rule); line-height: 1.3; }
+.af-list small { display: block; font-size: 0.82rem; color: var(--color-soft); }
+.af-list .chip { flex: none; justify-content: center; min-width: 6.6rem; min-height: 2.75rem; }
+
+@container (min-width: 34rem) { .live .cr-score { grid-template-columns: 1fr 1fr; } }
+@media (prefers-reduced-motion: reduce) {
+  .cr-van, .lr-plot i, .st-list i { transition: none; }
+}
