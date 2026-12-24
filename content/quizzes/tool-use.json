@@ -1,0 +1,31 @@
+{
+ "questions": [
+  {"t": "How it works", "v": [
+    {"q":"Who runs a tool that you define?","o":["Your code","The model","The model provider","The user's browser"],"w":"The model only writes a request."}
+  ]},
+  {"t": "How it works", "v": [
+    {"q":"What does the model see when it chooses a tool?","o":["The name, description and input schema","The source code","The database tables","The logs of earlier calls"],"w":"So the description decides how well it chooses."}
+  ]},
+  {"t": "How it works", "v": [
+    {"q":"How does a tool result refer to its call?","o":["By the call's ID","By the tool's name only","By its position in the log","By the time it ran"],"w":"The same tool can be called twice in one reply."}
+  ]},
+  {"t": "How it works", "v": [
+    {"q":"A tool failed. What do you send back?","o":["A result marked as an error, with a useful message","Nothing","A full stack trace","A made-up value"],"w":"Every call needs a result."}
+  ]},
+  {"t": "How it works", "v": [
+    {"q":"Why return all parallel results together?","o":["Every call in the reply needs its result in the next message","It uses less memory","Tools cannot run at the same time","The results must be sorted"],"w":"A missing result makes the API refuse the request."}
+  ]},
+  {"t": "Safety and design", "v": [
+    {"q":"Where should a tool get the customer ID?","o":["From the login","From the model's input","From the user's message","From the tool's description"],"w":"The model can be talked into using another ID."}
+  ]},
+  {"t": "Safety and design", "v": [
+    {"q":"What does strict mode guarantee?","o":["The input has the right shape","The values are true","The user has permission","The tool will not fail"],"w":"Shape is not meaning."}
+  ]},
+  {"t": "Safety and design", "v": [
+    {"q":"Which tool is safest to give a support helper?","o":["block_card for the signed-in customer","run_sql","run_shell_command","update_any_table"],"w":"A narrow tool limits the damage."}
+  ]},
+  {"t": "Safety and design", "v": [
+    {"q":"Why limit the number of turns in the loop?","o":["A confused model can keep asking for tools","The model forgets after two turns","Tool IDs run out","The schema expires"],"w":"Each turn costs time and money."}
+  ]}
+ ]
+}

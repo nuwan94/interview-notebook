@@ -1644,5 +1644,8 @@
   {"term":"repair loop","aliases":[],"short":"Sending a rejected answer back to the model with the reason, a limited number of times.","more":"","in":["prompting-structured-output"]},
   {"term":"prompt injection","aliases":[],"short":"Text a model reads, such as an email or web page, that tries to give it new orders.","more":"","in":["prompting-structured-output"]},
   {"term":"prompt caching","aliases":[],"short":"The provider reuses the matching start of earlier requests, which is cheaper and faster.","more":"","in":["calling-models-reliably"]},
-  {"term":"time to first token","aliases":[],"short":"How long after the request the first piece of the answer arrives.","more":"","in":["calling-models-reliably"]}
+  {"term":"time to first token","aliases":[],"short":"How long after the request the first piece of the answer arrives.","more":"","in":["calling-models-reliably"]},
+  {"term":"tool use","aliases":["tool calling","function calling"],"short":"A model asks your code to run a function by naming it and giving JSON input. Your code decides, runs it and sends back the result.","more":"","in":["tool-use"]},
+  {"term":"tool result","aliases":[],"short":"What your code sends back for a tool call: the output or an error message, with the ID of the call.","more":"","in":["tool-use"]},
+  {"term":"parallel tool calls","aliases":[],"short":"Several tool requests in one model reply, which saves round trips to the model.","more":"","in":["tool-use"]}
 ]
