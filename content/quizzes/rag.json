@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "The basics", "v": [
+    {"q":"What does RAG do before the model answers?","o":["It searches your documents and adds the results to the prompt","It trains the model on your documents","It asks a second model for its opinion","It raises the temperature"],"w":"The model itself does not change."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"All your help text is 30 pages. What is the simplest good solution?","o":["Send all of it in the prompt","A vector database","Fine-tuning","A reranker"],"w":"No search means no search mistakes."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"A customer asks for their balance. Where should it come from?","o":["A tool that reads the database","The vector index","The training data","A longer prompt"],"w":"Live data does not belong in a document index."}
+  ]},
+  {"t": "Search", "v": [
+    {"q":"Which question is hard for vector search alone?","o":["What does error E-4711 mean?","Someone took my wallet","Is it expensive to pay abroad?","I live somewhere else now"],"w":"Codes look alike to an embedding model. Word search finds them."}
+  ]},
+  {"t": "Search", "v": [
+    {"q":"Why does reciprocal rank fusion use places and not scores?","o":["The two scores have different scales","Places are more secret","Scores change every day","Vector search has no scores"],"w":"A BM25 score and a cosine value cannot be added."}
+  ]},
+  {"t": "Search", "v": [
+    {"q":"You change the embedding model. What must you do?","o":["Embed all documents again","Only embed new documents","Lower the chunk size","Nothing, the numbers are compatible"],"w":"Numbers from two models cannot be compared."}
+  ]},
+  {"t": "Chunks", "v": [
+    {"q":"A rule and its exception land in different chunks. What can happen?","o":["A confident wrong answer","A slower index","An error from the API","A longer embedding"],"w":"The model cannot know that something was cut off."}
+  ]},
+  {"t": "Chunks", "v": [
+    {"q":"What does a reranker do?","o":["It reads the question and each candidate together and sorts again","It cuts documents into pieces","It translates the question","It stores embeddings"],"w":"It is slower than the first search, so it sees only the candidates."}
+  ]},
+  {"t": "Safety and repair", "v": [
+    {"q":"Where do access rights belong?","o":["In the filter of the search","In the system prompt","In a check after the answer","In the name of the file"],"w":"A forbidden page must never reach the prompt."}
+  ]},
+  {"t": "Safety and repair", "v": [
+    {"q":"The right piece was not sent to the model. What do you repair first?","o":["The search","The prompt","The model","The temperature"],"w":"Nothing after the search can bring the page back."}
+  ]}
+ ]
+}

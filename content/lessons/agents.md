@@ -237,6 +237,7 @@ Paying the bill each month, on the other hand, has fixed steps. That is a schedu
 ## Related pieces {#related}
 
 - [Tool use](lesson:tool-use): one turn of the loop, in detail.
+- [RAG](lesson:rag): search as one of the agent's tools.
 - [Calling a model reliably](lesson:calling-models-reliably): each turn can time out or fail.
 - [How LLMs work](lesson:llm-basics): why the whole history is sent every time.
 

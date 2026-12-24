@@ -1,0 +1,19 @@
+/* hands-on demos: RagDemos */
+.rg-input { display: grid; gap: 0.2rem; margin: 0.8rem 0; font-size: 0.9rem; }
+.rg-input input { width: 100%; min-height: 2.75rem; padding: 0.4rem 0.6rem; border: 2px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 1rem; }
+.demo.live .rg-hits { display: grid; align-content: start; gap: 0.4rem; min-height: 11rem; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .rg-hits li { display: grid; margin: 0; padding: 0.45rem 0.7rem; border: 2px solid var(--color-rule); border-radius: 10px; line-height: 1.4; }
+.demo.live .rg-hits li::before { content: none; }
+.demo.live .rg-hits li:first-child { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .rg-hits .is-none:first-child { border: 2px dashed var(--color-bad); background: var(--color-bad-soft); }
+.live .rg-page { margin: 0.8rem 0; padding: 0.7rem; border-radius: 8px; background: var(--color-paper); line-height: 2; }
+.rg-page .is-in { padding-block: 0.15rem; background: var(--color-warn-soft); font-weight: 700; }
+.rg-page .is-cut { border-left: 3px solid var(--color-bad); padding-left: 0.25rem; }
+.rg-pieces { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin: 0.8rem 0; }
+.rg-pieces i { height: 1.7rem; border: 3px solid transparent; border-radius: 5px; background: var(--color-rule); }
+.rg-pieces .is-need { background: var(--color-ok); }
+.rg-pieces .is-sent { border-color: var(--color-ink); }
+.live .rg-count { margin: 0.6rem 0 0; font-size: 0.85rem; color: var(--color-soft); }
+.rg-case { margin: 0.4rem 0 0.8rem; padding: 0.7rem; border-radius: 8px; background: var(--color-paper); }
+.rg-case dt { font-size: 0.85rem; color: var(--color-soft); }
+.rg-case dd { margin: 0 0 0.4rem; font-weight: 700; }

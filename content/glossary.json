@@ -1649,5 +1649,15 @@
   {"term":"tool result","aliases":[],"short":"What your code sends back for a tool call: the output or an error message, with the ID of the call.","more":"","in":["tool-use"]},
   {"term":"parallel tool calls","aliases":[],"short":"Several tool requests in one model reply, which saves round trips to the model.","more":"","in":["tool-use"]},
   {"term":"agent loop","aliases":["AI agent"],"short":"A model chooses a tool, your code runs it, and the result goes back, again and again until the task is done or your code stops it.","more":"","in":["agents"]},
-  {"term":"task budget","aliases":[],"short":"A token budget that the model is told about so it can finish neatly. On the Claude API it is a hint, not a hard limit.","more":"","in":["agents"]}
+  {"term":"task budget","aliases":[],"short":"A token budget that the model is told about so it can finish neatly. On the Claude API it is a hint, not a hard limit.","more":"","in":["agents"]},
+  {"term":"RAG","aliases":["retrieval-augmented generation"],"short":"Searching your documents first and putting the results into the prompt, so the model answers from them.","more":"","in":["rag"]},
+  {"term":"embedding","aliases":["embeddings"],"short":"A list of numbers that stands for the meaning of a text. Similar texts get similar numbers.","more":"","in":["rag"]},
+  {"term":"cosine similarity","aliases":[],"short":"A number for how close two embeddings point in the same direction. Near 1 means very similar.","more":"","in":["rag"]},
+  {"term":"BM25","aliases":[],"short":"A word search that ranks pages by shared words. Rare words count more.","more":"","in":["rag"]},
+  {"term":"hybrid search","aliases":[],"short":"Word search and vector search together, with the two result lists joined.","more":"","in":["rag"]},
+  {"term":"reciprocal rank fusion","aliases":["RRF"],"short":"Joining result lists by place: each result gets 1 / (60 + place) from every list.","more":"","in":["rag"]},
+  {"term":"chunk","aliases":["chunks"],"short":"A piece of a document that is searched and sent to the model on its own.","more":"","in":["rag"]},
+  {"term":"reranker","aliases":["reranking"],"short":"A model that reads the question and each search result together and sorts the results again.","more":"","in":["rag"]},
+  {"term":"HNSW","aliases":[],"short":"An index that finds near vectors fast by looking only at promising neighbours. It can miss some.","more":"","in":["rag"]},
+  {"term":"recall at k","aliases":[],"short":"The share of questions where the right page is among the first k results.","more":"","in":["rag"]}
 ]
