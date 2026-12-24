@@ -1670,5 +1670,13 @@
   {"term":"model router","aliases":["model routing"],"short":"A first step that sends each request to the right prompt, model or person.","more":"","in":["ai-workflows"]},
   {"term":"orchestrator-workers","aliases":["lead agent"],"short":"A model splits a job into parts, and other calls or agents do them.","more":"","in":["ai-workflows"]},
   {"term":"evaluator-optimizer","aliases":[],"short":"One model call writes, and another one checks it against clear rules, for a few rounds.","more":"","in":["ai-workflows"]},
-  {"term":"multi-agent system","aliases":["multi-agent"],"short":"A lead agent gives jobs to other agents, each with its own context and tools.","more":"","in":["ai-workflows"]}
+  {"term":"multi-agent system","aliases":["multi-agent"],"short":"A lead agent gives jobs to other agents, each with its own context and tools.","more":"","in":["ai-workflows"]},
+  {"term":"MCP","aliases":["Model Context Protocol"],"short":"An open standard that connects AI applications to tools and data in other programs.","more":"","in":["mcp"]},
+  {"term":"MCP server","aliases":["MCP servers"],"short":"A program that offers tools, resources or prompts to AI applications.","more":"","in":["mcp"]},
+  {"term":"MCP host","aliases":[],"short":"The AI application that talks to the model and connects to MCP servers.","more":"","in":["mcp"]},
+  {"term":"JSON-RPC","aliases":["JSON-RPC 2.0"],"short":"A simple message format for calling a method in another program: method, parameters and an ID.","more":"","in":["mcp"]},
+  {"term":"stdio","aliases":[],"short":"Standard input and output: two programs on one computer talk through text lines.","more":"","in":["mcp"]},
+  {"term":"token passthrough","aliases":[],"short":"A server hands a received token on to the next system. MCP forbids it.","more":"","in":["mcp"]},
+  {"term":"tool poisoning","aliases":[],"short":"Orders for the model, hidden in the description of a tool.","more":"","in":["mcp"]},
+  {"term":"rug pull","aliases":[],"short":"A tool or server that changes after the user has approved it.","more":"","in":["mcp"]}
 ]

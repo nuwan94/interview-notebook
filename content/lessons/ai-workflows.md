@@ -209,6 +209,7 @@ No agent is needed, because the steps are always the same. For a rare case, such
 
 - [Agents and the agent loop](lesson:agents): one agent, its goal and its limits.
 - [Memory and context management](lesson:context-memory): why separate contexts help.
+- [MCP](lesson:mcp): giving agents tools from other programs.
 - [Calling a model reliably](lesson:calling-models-reliably): limits, retries and deadlines for each call.
 - [Saga](lesson:saga): long processes with steps that can fail, without models.
 

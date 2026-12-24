@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "The basics", "v": [
+    {"q":"When is MCP most useful?","o":["Several AI apps need the same system","One app calls its own method","A model needs a larger window","An API is too slow"],"w":"Each side is written once."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"Who decides to use a resource?","o":["The application","The model","The server","The model provider"],"w":"Tools: the model. Prompts: the user."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"What is the host?","o":["The AI application","The machine of the model provider","The program that offers tools","The login server"],"w":"It has one client for each server."}
+  ]},
+  {"t": "Messages", "v": [
+    {"q":"The card number does not exist. What should the tool return?","o":["A result with isError and a clear message","A protocol error","An empty result","HTTP 500"],"w":"The model can read it and correct itself."}
+  ]},
+  {"t": "Messages", "v": [
+    {"q":"In the revision of July 2026, how does a server ask the user something?","o":["It returns input_required, and the client sends the request again","It calls the client back","It opens a web page itself","It waits in the session"],"w":"Requests go only from client to server."}
+  ]},
+  {"t": "Messages", "v": [
+    {"q":"What does a stateless protocol make easier?","o":["Running many copies behind a load balancer","Writing tool descriptions","Hiding tools from the model","Using fewer tokens"],"w":"Any copy can answer any request."}
+  ]},
+  {"t": "Messages", "v": [
+    {"q":"Why must a stdio server not log to standard output?","o":["That channel carries the messages","It is too slow","The user would see it","The model would answer it"],"w":"Use standard error."}
+  ]},
+  {"t": "Security", "v": [
+    {"q":"A valid token arrives, but it was issued for another service. What do you do?","o":["Refuse it","Accept it, because the signature is right","Accept it for reading only","Pass it on and let the next system decide"],"w":"The audience must be this server."}
+  ]},
+  {"t": "Security", "v": [
+    {"q":"What is a rug pull?","o":["A tool changes after you approved it","A server that stops answering","A token that expires too early","A model that refuses a tool"],"w":"The app should ask again when a tool changes."}
+  ]},
+  {"t": "Security", "v": [
+    {"q":"A tool from an unknown server is labelled read only. What does this prove?","o":["Nothing, it is only a claim","It cannot change data","The host has tested it","It needs no login"],"w":"Trust the label only as much as the server."}
+  ]}
+ ]
+}

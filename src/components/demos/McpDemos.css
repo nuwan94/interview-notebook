@@ -1,0 +1,30 @@
+/* hands-on demos: McpDemos */
+.mc-net { display: block; width: 100%; max-width: 30rem; margin: 0.6rem auto; }
+.mc-net line { stroke: var(--color-pen); stroke-width: 1.5; opacity: 0.6; }
+.mc-net rect { fill: var(--color-warn); }
+.mc-net .is-app { fill: var(--color-pen); }
+.mc-net .is-hub { fill: var(--color-ok-soft); stroke: var(--color-ok); stroke-width: 2; }
+.mc-net text { fill: var(--color-ok); font: 700 13px var(--font-mono, monospace); }
+.demo.live .mc-wire { max-height: 15rem; margin: 0.5rem 0; padding: 0.55rem 0.7rem; overflow: auto; border: 0; border-left: 4px solid var(--color-pen); border-radius: 6px; background: var(--color-paper); color: var(--color-ink); font-size: 0.74rem; line-height: 1.4; white-space: pre-wrap; overflow-wrap: anywhere; }
+.demo.live .mc-wire.is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .mc-wire.is-warn { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.demo.live .mc-wire.is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.mc-box { display: flex; flex-wrap: wrap; align-content: start; gap: 3px; min-height: 7rem; margin: 0.8rem 0; }
+.mc-box i { width: 14px; height: 14px; border-radius: 3px; background: var(--color-pen); }
+.mc-box .is-off { background: none; outline: 1px dashed var(--color-rule); outline-offset: -1px; }
+.mc-box .is-it { background: var(--color-warn); }
+.mc-row { display: flex; flex-wrap: wrap; gap: 0.4rem; margin: 0.7rem 0; }
+.mc-row > * { margin: 0; }
+.mc-doors { display: grid; gap: 6px; margin: 0.8rem 0; }
+.mc-doors > div { display: grid; padding: 0.45rem 0.75rem; border: 2px solid var(--color-rule); border-radius: 8px; line-height: 1.4; }
+.mc-doors .is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.mc-doors .is-warn { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.mc-doors .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.mc-doors .is-shut { border-style: dashed; color: var(--color-soft); }
+.demo.live .mc-trick { display: grid; gap: 6px; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .mc-trick li { display: grid; gap: 2px; margin: 0; padding: 0.45rem 0.75rem; border-left: 4px solid; border-radius: 6px; line-height: 1.4; }
+.demo.live .mc-trick li::before { content: none; }
+.demo.live .mc-trick .is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .mc-trick .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.mc-trick span { font-size: 0.88rem; }
+@media (min-width: 640px) { .mc-doors { grid-template-columns: repeat(3, 1fr); } }
