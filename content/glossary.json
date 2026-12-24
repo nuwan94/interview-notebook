@@ -1607,7 +1607,7 @@
   {"term":"declarative","short":"A style where you describe the end result you want, and the tool works out the steps. SQL, Kubernetes manifests and Terraform work this way.","in":["terraform"]},
   {"term":"policy as code","short":"Rules such as \"no public buckets\" written as code and checked automatically, for example on a Terraform plan with OPA, Sentinel or Checkov.","in":["terraform"]},
   {"term":"Terraform provider","aliases":["provider plugin"],"short":"A plugin that lets Terraform talk to one service, such as AWS, Kubernetes or Datadog, and defines that service's resource types.","in":["terraform"]},
-  {"term":"Terraform module","short":"A folder of Terraform files used as one reusable unit, with inputs (variables) and outputs, like a function.","in":["terraform"]},
+  {"term":"Terraform module","short":"A folder of Terraform files used as one reusable unit, with inputs (variables) and outputs, like a function.","in":["terraform"]},
   {"term":"CloudFormation stack","aliases":["stack (CloudFormation)"],"short":"The running copy of a CloudFormation template in one account and region. You create, update and delete its resources as one unit.","in":["cloudformation"]},
   {"term":"change set","aliases":["CloudFormation change set"],"short":"A preview of a CloudFormation update. It lists what would be added, changed, replaced or removed, and it changes nothing until you execute it.","in":["cloudformation"]},
   {"term":"StackSets","aliases":["StackSet"],"short":"A CloudFormation feature that deploys one template to many accounts and regions. With AWS Organizations, new accounts receive it automatically.","in":["cloudformation"]},

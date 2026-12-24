@@ -6,7 +6,7 @@ summary: Buckets, hash codes, collisions, treeification, resizing and the hashCo
 tags: [Java, Collections, Data structures]
 order: 15
 topic: Java / Collections
-updated: 2026-11-24
+updated: 2026-12-24
 ---
 
 Read the sections from top to bottom once and play every animation. Then go to the **interview questions** and answer each one out loud before you open it. Words with a dotted underline explain themselves when you hover over, focus or tap them.
@@ -81,10 +81,10 @@ static final int hash(Object key) {
 int index = (n - 1) & hash;     // n = table.length, always a power of two
 ```
 
-Play the animation and watch the 32 bits. In a table of 16 buckets, only the highlighted low bits choose the bucket.
+Try it with your own words. In a table of 16 buckets, only the last 4 bits choose the bucket.
 
 ```demo
-name: bucket-index
+name: find-the-bucket
 ```
 
 **Why `(n - 1) & hash` and not `%`?** Because `n` is a power of two, `n - 1` is a row of 1-bits: `16 - 1 = 0b1111`. An AND with that row keeps only the low bits of the hash. The result is the same as `hash mod n`, but it is faster and never negative.
@@ -137,13 +137,13 @@ A collision happens when two keys map to the same bucket. It is not a bug. There
 
 HashMap handles collisions with **separate chaining**: each bucket holds a linked list of nodes.
 
-There are two kinds of collision, and the animation shows both:
+There are two kinds of collision, and the demo has both:
 
 - **Same bucket, different hash.** `"banana"` and `"date"` have different hash codes. Only their low bits agree. The stored hash tells them apart at once, so `equals()` is never called.
 - **Same hash, different keys.** `"Aa"` and `"BB"` both have `hashCode() == 2112`. Only `equals()` can tell them apart.
 
 ```demo
-name: collision-chain
+name: who-is-asked
 ```
 
 Two details are worth remembering:
@@ -151,7 +151,7 @@ Two details are worth remembering:
 - **Java 8 adds new nodes at the tail** of a chain. Java 7 added them at the head. This matters for the old bug with resizing from two threads at once, and for keeping the order during a resize.
 - A lookup in a chain costs O(chain length). With a good hash function, the average chain holds well under one node. That is where "O(1) on average" comes from.
 
-Try `Aa`, `BB`, `AaAa` and `BBBB` in the box above. Strings built from `"Aa"` and `"BB"` blocks all share one hash. Attackers use this to create collisions on purpose (see the hash-flooding question).
+Try `Aa` and `BB`, and then `AaAa` and `BBBB`, in the [bucket demo](#bucket-index). Strings built from `"Aa"` and `"BB"` blocks all share one hash. Attackers use this to create collisions on purpose (see the hash-flooding question).
 
 ## Chains become trees {#treeify}
 
@@ -162,10 +162,10 @@ The rule has two parts, and people often forget the second one:
 1. The chain must grow past `TREEIFY_THRESHOLD` (8). The **9th** node calls `treeifyBin`.
 2. The table must have at least `MIN_TREEIFY_CAPACITY` (64) buckets. If it has fewer, `treeifyBin` **grows the table instead**, hoping the keys will spread out.
 
-Play the animation and watch what happens at the 9th, 10th and 11th key. All of them share bucket 1, so the table doubles twice before the tree appears.
+With 11 keys in the same bucket, the table doubles twice before the tree appears:
 
 ```demo
-name: treeify
+name: bad-hash
 ```
 
 **Why 8?** The JDK source explains it. With well-spread hash codes, the number of nodes in a bucket follows a Poisson distribution with an average of about 0.5. The chance that one bucket reaches 8 nodes is about 0.00000006. So trees only appear when the hash function is bad, or when someone attacks it.
@@ -188,7 +188,7 @@ The capacity is a power of two and it doubles, so each node has only two possibl
 One bit of the stored hash decides. Nothing is rehashed and no `hashCode()` is called. The order of the nodes inside each chain stays the same.
 
 ```demo
-name: resize
+name: stay-or-move
 ```
 
 A resize costs O(n), but it happens rarely, because the table doubles each time. So the cost per `put` is **amortized** O(1), which means O(1) on average over many calls. The table never shrinks.
@@ -222,10 +222,10 @@ A `HashMap` only works if the key class follows the **contract** (a set of rules
 
 By default, `Object.equals` checks identity (the same object), and `Object.hashCode` returns a number based on identity. For classes that represent *values*, you must override both methods, and you must do it together.
 
-The animation shows two objects, `p1` and `p2`, with the same coordinates. It shows what each combination of overrides does. Step through all four tabs.
+Here a class has only `equals()`. Find out what is missing, and then break it again by changing a stored key:
 
 ```demo
-name: contract
+name: lose-a-key
 ```
 
 Here is a correct key class, first written the classic way and then the modern way:

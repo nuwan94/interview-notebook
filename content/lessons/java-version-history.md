@@ -6,17 +6,19 @@ summary: Every notable change from Java 1.0 to Java 27, grouped by era, with cha
 tags: [Java, History, Releases]
 order: 7
 topic: Java / Language
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
 Java changes a lot, and interviewers like to ask "which version added that?". This lesson walks through every release. Then it follows one idea, such as garbage collectors, pattern matching or concurrency, across many versions.
 
-The timeline below plays through the releases. You can filter it by theme and jump to any version. Every version heading in this lesson also has its own link (hover the heading and press 🔗).
+What did all these releases change for you? Here is one small program, written for five of them:
 
 ```demo
-name: java-timeline
+name: same-program
 ```
+
+Every version heading in this lesson has its own link (hover the heading and press 🔗).
 
 > **How to use the cross-links:** some changes belong to a topic with its own lesson, for example the garbage collectors. There, the word links to that lesson. A word with a ⏳ links to a lesson that is not written yet. It becomes a normal link as soon as that lesson exists.
 
@@ -411,7 +413,11 @@ Details and examples are in the [concurrency lesson](lesson:java-concurrency#his
 
 ## Upgrading guide {#upgrading}
 
-This section lists what usually breaks at each step, and what to do about it.
+This section lists what usually breaks at each step, and what to do about it. Old code keeps its language features. What breaks is mostly what was removed or closed:
+
+```demo
+name: will-it-start
+```
 
 ### Java 8 to 11 {#upgrade-8-11}
 
