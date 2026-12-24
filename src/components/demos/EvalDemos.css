@@ -1,0 +1,25 @@
+/* hands-on demos: EvalDemos */
+.ev-field { position: relative; height: 9rem; margin: 0.8rem 0 0.2rem; border-radius: 8px; background: var(--color-paper); overflow: hidden; }
+.ev-field u { position: absolute; inset-block: 0; left: 50%; width: 2px; background: var(--color-ink); }
+.ev-field i { position: absolute; width: 12px; height: 12px; margin-left: -6px; border-radius: 50%; background: var(--color-soft); }
+.ev-field .is-new { background: var(--color-ok); }
+.ev-field .is-old { background: var(--color-bad); }
+.live .ev-axis { display: flex; justify-content: space-between; margin: 0 0 0.7rem; font-size: 0.82rem; line-height: 1.4; }
+.demo.live .ev-rows { display: grid; gap: 5px; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .ev-rows li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 0.8rem; margin: 0; padding: 0.35rem 0.7rem; border-radius: 8px; background: var(--color-paper); line-height: 1.4; }
+.demo.live .ev-rows li::before { content: none; }
+.demo.live .ev-rows .is-bad { background: var(--color-bad-soft); }
+.ev-rows b { font-size: 0.85rem; }
+.ev-rows .is-bad b { color: var(--color-bad); }
+.ev-grid { display: grid; grid-template-columns: repeat(20, 1fr); gap: 3px; margin: 0.8rem 0; }
+.ev-grid i { aspect-ratio: 1; border-radius: 3px; background: color-mix(in srgb, var(--color-soft) 45%, transparent); }
+.ev-grid .is-missed { background: var(--color-bad); }
+.ev-grid .is-found { background: var(--color-ok); }
+.ev-grid .is-alarm { background: var(--color-warn); }
+.ev-bars { display: grid; align-content: start; gap: 0.6rem; min-height: 13.5rem; margin: 0.8rem 0; }
+.ev-bars > div { display: grid; grid-template-columns: 1fr auto; row-gap: 3px; line-height: 1.35; }
+.ev-bars i { grid-column: 1 / -1; height: 0.6rem; border-radius: 3px; background: color-mix(in srgb, var(--color-soft) 60%, transparent); }
+.ev-bars i.is-ok { background: var(--color-ok); }
+.ev-bars i.is-bad { background: var(--color-bad); }
+.ev-bars b.is-ok { color: var(--color-ok); }
+.ev-bars b.is-bad { color: var(--color-bad); }

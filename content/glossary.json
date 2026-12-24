@@ -1678,5 +1678,10 @@
   {"term":"stdio","aliases":[],"short":"Standard input and output: two programs on one computer talk through text lines.","more":"","in":["mcp"]},
   {"term":"token passthrough","aliases":[],"short":"A server hands a received token on to the next system. MCP forbids it.","more":"","in":["mcp"]},
   {"term":"tool poisoning","aliases":[],"short":"Orders for the model, hidden in the description of a tool.","more":"","in":["mcp"]},
-  {"term":"rug pull","aliases":[],"short":"A tool or server that changes after the user has approved it.","more":"","in":["mcp"]}
+  {"term":"rug pull","aliases":[],"short":"A tool or server that changes after the user has approved it.","more":"","in":["mcp"]},
+  {"term":"eval","aliases":["evals"],"short":"A test for the quality of an AI feature: a set of examples, a check for each answer and a score.","more":"","in":["evals"]},
+  {"term":"LLM judge","aliases":["LLM-as-a-judge"],"short":"A model that checks the answers of another model against clear rules.","more":"","in":["evals"]},
+  {"term":"Cohen's kappa","aliases":["kappa"],"short":"A number for how well two judges agree after removing the agreement that luck alone would give.","more":"","in":["evals"]},
+  {"term":"held-out set","aliases":["held-out cases"],"short":"Test examples that are locked away and never used for improving, so they show how it works on new cases.","more":"","in":["evals"]},
+  {"term":"release gate","aliases":[],"short":"Written rules that must be met before a new version may go live.","more":"","in":["evals"]}
 ]

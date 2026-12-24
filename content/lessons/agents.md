@@ -241,6 +241,7 @@ Paying the bill each month, on the other hand, has fixed steps. That is a schedu
 - [Memory and context management](lesson:context-memory): keeping the history small on long runs.
 - [RAG](lesson:rag): search as one of the agent's tools.
 - [Calling a model reliably](lesson:calling-models-reliably): each turn can time out or fail.
+- [Evals](lesson:evals): finding out if an agent really does its job.
 - [How LLMs work](lesson:llm-basics): why the whole history is sent every time.
 
 ## Cheat sheet {#cheatsheet}
