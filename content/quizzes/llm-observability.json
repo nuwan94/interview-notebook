@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "The basics", "v": [
+    {"q":"Why is a green dashboard not enough for an AI feature?","o":["A wrong answer comes with status 200","Models never cause errors","Dashboards are too slow","Tokens cannot be measured"],"w":"A model fails politely."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"Which field connects a drop in quality with a change in the text?","o":["The prompt version","The trace ID","The HTTP status","The customer group"],"w":"Record it with every call."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"The stop reason is max_tokens. What does it mean?","o":["The answer is cut off","The answer is complete","The request was refused","The cache was full"],"w":"The HTTP status is still 200."}
+  ]},
+  {"t": "Traces", "v": [
+    {"q":"Where do you look for the cause of a wrong answer in a trace?","o":["At the earliest span with a wrong output","At the last model call","At the longest span","At the most expensive span"],"w":"What follows is often only a reaction."}
+  ]},
+  {"t": "Traces", "v": [
+    {"q":"You add up the tokens of all spans, and the sum is too high. Why?","o":["The agent's span already holds the sum of its calls","Tokens are rounded up","Cached tokens are counted as output","Spans repeat after an error"],"w":"Filter by the kind of operation first."}
+  ]},
+  {"t": "Cost", "v": [
+    {"q":"The share of cached tokens falls to zero overnight. What is the likely reason?","o":["Something at the start of the prompt changed","Users write longer questions","The model got slower","The judge was switched off"],"w":"The cache matches the exact start."}
+  ]},
+  {"t": "Cost", "v": [
+    {"q":"Which number shows best what a feature costs?","o":["Cost for each finished task","Cost for each call","Tokens for each second","The price list"],"w":"A cheap call that must be repeated is not cheap."}
+  ]},
+  {"t": "Quality", "v": [
+    {"q":"Nothing was changed, but quality falls slowly. What is a common reason?","o":["Users ask new kinds of questions","The prompt version is missing","The trace is too long","Alerts are too strict"],"w":"This is called drift."}
+  ]},
+  {"t": "Privacy", "v": [
+    {"q":"Emails and account numbers are masked. Is the log free of personal data?","o":["No, names and health details can remain","Yes, completely","Yes, if the text is short","Only if the model did the masking"],"w":"It still needs access rights and a deletion date."}
+  ]},
+  {"t": "Privacy", "v": [
+    {"q":"How should content and technical data be stored?","o":["Separately, content for a shorter time","Together, for the same time","Only the content","Both forever"],"w":"The trace ID connects them."}
+  ]}
+ ]
+}

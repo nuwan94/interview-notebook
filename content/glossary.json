@@ -1683,5 +1683,8 @@
   {"term":"LLM judge","aliases":["LLM-as-a-judge"],"short":"A model that checks the answers of another model against clear rules.","more":"","in":["evals"]},
   {"term":"Cohen's kappa","aliases":["kappa"],"short":"A number for how well two judges agree after removing the agreement that luck alone would give.","more":"","in":["evals"]},
   {"term":"held-out set","aliases":["held-out cases"],"short":"Test examples that are locked away and never used for improving, so they show how it works on new cases.","more":"","in":["evals"]},
-  {"term":"release gate","aliases":[],"short":"Written rules that must be met before a new version may go live.","more":"","in":["evals"]}
+  {"term":"release gate","aliases":[],"short":"Written rules that must be met before a new version may go live.","more":"","in":["evals"]},
+  {"term":"prompt version","aliases":[],"short":"A number or name for the exact text of a prompt, saved with every call, so that changes can be traced.","more":"","in":["llm-observability"]},
+  {"term":"input drift","aliases":[],"short":"The questions of users slowly change, so quality falls although the system stayed the same.","more":"","in":["llm-observability"]},
+  {"term":"PII masking","aliases":["masking"],"short":"Replacing personal data such as emails and account numbers before a text is saved.","more":"","in":["llm-observability"]}
 ]

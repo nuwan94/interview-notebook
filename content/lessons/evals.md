@@ -207,6 +207,7 @@ Separate the two kinds of goals. Quality may be 92 %. Safety rules have no perce
 ## Related pieces {#related}
 
 - [How LLMs work](lesson:llm-basics#variation): why answers vary.
+- [Observability for LLM apps](lesson:llm-observability): watching quality after the release.
 - [RAG](lesson:rag): measuring search and answer separately.
 - [Agents and the agent loop](lesson:agents): what a finished task means.
 - [Prompting and structured output](lesson:prompting-structured-output): answers that code can check.
