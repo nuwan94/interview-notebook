@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "The basics", "v": [
+    {"q":"Why can a chatbot refer to your earlier message?","o":["The application sent it again","The model stored it","The provider trains on it at once","It is in the cache of the browser"],"w":"A model remembers nothing between two calls."}
+  ]},
+  {"t": "The basics", "v": [
+    {"q":"What is context rot?","o":["Facts are found less reliably in a long context","Old messages are deleted by the provider","The cache expires","Tokens get more expensive over time"],"w":"It starts long before the window is full."}
+  ]},
+  {"t": "Shorten", "v": [
+    {"q":"What is a summary most likely to lose?","o":["The exact amount of a payment","The topic of the chat","The language of the user","That a problem exists"],"w":"Keep exact facts in separate fields."}
+  ]},
+  {"t": "Shorten", "v": [
+    {"q":"You only send the newest messages. What is the risk?","o":["An early rule from the user disappears without a sign","The model refuses to answer","The answers get longer","The API returns an error"],"w":"The model does not know that something is missing."}
+  ]},
+  {"t": "Tools", "v": [
+    {"q":"What should an agent throw out first?","o":["An old test log that can be made again","The goal","The note about a failed attempt","The newest version of the file"],"w":"Clear what can be fetched again."}
+  ]},
+  {"t": "Tools", "v": [
+    {"q":"Why clear old results rarely, but many at once?","o":["Each cut makes the cache after it useless","The API allows it only once","The model gets confused by empty space","It saves disk space"],"w":"Everything after the first change is paid at full price."}
+  ]},
+  {"t": "Tools", "v": [
+    {"q":"What does just-in-time loading keep in the context?","o":["Names such as paths and IDs","Full copies of all files","Only the last answer","A summary of every tool"],"w":"A tool loads the content when it is needed."}
+  ]},
+  {"t": "Long-term memory", "v": [
+    {"q":"Which fact belongs in long-term memory?","o":["The user prefers email","The current balance","The user's PIN","A rule found on a web page"],"w":"Wishes and stable facts, no live data and no secrets."}
+  ]},
+  {"t": "Long-term memory", "v": [
+    {"q":"Why is prompt injection more dangerous with a memory?","o":["The order comes back in every later chat","The memory is slower","The model cannot read memories","It fills the window at once"],"w":"Only facts from the user should be written."}
+  ]},
+  {"t": "Long-term memory", "v": [
+    {"q":"\"Lives in Rome\" and \"lives in Oslo\" are both stored. What was missing?","o":["A date, so the newer fact replaces the older one","A larger window","A better embedding model","A higher temperature"],"w":"Without it, the model picks one."}
+  ]}
+ ]
+}

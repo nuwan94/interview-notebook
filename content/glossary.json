@@ -1659,5 +1659,11 @@
   {"term":"chunk","aliases":["chunks"],"short":"A piece of a document that is searched and sent to the model on its own.","more":"","in":["rag"]},
   {"term":"reranker","aliases":["reranking"],"short":"A model that reads the question and each search result together and sorts the results again.","more":"","in":["rag"]},
   {"term":"HNSW","aliases":[],"short":"An index that finds near vectors fast by looking only at promising neighbours. It can miss some.","more":"","in":["rag"]},
-  {"term":"recall at k","aliases":[],"short":"The share of questions where the right page is among the first k results.","more":"","in":["rag"]}
+  {"term":"recall at k","aliases":[],"short":"The share of questions where the right page is among the first k results.","more":"","in":["rag"]},
+  {"term":"context engineering","aliases":[],"short":"Choosing what a model sees on each call: which facts go in and which stay out.","more":"","in":["context-memory"]},
+  {"term":"context rot","aliases":[],"short":"A model finds facts less reliably when its context gets long, even before the window is full.","more":"","in":["context-memory"]},
+  {"term":"context compaction","aliases":["server-side compaction"],"short":"Replacing the old part of a conversation with a short summary, so the rest fits.","more":"","in":["context-memory"]},
+  {"term":"just-in-time loading","aliases":[],"short":"Keeping only names, paths and IDs in the context, and loading the content with a tool when it is needed.","more":"","in":["context-memory"]},
+  {"term":"long-term memory","aliases":[],"short":"Facts that an application stores and sends to the model again in later conversations.","more":"","in":["context-memory"]},
+  {"term":"sub-agent","aliases":["sub-agents"],"short":"A second agent that does one part of a job in its own context and returns a short result.","more":"","in":["context-memory"]}
 ]
