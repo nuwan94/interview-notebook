@@ -6,7 +6,7 @@ summary: The React fundamentals every interview starts with, declarative UI and 
 tags: [React, JSX, Components, Props, State, Rendering, Keys, React 19, TypeScript, Full stack]
 order: 64
 topic: Full stack / React
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ React is the front-end half of most full-stack interviews. The questions are rar
 - What is a controlled input?
 - Why does a component re-render?
 
-This lesson builds on [JavaScript essentials](lesson:js-essentials#closures). Closures and references cause most React bugs. It also uses [TypeScript](lesson:ts-essentials#basics), and the examples are TypeScript (`.tsx`). Hooks beyond `useState` (effects, memoization, context, reducers) are in the next lesson. Play the four scenes: render and commit, props and state, lists and keys, and state as a snapshot.
+This lesson builds on [JavaScript essentials](lesson:js-essentials#closures). Closures and references cause most React bugs. It also uses [TypeScript](lesson:ts-essentials#basics), and the examples are TypeScript (`.tsx`). Hooks beyond `useState` (effects, memoization, context, reducers) are in the next lesson. Start with a button that cannot count:
 
 ```demo
-name: react-walk
+name: add-three
 ```
 
 > **One sentence to remember:** *A component is a pure function from props and state to a description of the UI.*
@@ -124,7 +124,7 @@ function Counter() {
 
 - **`useState(initial)`** returns the current value and a setter. The initial value is used **only on the first render**. For an expensive initial value, pass a function: `useState(() => readFromStorage())`.
 - **State is private to each component instance.** Two `<Counter />` elements have separate state. State lives in React, attached to the **position in the tree**, not in the function's variables.
-- **State is a snapshot** (the fourth scene). During one render, `count` has one fixed value. Calling `setCount(count + 1)` three times in a handler gives `+1`, because each call uses the same snapshot. Use the **updater form** `setCount((c) => c + 1)` when the new value depends on the previous one.
+- **State is a snapshot**, as the demo above shows. During one render, `count` has one fixed value. Calling `setCount(count + 1)` three times in a handler gives `+1`, because each call uses the same snapshot. Use the **updater form** `setCount((c) => c + 1)` when the new value depends on the previous one.
 - **Updates are batched** (React 18 and later, everywhere, including promises and timeouts). The new value is visible on the **next render**, not on the next line.
 - **Never mutate state.** React decides to re-render by comparing the new value with the old one **by reference** (`Object.is`). `items.push(x)` keeps the same array, so React may skip the update. Create new values:
 
@@ -138,11 +138,11 @@ setUser({ ...user, address: { ...user.address, city: 'Singapore' } });  // neste
   This is the [shallow copy](lesson:js-essentials#references) rule from JavaScript. For deeply nested state, use **Immer** (`produce`) or flatten the state.
 - **Do not copy props into state** (`useState(props.price)`). It does not update when the prop changes. **Derive values during render** instead: `const total = items.reduce(...)`. Store the minimum, and compute the rest.
 - **Group related state** into one object, or use `useReducer` (next lesson) when updates are complex. Avoid contradictory state (`isLoading` and `isError` and `data`). Model it as one `status` value.
-- **Lifting state up** (second scene). When two components need the same data, move the state to their **closest common parent**. Pass the value down, and the setter as a callback.
+- **Lifting state up.** When two components need the same data, move the state to their **closest common parent**. Pass the value down, and the setter as a callback.
 
 ## Rendering and reconciliation {#rendering}
 
-The first scene shows the pipeline. A render has **three steps**:
+A render has **three steps**:
 
 1. **Trigger.** The initial `createRoot().render()`, or a **state update** in a component (or its parent re-rendering).
 2. **Render.** React **calls your component functions** to compute the new element tree. This step must be **pure**. It may be **paused, repeated or thrown away** (concurrent rendering).
@@ -176,7 +176,11 @@ function PaymentList({ payments }: { payments: Payment[] }) {
 }
 ```
 
-- **A key identifies an item between renders.** So React can reorder, insert and remove the right DOM nodes, and keep each item's **state** (the third scene).
+```demo
+name: whose-note
+```
+
+- **A key identifies an item between renders.** So React can reorder, insert and remove the right DOM nodes, and keep each item's **state**.
 - **Use a stable id from the data**, such as a database id. **Do not use the array index** if the list can be reordered, filtered or inserted into. The state then sticks to the position and shows on the wrong item. An index is acceptable for a static list that never changes.
 - **Never generate keys during render** (`key={Math.random()}`). Every render gets new keys, so every item is remounted.
 - Keys are **not passed as props** (`props.key` is not available). They only need to be unique **among siblings**.

@@ -6,7 +6,7 @@ summary: The JavaScript core that React and Node.js interviews assume, types and
 tags: [JavaScript, ES2023, Closures, this, Prototype, Scope, Hoisting, Modules, Full stack]
 order: 60
 topic: Full stack / JavaScript and TypeScript
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ JavaScript interviews are less about syntax and more about a few mechanisms that
 - coercion and equality
 - modules
 
-Get these right, and React hooks, Node.js callbacks and TypeScript all become easier. This lesson is for a developer who already knows Java, so it compares as it goes. The event loop, promises and `async`/`await` have their own lesson next. Play the four scenes: scope and closures, `this`, prototypes, and values and references.
+Get these right, and React hooks, Node.js callbacks and TypeScript all become easier. This lesson is for a developer who already knows Java, so it compares as it goes. The event loop, promises and `async`/`await` have their own lesson next. Start with a famous surprise:
 
 ```demo
-name: js-walk
+name: loop-trap
 ```
 
 > **One sentence to remember:** *A function remembers where it was written, and `this` depends on how it is called.*
@@ -63,7 +63,7 @@ JavaScript is **dynamically typed**. Variables have no type, but values do. Ther
   - A `var` is visible from the top of its function, with the value `undefined` until it is assigned.
   - A `let` or `const` exists from the top of its block, but **cannot be used before its declaration**. That gap is the **temporal dead zone (TDZ)**. Touching the variable there throws a `ReferenceError`.
 - **`const` is not immutability.** `const accounts = []; accounts.push(a)` is fine. The binding cannot change, but the array can. Use `Object.freeze` (shallow) for a read-only object.
-- **Default to `const`.** Use `let` when you must reassign, and avoid `var`. The loop trap in the first scene (`var` shares one variable across iterations) is the reason.
+- **Default to `const`.** Use `let` when you must reassign, and avoid `var`. The loop trap above (`var` shares one variable across iterations) is the reason.
 - **Globals.** In sloppy mode, assigning to a variable without declaring it makes a global. **Strict mode** turns that into an error, and makes `this` `undefined` in a plain function call. You get strict mode with `"use strict"`, and automatically in ES modules and classes.
 
 ## Functions {#functions}
@@ -87,7 +87,7 @@ Math.max(...[3, 9, 4]);                          // spread an array into argumen
 
 ## Scope and closures {#closures}
 
-The first scene shows it. **Scope is lexical**: a function sees the variables of the scopes **where it was written**, from the innermost outward. That is the **scope chain**.
+**Scope is lexical**: a function sees the variables of the scopes **where it was written**, from the innermost outward. That is the **scope chain**.
 
 ```javascript
 function makeCounter() {
@@ -114,7 +114,13 @@ b();                               // 1, a separate count
 
 ## this {#this}
 
-`this` is set **when the function is called**, not where it is written (the second scene). The rules, in order of priority:
+`this` is set **when the function is called**, not where it is written:
+
+```demo
+name: lost-this
+```
+
+The rules, in order of priority:
 
 1. **`new Fn()`**: `this` is the new object.
 2. **Explicit**: `fn.call(obj, a)`, `fn.apply(obj, [a])`, or a function made by `fn.bind(obj)`.
@@ -140,7 +146,11 @@ This is the famous **"lost `this`"** bug in React class components (`onClick={th
 
 ## Objects, prototypes and classes {#prototypes}
 
-An object is a bag of key-value pairs. Every object has an internal link to a **prototype** object. A property read walks that **prototype chain** until it finds the key, or reaches `null` (the third scene).
+An object is a bag of key-value pairs. Every object has an internal link to a **prototype** object. A property read walks that **prototype chain** until it finds the key, or reaches `null`.
+
+```demo
+name: up-the-chain
+```
 
 ```javascript
 const base = { greet() { return `hello ${this.name}`; } };
@@ -160,7 +170,11 @@ Object.hasOwn(user, 'greet');            // false: inherited, not own
 
 ## Values, references and copies {#references}
 
-The last scene summarises it. **Primitives are copied. Objects are shared by reference.** And `===` on objects compares references.
+**Primitives are copied. Objects are shared by reference.** And `===` on objects compares references.
+
+```demo
+name: shared-inside
+```
 
 ```javascript
 const a = { name: 'Asha', address: { city: 'Singapore' } };

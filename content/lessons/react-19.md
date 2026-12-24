@@ -6,7 +6,7 @@ summary: What changed in React 19 and how to use it: form Actions, useActionStat
 tags: [React, React 19, Actions, useActionState, useOptimistic, use, Forms, Full stack]
 order: 64.5
 topic: Full stack / React
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -18,13 +18,15 @@ React 19 questions are now common in interviews, because the new features change
 - What happened to `forwardRef` and `Context.Provider`?
 - What are Server Components and Server Actions?
 
+A slow server does not have to feel slow:
+
 ```demo
-name: react-19-walk
+name: show-it-now
 ```
 
 > **One sentence to remember:** *React 19 lets a form call an async function, and React tracks the waiting, the result and the errors for you.*
 
-This lesson goes deeper than the short list in [React core](lesson:react-core#react19). It builds on [React hooks](lesson:react-hooks#other) and [React context](lesson:react-context#use). The examples are TypeScript and use banking data. Play the four scenes: form Actions, optimistic updates, the `use` API, and the smaller changes. Then try the labs [a form Action step by step](lab:react-19-form-action) and [optimistic updates](lab:react-19-optimistic).
+This lesson goes deeper than the short list in [React core](lesson:react-core#react19). It builds on [React hooks](lesson:react-hooks#other) and [React context](lesson:react-context#use). The examples are TypeScript and use banking data. Try the labs too: [a form Action step by step](lab:react-19-form-action) and [optimistic updates](lab:react-19-optimistic).
 
 ## Actions {#actions}
 

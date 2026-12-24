@@ -6,7 +6,7 @@ summary: How JavaScript runs asynchronous code on one thread, the call stack, ta
 tags: [JavaScript, Async, Event loop, Promises, async await, fetch, Node.js, Full stack]
 order: 61
 topic: Full stack / JavaScript and TypeScript
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ Asynchronous code is the most common JavaScript interview topic. It is also the 
 - How do you run calls in parallel, handle errors, cancel and time out?
 - What blocks the thread?
 
-This lesson builds on [JavaScript essentials](lesson:js-essentials#closures), because callbacks are closures. It compares with Java as it goes ([threads](lesson:java-concurrency#threads), [futures](lesson:java-concurrency#futures)). Play the four scenes: the event loop, promises, `async`/`await`, and threads and workers.
+This lesson builds on [JavaScript essentials](lesson:js-essentials#closures), because callbacks are closures. It compares with Java as it goes ([threads](lesson:java-concurrency#threads), [futures](lesson:java-concurrency#futures)). JavaScript has one main thread. Feel what that means:
 
 ```demo
-name: js-async-walk
+name: freeze-the-page
 ```
 
 > **One sentence to remember:** *JavaScript runs one function at a time, and the event loop runs promise callbacks before the next timer.*
@@ -41,7 +41,7 @@ So JavaScript does not wait. It **starts** the operation, **registers a callback
 
 ## The event loop {#event-loop}
 
-The first scene shows the parts:
+These are the parts:
 
 - **Call stack.** The functions that are running now. One function runs to completion before anything else can start (**run to completion**).
 - **Web APIs** (browser) or **C++ APIs and libuv** (Node.js). This is where timers, network requests and events actually wait. They are not JavaScript, and they run outside your thread.
@@ -53,7 +53,13 @@ The first scene shows the parts:
   3. It takes **one task** from the task queue.
   4. It repeats.
 
-The consequence is a fixed order. Given:
+The consequence is a fixed order. Guess it before you read on:
+
+```demo
+name: guess-the-order
+```
+
+Here is the first puzzle again:
 
 ```javascript
 console.log('A');
@@ -104,7 +110,7 @@ Promises were designed to fix these. `util.promisify` (Node.js) converts an erro
 
 ## Promises {#promises}
 
-A **promise** is an object for a value that will exist later (the second scene). It starts **pending**. Then it **settles** once, as **fulfilled** (with a value) or **rejected** (with an error). It never changes again.
+A **promise** is an object for a value that will exist later. It starts **pending**. Then it **settles** once, as **fulfilled** (with a value) or **rejected** (with an error). It never changes again.
 
 ```javascript
 const p = new Promise((resolve, reject) => {
@@ -149,7 +155,7 @@ To prevent it:
 
 ## async and await {#async-await}
 
-`async`/`await` is syntax over promises that reads like synchronous code (the third scene).
+`async`/`await` is syntax over promises that reads like synchronous code.
 
 ```javascript
 async function loadAccount(id) {
@@ -175,6 +181,10 @@ const a = await getBalance(id);            // 1 s
 const b = await getLimits(id);             // 1 s more: 2 s in total
 
 const [balance, limits] = await Promise.all([getBalance(id), getLimits(id)]);   // 1 s in total
+```
+
+```demo
+name: wait-together
 ```
 
 - **Loops.** `forEach` ignores the promises its callback returns. So an `await` inside it **does not wait**, and the code after the loop runs too early.
@@ -205,7 +215,7 @@ const data = await res.json();
 
 ## Cancellation, timeouts and retries {#cancellation}
 
-A promise **cannot be cancelled** once created. Cancellation is cooperative, through an **`AbortSignal`** (the fourth frame of the third scene):
+A promise **cannot be cancelled** once created. Cancellation is cooperative, through an **`AbortSignal`**:
 
 ```javascript
 const controller = new AbortController();
@@ -227,7 +237,7 @@ const signal = AbortSignal.any([controller.signal, AbortSignal.timeout(5000)]); 
   - Use it for heavy parsing, image work and cryptography.
 - **Node.js.** **`worker_threads`** does the same for CPU-bound code. The **`cluster`** module, or several processes behind a load balancer, uses all cores for a server.
   - Node's own I/O is asynchronous. Network I/O uses the operating system's readiness APIs.
-  - The **libuv thread pool** (4 threads by default, `UV_THREADPOOL_SIZE`) runs file system, DNS lookups, `crypto.pbkdf2`, `zlib` and similar calls (the fourth scene).
+  - The **libuv thread pool** (4 threads by default, `UV_THREADPOOL_SIZE`) runs file system, DNS lookups, `crypto.pbkdf2`, `zlib` and similar calls.
 - **Rule.** I/O-bound work (many waiting requests) suits the event loop. **CPU-bound work** (hashing, large JSON, image processing) must move to a worker or another service. Otherwise one request blocks all.
 
 ## Compared with Java {#java}

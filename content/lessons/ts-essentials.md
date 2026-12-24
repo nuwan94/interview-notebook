@@ -6,7 +6,7 @@ summary: TypeScript for React and Node.js interviews, how the compiler works and
 tags: [TypeScript, Types, Generics, Narrowing, Utility types, tsconfig, Full stack]
 order: 63
 topic: Full stack / JavaScript and TypeScript
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ React and Node.js teams use TypeScript by default, so interviews ask about it di
 - What does `strict` turn on?
 - How do you type data that comes from the network?
 
-This lesson assumes [JavaScript essentials](lesson:js-essentials#types) and [async JavaScript](lesson:js-async#promises). It compares with Java throughout ([generics](lesson:java-generics#generic-types)). Play the four scenes: build-time types, shapes and narrowing, generics and utility types, and strict null checks.
+This lesson assumes [JavaScript essentials](lesson:js-essentials#types) and [async JavaScript](lesson:js-async#promises). It compares with Java throughout ([generics](lesson:java-generics#generic-types)). The first thing to know is where the types end:
 
 ```demo
-name: ts-walk
+name: types-are-gone
 ```
 
 > **One sentence to remember:** *TypeScript checks your code at build time, then erases every type.*
@@ -94,7 +94,11 @@ type AccountWithLimit = Account & { limit: number };                            
 
 A common rule: **`interface` for object shapes that others may extend, `type` for everything else**. That covers unions, utilities and function types. Both are acceptable, so be consistent. Both are erased.
 
-- **Structural typing (the second scene).** A value is assignable if it has the required members. `{ id, amount, note }` fits `{ id, amount }`. A fresh **object literal** gets an extra check for **excess properties**, which catches typos. But a variable with the extra property is accepted.
+```demo
+name: does-it-fit
+```
+
+- **Structural typing.** A value is assignable if it has the required members. `{ id, amount, note }` fits `{ id, amount }`. A fresh **object literal** gets an extra check for **excess properties**, which catches typos. But a variable with the extra property is accepted.
 - **`readonly`** is checked at compile time only. It does not freeze the object.
 - **Index signatures.** `{ [key: string]: number }` and `Record<string, number>` describe dictionaries. With `noUncheckedIndexedAccess`, a lookup is `number | undefined`, which is honest.
 - **Compare with Java.** Java types are **nominal**: a class must declare `implements`. TypeScript's are **structural**: it just has to fit. That is closer to duck typing. It also means unrelated types with the same shape are interchangeable.
@@ -129,6 +133,10 @@ function show(r: Result) {
 }
 ```
 
+```demo
+name: impossible-states
+```
+
 - **Exhaustiveness.** Assigning the leftover value to `never` makes the compiler flag any variant you forgot. That is the main reason to model states as discriminated unions, instead of many optional flags (`isLoading`, `error?`, `data?`).
 - **User-defined type guards.** `function isMoney(x: unknown): x is Money { ... }` returns a boolean, and tells the compiler the type when it is true. **Assertion functions** `asserts x is Money` throw instead.
 - **`in` and optional properties** narrow. But `typeof null === 'object'`, so check `null` first.
@@ -149,7 +157,7 @@ function getProp<T, K extends keyof T>(obj: T, key: K): T[K] { return obj[key]; 
 getProp({ id: 'A', balance: 10 }, 'balance');   // number
 ```
 
-- **Generics** keep a relationship between types, such as input and output, or key and value. The third scene shows inference and constraints.
+- **Generics** keep a relationship between types, such as input and output, or key and value.
 - **The building blocks of type-safe helpers:**
   - constraints `T extends X`;
   - defaults `<T = string>`;
@@ -244,7 +252,7 @@ class Savings extends Account implements Auditable {
 
 ## Strict mode and null safety {#strict}
 
-`"strict": true` turns on a family of checks. The most important is **`strictNullChecks`** (the fourth scene). `null` and `undefined` are **not** members of every type. So a value that may be missing must say so (`Account | undefined`), and be handled before use.
+`"strict": true` turns on a family of checks. The most important is **`strictNullChecks`**. `null` and `undefined` are **not** members of every type. So a value that may be missing must say so (`Account | undefined`), and be handled before use.
 
 - **`noImplicitAny`.** An untyped parameter is an error, not a silent `any`.
 - **Other strict flags.**
@@ -256,7 +264,7 @@ class Savings extends Account implements Auditable {
 
 ## Types and the real world {#runtime}
 
-The compiler cannot see what happens at run time (the first scene). So **external data must be validated**. That includes JSON from an HTTP response, `localStorage`, environment variables, message queues and form input.
+The compiler cannot see what happens at run time, as the first demo shows. So **external data must be validated**. That includes JSON from an HTTP response, `localStorage`, environment variables, message queues and form input.
 
 ```typescript
 import { z } from 'zod';

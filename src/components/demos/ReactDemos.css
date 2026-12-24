@@ -1,0 +1,33 @@
+/* hands-on demos: ReactDemos, ReactRenderDemos, ReduxDemos, FullStackDemos */
+.demo.live .rx-rows { display: grid; gap: 4px; margin: 0.8rem 0; }
+.demo.live .rx-rows li { display: grid; grid-template-columns: 4rem 1fr; align-items: center; margin: 0; padding: 0.3rem 0.7rem; border-radius: 8px; background: var(--color-paper); }
+.rx-rows input, .rx-search input { width: 100%; min-width: 0; min-height: 2.75rem; padding: 0 0.7rem; border: 1px solid var(--color-soft); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 1rem; }
+.rx-search { display: grid; grid-template-columns: auto 1fr; align-items: center; gap: 0.7rem; margin-top: 0.8rem; font-weight: 700; }
+.rx-card { display: flex; align-items: center; justify-content: space-between; min-height: 4.4rem; margin: 0.8rem 0; padding: 0.6rem 1rem; border: 2px solid var(--color-rule); border-radius: 12px; background: var(--color-paper); font-size: 1.3rem; }
+.rx-card .is-ok { color: var(--color-ok); font-weight: 800; }
+.rx-card .is-bad { color: var(--color-bad); font-weight: 800; }
+.rx-card .is-wait { color: var(--color-soft); font-size: 1rem; }
+.rx-tree { display: flex; flex-wrap: wrap; gap: 0.8rem; margin: 0.9rem 0; }
+.rx-box { display: grid; flex: 1 1 8rem; justify-items: center; padding: 0.7rem 0.4rem; border: 2px solid var(--color-rule); border-radius: 12px; outline-offset: 2px; background: var(--color-paper); text-align: center; }
+.rx-box b { font-size: 2rem; line-height: 1.2; }
+.rx-table { display: grid; gap: 0.4rem; margin: 0.8rem 0; padding: 0.7rem; border: 2px solid var(--color-rule); border-radius: 10px; outline-offset: 2px; background: var(--color-paper); font-size: 0.9rem; }
+.rx-table > div { display: grid; grid-template-columns: repeat(8, 1fr); gap: 4px; }
+.rx-table i { height: 0.7rem; border-radius: 3px; background: var(--color-rule); }
+.live .rx-cost { margin: 0.4rem 0; }
+.rx-cost b { font-size: 1.6rem; }
+.rx-parts { display: flex; gap: 3px; height: 3rem; margin: 0.9rem 0; background: var(--color-paper); }
+.rx-parts i { display: grid; place-items: center; overflow: hidden; border-radius: 6px; background: var(--color-warn-soft); color: var(--color-warn); font-size: 0.78rem; font-style: normal; font-weight: 700; }
+.rx-parts .is-core { background: var(--color-ok-soft); color: var(--color-ok); }
+.demo.live .rx-state { display: grid; gap: 4px; margin: 0.8rem 0; }
+.demo.live .rx-state li { display: flex; align-items: center; gap: 0.7rem; min-height: 2.2rem; margin-block: 0; padding: 0.1rem 0.7rem; border: 2px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); line-height: 1.4; }
+.demo.live .rx-state .is-new { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.rx-state code { padding: 0; border: 0; background: none; }
+.rx-state small { margin-left: auto; font-weight: 700; }
+.rx-state .btn { min-height: 2.75rem; }
+.demo.live .rx-chain { display: grid; align-content: start; gap: 4px; min-height: 8.4rem; margin: 0.8rem 0; }
+.demo.live .rx-chain li { margin: 0; padding: 0.3rem 0.8rem; border-left: 6px solid var(--color-pen); background: var(--color-paper); line-height: 1.5; }
+.demo.live .rx-chain .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.demo.live .rx-chat { display: grid; align-content: end; justify-items: end; gap: 6px; min-height: 11.5rem; margin: 0.8rem 0; padding: 0.7rem; border-radius: 12px; background: var(--color-paper); }
+.demo.live .rx-chat li { margin: 0; padding: 0.35rem 0.9rem; border-radius: 14px 14px 2px 14px; background: var(--color-pen-soft); line-height: 1.4; }
+.demo.live .rx-chat .is-temp { outline: 2px dashed var(--color-soft); background: none; color: var(--color-soft); }
+.rx-chat small { margin-left: 0.6rem; }

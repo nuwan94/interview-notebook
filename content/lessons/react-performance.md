@@ -6,7 +6,7 @@ summary: React performance and testing, what causes a re-render, reconciliation 
 tags: [React, Performance, Testing, React Testing Library, Vitest, MSW, Playwright, Profiler, Code splitting, Full stack]
 order: 67
 topic: Full stack / React
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ These two topics close the React part of a full-stack interview. Expect question
 - How do you test a component, and what do you mock?
 - How do you test a hook or a Redux slice?
 
-This lesson builds on [React hooks](lesson:react-hooks#memo) and [Redux](lesson:react-redux#selectors). The examples are TypeScript with banking screens. Play the four scenes: why it re-renders, fixing slow renders, loading performance, and testing.
+This lesson builds on [React hooks](lesson:react-hooks#memo) and [Redux](lesson:react-redux#selectors). The examples are TypeScript with banking screens. Feel the problem first:
 
 ```demo
-name: react-perf-walk
+name: slow-typing
 ```
 
 > **One sentence to remember:** *Measure first, then fix the slow part.*
@@ -37,7 +37,7 @@ Recap from [React core](lesson:react-core#rendering). A component renders in thr
 - its **parent** renders;
 - a **context** it reads changes.
 
-A change in props is not a separate trigger. A parent render re-renders every child by default, even if the child's props are identical (the first scene).
+A change in props is not a separate trigger. A parent render re-renders every child by default, even if the child's props are identical.
 
 A render has two phases:
 
@@ -63,7 +63,7 @@ The method:
 
 ## Fix the structure first {#fixes}
 
-The cheapest and most robust fixes come first (the second scene).
+The cheapest and most robust fixes come first.
 
 **1. Move state down.** If one small component uses a piece of state, keep the state there. Typing in a search box should not re-render a huge table.
 
@@ -143,7 +143,13 @@ function Transactions({ all }: { all: Tx[] }) {
 
 ## Loading performance {#loading}
 
-The first load costs downloading, parsing and running JavaScript (the third scene). These fixes are listed roughly in order of payoff:
+The first load costs downloading, parsing and running JavaScript:
+
+```demo
+name: first-visit
+```
+
+These fixes are listed roughly in order of payoff:
 
 1. **Code splitting by route** with `React.lazy` and `Suspense`. The user downloads the reports screen only when they open it.
 
@@ -184,7 +190,7 @@ Measure with Lighthouse in the lab, and with the `web-vitals` library in the fie
 
 ## Testing strategy {#testing}
 
-Use a pyramid (the fourth scene):
+Use a pyramid:
 
 | Layer | Tool | What it covers | How many |
 | --- | --- | --- | --- |
@@ -262,7 +268,7 @@ Add `All` to get several elements.
 
 ## Mocking the network with MSW {#msw}
 
-Components fetch data. Do not mock `fetch` or a hook. Use **Mock Service Worker** (MSW) instead. It intercepts the request at the network layer and returns a fake response. So the component runs its **real** fetching code (the last scene).
+Components fetch data. Do not mock `fetch` or a hook. Use **Mock Service Worker** (MSW) instead. It intercepts the request at the network layer and returns a fake response. So the component runs its **real** fetching code.
 
 ```ts
 // src/test/handlers.ts

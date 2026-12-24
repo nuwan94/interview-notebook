@@ -6,7 +6,7 @@ summary: JavaScript promises in depth, the executor and the three states, settli
 tags: [JavaScript, Promises, Async, Microtasks, Error handling, Node.js, Full stack]
 order: 62
 topic: Full stack / JavaScript and TypeScript
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ subnav: true
 - How do you share one request between callers?
 - Can you write a Promise yourself?
 
-The examples are JavaScript with banking calls. Play the four scenes: settling, chaining and errors, execution order, and patterns.
+The examples are JavaScript with banking calls. The hardest part is following an error through a chain:
 
 ```demo
-name: promise-walk
+name: where-it-lands
 ```
 
 > **One sentence to remember:** *A promise settles once, and `then` always returns a new promise.*
@@ -32,7 +32,7 @@ In more detail: the new promise follows its handler's result. Errors skip ahead 
 
 ## What a promise is {#what}
 
-A **promise** is an object that stands for the eventual result of an asynchronous operation. It has three states (the first scene):
+A **promise** is an object that stands for the eventual result of an asynchronous operation. It has three states:
 
 | State | Meaning | Can change? |
 | --- | --- | --- |
@@ -82,7 +82,7 @@ new Promise((resolve, reject) => {
 
 ## Resolving with a promise {#resolution}
 
-`resolve(x)` does **not** always fulfil with `x`. The **promise resolution procedure** decides (the first scene, last frame):
+`resolve(x)` does **not** always fulfil with `x`. The **promise resolution procedure** decides:
 
 1. If `x` is the **same promise**, reject with a `TypeError` (a cycle).
 2. If `x` is a **promise or any thenable** (an object with a `then` method), the outer promise **adopts its state**. It is locked in, and settles the way `x` settles, with the same value or reason.
@@ -102,7 +102,7 @@ Any object with a `then` method is treated as a promise. That allows libraries t
 
 ## then, catch and finally {#chaining}
 
-`then(onFulfilled, onRejected)` **never changes the promise it is called on**. It returns a **new promise**. What that promise becomes depends on the handler that ran (the second scene):
+`then(onFulfilled, onRejected)` **never changes the promise it is called on**. It returns a **new promise**. What that promise becomes depends on the handler that ran:
 
 | The handler... | The new promise |
 | --- | --- |
@@ -164,9 +164,19 @@ getUser().then((u) => { saveAudit(u); }).then(() => console.log('saved?'));
 getUser().then((u) => saveAudit(u)).then(() => console.log('saved'));
 ```
 
+```demo
+name: forgotten-return
+```
+
 ## Execution order {#ordering}
 
-A handler is queued as a **microtask** when its promise settles, or immediately if it already has. Microtasks run when the call stack is empty. They run **all of them, in order, before the next timer** ([the event loop](lesson:js-async#event-loop)). The third scene shows three classic puzzles.
+A handler is queued as a **microtask** when its promise settles, or immediately if it already has. Microtasks run when the call stack is empty. They run **all of them, in order, before the next timer** ([the event loop](lesson:js-async#event-loop)). Guess these first:
+
+```demo
+name: harder-order
+```
+
+Three classic puzzles, explained:
 
 **1. Two chains run in lockstep.** Each `then` is queued only when the previous one finishes:
 
@@ -261,7 +271,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 ## Patterns {#patterns}
 
-**Timeout with cleanup.** Use `Promise.race` against a timer, and clear the timer so it does not keep the process alive. Racing does not cancel the slow work, so abort it too (the fourth scene):
+**Timeout with cleanup.** Use `Promise.race` against a timer, and clear the timer so it does not keep the process alive. Racing does not cancel the slow work, so abort it too:
 
 ```javascript
 function withTimeout(promise, ms, controller) {

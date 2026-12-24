@@ -6,7 +6,7 @@ summary: How React context works: prop drilling, createContext, Provider and use
 tags: [React, Context, useContext, Provider, Re-renders, State management, TypeScript, Full stack]
 order: 65.5
 topic: Full stack / React
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ Context comes up in almost every React interview, usually as a follow-up to stat
 - Is context a replacement for Redux?
 - Where should the Provider go?
 
-This lesson goes deeper than the short section in [React hooks](lesson:react-hooks#context). It builds on [React core](lesson:react-core#state) and links to [React performance](lesson:react-performance#renders) and [Redux Toolkit](lesson:react-redux#what). The examples are TypeScript and use banking data. Play the four scenes: drilling and context, the re-render rule, state and dispatch, and Provider placement.
+This lesson goes deeper than the short section in [React hooks](lesson:react-hooks#context). It builds on [React core](lesson:react-core#state) and links to [React performance](lesson:react-performance#renders) and [Redux Toolkit](lesson:react-redux#what). The examples are TypeScript and use banking data. The hard part of context is knowing who renders again:
 
 ```demo
-name: react-context-walk
+name: who-wakes-up
 ```
 
 > **One sentence to remember:** *Context delivers a value to a whole subtree, and every reader renders again when that value changes.*

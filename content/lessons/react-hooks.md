@@ -6,7 +6,7 @@ summary: React hooks beyond useState, useEffect with dependencies, cleanup, race
 tags: [React, Hooks, useEffect, useMemo, useCallback, useReducer, Context, Custom hooks, Performance, Full stack]
 order: 65
 topic: Full stack / React
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Hooks are where most React interview questions go deep. Expect questions like th
 - How do you write a custom hook?
 - What is a stale closure?
 
-This lesson builds on [React core](lesson:react-core#state), [closures](lesson:js-essentials#closures) and [async code](lesson:js-async#cancellation). Every hook bug is one of those. The examples are TypeScript. Play the four scenes: `useEffect`, memoization, reducer and context, and custom hooks.
+This lesson builds on [React core](lesson:react-core#state), [closures](lesson:js-essentials#closures) and [async code](lesson:js-async#cancellation). Every hook bug is one of those. The examples are TypeScript. Here is the most famous one:
 
 ```demo
-name: react-hooks-walk
+name: stuck-counter
 ```
 
 > **One sentence to remember:** *Render is pure, and effects clean up after themselves.*
@@ -50,7 +50,7 @@ A **hook** is a function that lets a function component use React features: stat
 
 ## useEffect {#effect}
 
-An **effect** runs code **after the component has rendered and the DOM is updated** (the first scene). It is for **synchronising the component with something outside React**: a subscription, a timer, a network request, a browser API, or a non-React widget.
+An **effect** runs code **after the component has rendered and the DOM is updated**. It is for **synchronising the component with something outside React**: a subscription, a timer, a network request, a browser API, or a non-React widget.
 
 ```tsx
 useEffect(() => {
@@ -67,7 +67,7 @@ useEffect(() => {
   - Include **every reactive value** the effect reads: props, state, and values derived from them. The `exhaustive-deps` lint rule checks this. **Do not silence it.** A missing dependency means a **stale closure**.
 - **Cleanup.** Return a function that undoes the setup: unsubscribe, clear the timer, abort the request. React runs it **before re-running** the effect, and **on unmount**.
 - **Timing.** Effects run **after paint**, so they do not block rendering. `useLayoutEffect` runs **before the paint**. Use it for measuring the DOM and changing it without a flicker. It blocks painting, so use it rarely.
-- **StrictMode** (development) mounts, cleans up and mounts again, to check that setup and cleanup are a matching pair (the fourth frame). It only runs in development.
+- **StrictMode** (development) mounts, cleans up and mounts again, to check that setup and cleanup are a matching pair. It only runs in development.
 - **Effects are not for everything.** React's guidance is **"You might not need an effect"**:
   - **Derived data.** Compute it during render (`const total = items.reduce(...)`), not in an effect that calls `setState`.
   - **Reacting to a user action.** Put the code in the **event handler**, which knows what happened. Do not use an effect that watches state.
@@ -78,7 +78,13 @@ useEffect(() => {
 
 ### Fetching in an effect without a race {#fetching}
 
-The second and third frames show the problem. Responses can arrive out of order, and an old response can overwrite a new one. Clean up by **aborting** the old request:
+Responses can arrive out of order, and an old response can overwrite a new one:
+
+```demo
+name: old-answer
+```
+
+Clean up by **aborting** the old request:
 
 ```tsx
 useEffect(() => {
@@ -109,7 +115,11 @@ React re-renders a component when its **state changes**, its **parent re-renders
 - **`useMemo(() => compute(a, b), [a, b])`** caches a **value** until a dependency changes. Use it for an **expensive calculation**, or to keep an **object or array reference stable**.
 - **`useCallback(fn, deps)`** caches a **function**. It is `useMemo(() => fn, deps)`. Use it when the function is a prop of a `memo` child, or a dependency of an effect.
 - **`memo(Component)`** skips re-rendering when the props are **shallowly equal**.
-- **Referential equality is the point** (the second scene). `{}`, `[]` and `() => {}` are **new objects every render**, so `memo` sees a changed prop. `useMemo` and `useCallback` give the same reference while the dependencies are unchanged.
+- **Referential equality is the point.** `{}`, `[]` and `() => {}` are **new objects every render**, so `memo` sees a changed prop. `useMemo` and `useCallback` give the same reference while the dependencies are unchanged.
+
+```demo
+name: memo-alone
+```
 
 ```tsx
 const Row = memo(function Row({ payment, onSelect }: { payment: Payment; onSelect: (id: string) => void }) {
@@ -135,7 +145,7 @@ function PaymentList({ payments }: { payments: Payment[] }) {
 
 ## useReducer {#reducer}
 
-`useReducer(reducer, initialState)` returns `[state, dispatch]`. Components **dispatch actions**, which describe what happened. A **pure reducer** computes the next state (the third scene).
+`useReducer(reducer, initialState)` returns `[state, dispatch]`. Components **dispatch actions**, which describe what happened. A **pure reducer** computes the next state.
 
 ```tsx
 type Action = { type: 'add'; item: Item } | { type: 'remove'; id: string } | { type: 'clear' };
@@ -178,17 +188,17 @@ function Button() {
 }
 ```
 
-- **Every consumer re-renders when the provider's value changes** (the second frame). That happens even if it uses a part that did not change, and `memo` does not stop it.
+- **Every consumer re-renders when the provider's value changes**. That happens even if it uses a part that did not change, and `memo` does not stop it.
 - **Avoid a re-render storm:**
   - **Memoise the value** (`useMemo`), so it is not a new object every render.
-  - **Split contexts.** Use one for the **state**, which changes often, and one for the **dispatch** or actions, which are stable. Then components that only trigger changes do not re-render (the third frame).
+  - **Split contexts.** Use one for the **state**, which changes often, and one for the **dispatch** or actions, which are stable. Then components that only trigger changes do not re-render.
   - **Keep the state close** to where it is used. Put only truly global data in context: the current user, theme, locale, feature flags.
 - **Context is not a state manager.** It transports a value, and the state still lives in `useState` or `useReducer`. For frequently changing global state, use a store (Redux Toolkit, Zustand) with selectors, covered next.
 - **Providers go at the top.** Nested providers override outer ones for their subtree.
 
 ## Custom hooks {#custom}
 
-A **custom hook** is a function whose name starts with `use` and that calls other hooks. It **shares logic**, not state. Every call has **its own state** (the second frame of the last scene).
+A **custom hook** is a function whose name starts with `use` and that calls other hooks. It **shares logic**, not state. Every call has **its own state**.
 
 ```tsx
 function useDebounce<T>(value: T, delayMs: number): T {

@@ -6,7 +6,7 @@ summary: State management with Redux, the store, actions and reducers, one-way d
 tags: [Redux, Redux Toolkit, RTK Query, React, State management, Selectors, Thunk, Full stack]
 order: 66
 topic: Full stack / React
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Redux appears in most React interviews at companies with large front ends. Expec
 - What is RTK Query?
 - When would you not use Redux at all?
 
-To see how Redux is built inside, read [Redux internals](lesson:redux-internals). This lesson builds on [React hooks](lesson:react-hooks#reducer) (`useReducer` is Redux in small) and on [TypeScript](lesson:ts-essentials#generics). The examples are TypeScript and use banking data. Play the four scenes: the data flow, async thunks, selectors and re-renders, and RTK Query.
+To see how Redux is built inside, read [Redux internals](lesson:redux-internals). This lesson builds on [React hooks](lesson:react-hooks#reducer) (`useReducer` is Redux in small) and on [TypeScript](lesson:ts-essentials#generics). The examples are TypeScript and use banking data. The first rule of Redux is easy to break:
 
 ```demo
-name: redux-walk
+name: silent-change
 ```
 
 > **One sentence to remember:** *Components dispatch actions, and pure reducers return the next state.*
@@ -47,7 +47,7 @@ Every change is an action, so you get a log of *what happened and in which order
 
 ## The data flow {#flow}
 
-The first scene shows one-way flow:
+Data flows one way:
 
 1. A user event runs a handler, which calls `dispatch(action)`.
 2. The store passes the current state and the action to the **reducer**.
@@ -209,7 +209,7 @@ React-Redux uses `useSyncExternalStore` ([hooks lesson](lesson:react-hooks#other
 
 ## Async work: createAsyncThunk {#thunks}
 
-Reducers must be pure, so side effects such as a network call live outside them. The **thunk middleware** (included by default) lets you dispatch a **function** instead of an object. `createAsyncThunk` builds the usual pattern. It dispatches **pending**, then **fulfilled** or **rejected** (the second scene).
+Reducers must be pure, so side effects such as a network call live outside them. The **thunk middleware** (included by default) lets you dispatch a **function** instead of an object. `createAsyncThunk` builds the usual pattern. It dispatches **pending**, then **fulfilled** or **rejected**.
 
 ```ts
 import { createAsyncThunk, createSlice } from '@reduxjs/toolkit';
@@ -256,7 +256,11 @@ export const selectAccounts = (s: RootState) => s.accounts.items;
 export const selectSelectedId = (s: RootState) => s.accounts.selectedId;
 ```
 
-**The re-render rule.** After every dispatch, `useSelector` re-runs and compares the result with the previous one using `===`. If it is the same reference, the component skips the render (the third scene).
+**The re-render rule.** After every dispatch, `useSelector` re-runs and compares the result with the previous one using `===`. If it is the same reference, the component skips the render.
+
+```demo
+name: new-every-time
+```
 
 The common bug is a selector that **creates a new reference every time**:
 
@@ -336,7 +340,7 @@ Use it for "when X happens, also do Y" logic, such as audit logging, saving a dr
 
 ## RTK Query {#rtkquery}
 
-**RTK Query** is a data-fetching and caching layer built into RTK. You describe the endpoints, and it generates hooks that fetch, cache, de-duplicate and refetch. So you do not write thunks, loading flags or reducers for server data (the fourth scene).
+**RTK Query** is a data-fetching and caching layer built into RTK. You describe the endpoints, and it generates hooks that fetch, cache, de-duplicate and refetch. So you do not write thunks, loading flags or reducers for server data.
 
 ```ts
 // services/api.ts

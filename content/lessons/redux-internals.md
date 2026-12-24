@@ -6,7 +6,7 @@ summary: How Redux works inside, a createStore in 25 lines with getState, dispat
 tags: [Redux, Middleware, Thunk, Immer, Selectors, React-Redux, React, Full stack]
 order: 66.5
 topic: Full stack / React
-updated: 2026-11-29
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -19,10 +19,10 @@ Strong candidates can explain what Redux does under the hood. Expect questions l
 - Why does `combineReducers` return the same object when nothing changed?
 - How can Immer let you "mutate" state safely?
 
-This lesson builds on [Redux Toolkit](lesson:react-redux#flow). That lesson shows how to use Redux. This one shows how it is built. Play the five scenes: the store, middleware, `combineReducers`, React-Redux and Immer.
+This lesson builds on [Redux Toolkit](lesson:react-redux#flow). That lesson shows how to use Redux. This one shows how it is built. One idea explains most of it: Redux compares objects, not their contents.
 
 ```demo
-name: redux-internals-walk
+name: what-is-new
 ```
 
 > **One sentence to remember:** *Redux is a variable, a reducer and a list of listeners.*
@@ -192,6 +192,10 @@ Each middleware decides what to do with the action:
 - call it later, after some async work,
 - call it with a changed action,
 - or not call it at all, which stops the action.
+
+```demo
+name: in-the-middle
+```
 
 ### applyMiddleware and compose {#apply}
 
