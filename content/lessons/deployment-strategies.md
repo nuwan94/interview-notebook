@@ -6,7 +6,7 @@ summary: How to put a new version into production without downtime or with a sma
 tags: [Deployment, Canary, Blue-green, Rolling update, Kubernetes, CI/CD, Release]
 order: 52
 topic: CI/CD / Releasing
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -26,10 +26,10 @@ Interviews ask questions such as these:
 - What makes a rollback possible?
 - What is the difference between deploying and releasing?
 
-The animation has four scenes: a rolling update, blue-green, a canary, and a database change.
+The strategy decides how many people meet your next bug:
 
 ```demo
-name: deploy-walk
+name: bad-release
 ```
 
 > **One sentence to remember:** *Move traffic to the new version step by step, check real signals, and keep the old version ready.*
@@ -70,7 +70,7 @@ Use it when:
 
 ## Rolling update {#rolling}
 
-Replace instances **a few at a time**. Start a new one, wait until it is ready, stop an old one, and repeat. The first scene shows this. It is the default in [Kubernetes](lesson:kubernetes#rollouts), and it needs no extra environment.
+Replace instances **a few at a time**. Start a new one, wait until it is ready, stop an old one, and repeat. It is the default in [Kubernetes](lesson:kubernetes#rollouts), and it needs no extra environment.
 
 ```yaml
 apiVersion: apps/v1
@@ -112,7 +112,7 @@ The limits:
 
 ## Blue-green {#blue-green}
 
-Keep **two identical environments**. The second scene shows this.
+Keep **two identical environments**.
 
 1. *Blue* serves the users with version 1.
 2. You deploy version 2 to *green*, and test it there with no user traffic.
@@ -129,7 +129,7 @@ Blue stays untouched. So the rollback is the same switch in reverse, and it take
 
 The name comes from the canary that miners took into coal mines as an early warning.
 
-Send a **small share** of real traffic to the new version, and watch it. Grow the share only while it looks healthy, for example 1, 5, 25, 50 and then 100 percent. The third scene shows this.
+Send a **small share** of real traffic to the new version, and watch it. Grow the share only while it looks healthy, for example 1, 5, 25, 50 and then 100 percent.
 
 - **Strength.** The **blast radius** is small, which means few people are hurt if it goes wrong. A bad release affects only a few users. The data comes from real traffic, which no test environment can fully copy.
 - **What to compare.** Compare the canary with the **stable version at the same time**, not with yesterday. Look at the error rate, the latency percentiles, saturation (how full the resources are), and a business signal such as the payment success rate or the approval rate.
@@ -156,7 +156,11 @@ Rules that keep flags healthy:
 
 ## Database changes during a release {#database}
 
-This is the hardest part of any strategy. In a rolling update, a canary or a blue-green release, the old and new versions use the **same database** at the same time. So each change must work with both versions. The fourth scene shows this.
+This is the hardest part of any strategy. In a rolling update, a canary or a blue-green release, the old and new versions use the **same database** at the same time. So each change must work with both versions.
+
+```demo
+name: rename-the-column
+```
 
 The pattern is called **expand and contract** (also parallel change):
 

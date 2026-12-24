@@ -6,7 +6,7 @@ summary: How Jenkins works and how to use it well for Java and Spring Boot build
 tags: [Jenkins, Jenkinsfile, CI/CD, Pipeline, Groovy, Build, DevOps]
 order: 50
 topic: CI/CD / Pipelines
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ Interviews ask questions such as these:
 - How are secrets handled, and what is a shared library?
 - How do you scale and secure Jenkins, and what goes wrong with it?
 
-The animation has four scenes: the architecture, a declarative pipeline, multibranch pipelines and shared libraries, and credentials.
+Jenkins runs builds on agents. How many do you need?
 
 ```demo
-name: jenkins-walk
+name: nine-oclock
 ```
 
 > **One sentence to remember:** *The controller plans the builds, agents run them, and the Jenkinsfile in the repository says what to run.*
@@ -155,11 +155,15 @@ Two warnings about Groovy:
 - **Poll SCM.** Jenkins asks the repository for changes on a schedule. It is simple, but wasteful and slow to react. Use it only where webhooks cannot reach Jenkins.
 - **Cron.** This starts builds at set times, for nightly builds and scheduled scans.
 - **Upstream and downstream.** One job starts another when it succeeds.
-- **Multibranch pipeline** (the third scene). The job **scans** the repository. It creates a pipeline for every branch and pull request that has a `Jenkinsfile`, and removes it when the branch is deleted. Results appear as **status checks** on the pull request, and branch protection can require them. Use `when { branch 'main' }` or `when { changeRequest() }` to decide what runs where. Then pull requests only build and test, while only `main` publishes and deploys.
+- **Multibranch pipeline.** The job **scans** the repository. It creates a pipeline for every branch and pull request that has a `Jenkinsfile`, and removes it when the branch is deleted. Results appear as **status checks** on the pull request, and branch protection can require them. Use `when { branch 'main' }` or `when { changeRequest() }` to decide what runs where. Then pull requests only build and test, while only `main` publishes and deploys.
 
 ## Shared libraries {#shared-libraries}
 
 With dozens of services, copying the same stages everywhere leads to drift. The copies slowly become different.
+
+```demo
+name: twelve-copies
+```
 
 A **shared library** is a Git repository of Groovy code that pipelines import:
 
@@ -193,7 +197,11 @@ A fix in the library reaches every service. But a bug there also breaks every pi
 
 ## Credentials and secrets {#credentials}
 
-The fourth scene shows the rule: **secrets live in the Jenkins credentials store, and the Jenkinsfile only names their id**.
+The rule: **secrets live in the Jenkins credentials store, and the Jenkinsfile only names their id**.
+
+```demo
+name: stars-are-thin
+```
 
 - **Types.** A credential can be a username and password, a secret text, an SSH key, a certificate or a secret file.
 - **`withCredentials([...])`** puts the secret into variables only inside its block. Jenkins **masks** the value in the console log, which means it prints stars instead. Masking is only a safety net. Base64 encoding or splitting the value defeats it.

@@ -6,7 +6,7 @@ summary: What continuous integration, continuous delivery and continuous deploym
 tags: [CI/CD, Pipeline, Git, Jenkins, GitHub Actions, DevOps, Delivery]
 order: 49
 topic: CI/CD / Basics
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ Interviews ask questions such as these:
 - How do you stop a bad change, and how do you roll back?
 - How does a regulated bank still release often?
 
-The animation has four scenes: the pipeline from commit to production, the three levels of automation, branching, and quality gates.
+Why do teams merge every day? Try the opposite:
 
 ```demo
-name: cicd-walk
+name: merge-late
 ```
 
 > **One sentence to remember:** *Merge small changes often, let the pipeline test each one, and promote the same artifact to production.*
@@ -86,7 +86,7 @@ CI is a **practice** first and a tool second. A server that builds the code does
 
 ## Branching: trunk-based, GitHub flow and Gitflow {#branching}
 
-How you branch decides how painful integration is. The third scene shows this.
+How you branch decides how painful integration is, as the first demo shows.
 
 | Model | How it works | Good for | Watch out for |
 | --- | --- | --- | --- |
@@ -104,6 +104,10 @@ A **pull request** adds a human check before the merge. A reviewer other than th
 
 The most important rule of delivery is this: **build once, and promote the same artifact.**
 
+```demo
+name: same-box
+```
+
 - **Build one time.** The pipeline builds the artifact (a JAR inside an image) once. It gives it a unique version that never changes, for example `payments:1.4.2` or the commit hash. It stores the artifact in a repository, then **promotes that exact artifact** to test, UAT and production. If you rebuild for each environment, production runs something that was never tested.
 - **Never deploy `latest`.** The `latest` tag moves to each new build. You cannot tell what is running, or what to roll back to. Use a version or an image digest (a hash that names one exact image).
 - **Keep configuration out of the artifact.** The same image runs everywhere. Settings that differ per environment, such as URLs, credentials and feature flags, come from the environment. They arrive through environment variables, a config server, or ConfigMaps and Secrets. This is factor III of the twelve-factor app.
@@ -113,7 +117,7 @@ The most important rule of delivery is this: **build once, and promote the same 
 
 ## Quality gates {#gates}
 
-A **quality gate** is an automatic rule that decides whether a change may go on. The fourth scene shows gates in a row. Examples:
+A **quality gate** is an automatic rule that decides whether a change may go on. Examples:
 
 - All unit and integration tests pass.
 - **Coverage** of new code reaches a set level. Coverage is a useful signal, not a goal in itself, because tests must also check something.

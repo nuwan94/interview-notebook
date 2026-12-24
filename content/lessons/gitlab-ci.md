@@ -6,7 +6,7 @@ summary: How GitLab CI/CD works and how to build a Java and Spring Boot pipeline
 tags: [GitLab, GitLab CI, CI/CD, Pipeline, Runner, YAML, DevOps]
 order: 51
 topic: CI/CD / Pipelines
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -24,10 +24,10 @@ Interviews ask questions such as these:
 - How does `needs` make a pipeline faster, and how do you reuse configuration?
 - How does GitLab compare with Jenkins?
 
-The animation has four scenes: stages and jobs, runners, artifacts and cache, and rules.
+Most pipelines are slow because their jobs wait for nothing useful:
 
 ```demo
-name: gitlab-walk
+name: dont-wait
 ```
 
 > **One sentence to remember:** *`.gitlab-ci.yml` lists the jobs, runners run each one in a clean container, and artifacts carry the results between them.*
@@ -110,7 +110,7 @@ deploy-production:
       when: manual                            # a person presses play
 ```
 
-How to read it (the first scene shows this):
+How to read it:
 
 - `unit-tests` and `dependency-scan` run **in parallel** in the `test` stage.
 - `deploy-production` is a **manual** job. It waits until a person starts it.
@@ -119,7 +119,7 @@ How to read it (the first scene shows this):
 
 ## Runners and executors {#runners}
 
-GitLab does not run your code. **Runners** do, as the second scene shows. A runner asks GitLab for jobs again and again (it polls). So a runner only needs **outbound** access to the server.
+GitLab does not run your code. **Runners** do. A runner asks GitLab for jobs again and again (it polls). So a runner only needs **outbound** access to the server.
 
 - **Scope.** *Shared* runners serve every project on the GitLab instance. *Group* runners serve one group. *Project* runners serve one project, which is useful for a restricted network or special hardware. GitLab matches runners and jobs by **tags**.
 - **Executors:**
@@ -132,7 +132,11 @@ GitLab does not run your code. **Runners** do, as the second scene shows. A runn
 
 ## Artifacts and cache {#artifacts}
 
-People mix these two up. The third scene shows the difference.
+People mix these two up. Try both:
+
+```demo
+name: pass-it-on
+```
 
 | | **Artifacts** | **Cache** |
 | --- | --- | --- |
@@ -156,7 +160,7 @@ Use artifacts for files that must **flow** through the pipeline. Use a cache, ke
 
 ## Rules and merge request pipelines {#rules}
 
-`rules:` decide **whether a job exists** in a pipeline. The fourth scene shows this. The older `only` and `except` keywords are replaced by `rules`.
+`rules:` decide **whether a job exists** in a pipeline. The older `only` and `except` keywords are replaced by `rules`.
 
 ```yaml
 workflow:
