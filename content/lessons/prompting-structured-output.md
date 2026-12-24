@@ -220,6 +220,7 @@ Sorting support messages:
 
 - [How LLMs work](lesson:llm-basics#hallucination): why a well-formed answer can still be false.
 - [Calling a model reliably](lesson:calling-models-reliably#retries): retries for failed calls, which are different from repairing a bad answer.
+- [Prompt and release management](lesson:prompt-releases): versions, tests and a careful start for a changed prompt.
 - [Validation in Spring MVC](lesson:spring-mvc#validation): the same habit for request bodies.
 
 ## Cheat sheet {#cheatsheet}

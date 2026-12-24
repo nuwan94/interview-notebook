@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "Versions", "v": [
+    {"q":"What belongs to one release?","o":["Prompt, model, settings, tools and the code that reads the answer","Only the prompt text","Only the model","The prompt and the logs"],"w":"They were tested together."}
+  ]},
+  {"t": "Versions", "v": [
+    {"q":"A released prompt has a typing mistake. What do you do?","o":["Create a new version","Correct it in the released version","Change the version number of the old one","Leave it for ever"],"w":"A released version never changes."}
+  ]},
+  {"t": "Versions", "v": [
+    {"q":"Where is a good place to start keeping prompts?","o":["In the code repository, one file each","In a text field in production","In a chat of the team","In the middle of Java strings"],"w":"Review, history and tests are already there."}
+  ]},
+  {"t": "Templates", "v": [
+    {"q":"A value for the template is missing. What should happen?","o":["An error before the call","The word null is sent","The model is asked to guess it","The line is left out without a word"],"w":"The model would invent something likely."}
+  ]},
+  {"t": "Testing", "v": [
+    {"q":"Why not change the model and the prompt at the same time?","o":["You would not know which one caused the result","The API does not allow it","It costs twice as much","The cache would be deleted for ever"],"w":"One thing at a time."}
+  ]},
+  {"t": "Rollout", "v": [
+    {"q":"How should the version be chosen for a customer?","o":["By a hash of release and customer number","At random for each message","By the time of day","By the length of the question"],"w":"The same person always gets the same version."}
+  ]},
+  {"t": "Rollout", "v": [
+    {"q":"What is special about shadow traffic?","o":["Customers see only the old answer","Half of the customers get the new version","It needs no real questions","It is free"],"w":"Both versions answer, so it costs double."}
+  ]},
+  {"t": "Rollout", "v": [
+    {"q":"When do you write the stop rules?","o":["Before the release starts","After the first complaint","When the share reaches 100 %","At the end of the year"],"w":"Later, everybody finds reasons to go on."}
+  ]},
+  {"t": "Going back", "v": [
+    {"q":"What does not go back by itself after a rollback?","o":["Memories that the new version has saved","The prompt text","The model setting","The version number in new calls"],"w":"Saved data stays."}
+  ]},
+  {"t": "Models", "v": [
+    {"q":"What happens when a model is retired?","o":["Calls to it fail","It gets slower","The provider switches you to a new one without a change","Nothing"],"w":"So plan the move early."}
+  ]}
+ ]
+}

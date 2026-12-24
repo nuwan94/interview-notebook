@@ -1686,5 +1686,9 @@
   {"term":"release gate","aliases":[],"short":"Written rules that must be met before a new version may go live.","more":"","in":["evals"]},
   {"term":"prompt version","aliases":[],"short":"A number or name for the exact text of a prompt, saved with every call, so that changes can be traced.","more":"","in":["llm-observability"]},
   {"term":"input drift","aliases":[],"short":"The questions of users slowly change, so quality falls although the system stayed the same.","more":"","in":["llm-observability"]},
-  {"term":"PII masking","aliases":["masking"],"short":"Replacing personal data such as emails and account numbers before a text is saved.","more":"","in":["llm-observability"]}
+  {"term":"PII masking","aliases":["masking"],"short":"Replacing personal data such as emails and account numbers before a text is saved.","more":"","in":["llm-observability"]},
+  {"term":"prompt template","aliases":["prompt templates"],"short":"A prompt with named places that are filled with data before each call.","more":"","in":["prompt-releases"]},
+  {"term":"prompt store","aliases":["prompt registry"],"short":"A service that keeps prompts with versions, outside of the code.","more":"","in":["prompt-releases"]},
+  {"term":"model retirement","aliases":["model deprecation"],"short":"The provider switches a model off on an announced date. Calls to it fail after that.","more":"","in":["prompt-releases"]},
+  {"term":"sticky rollout","aliases":[],"short":"Each customer always gets the same version, because a hash of their number decides.","more":"","in":["prompt-releases"]}
 ]
