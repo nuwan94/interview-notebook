@@ -6,7 +6,7 @@ summary: Making a Node.js service fast and keeping it fast, latency and throughp
 tags: [Node.js, Performance, Event loop, Caching, Profiling, Scaling, Memory, Backend, Full stack]
 order: 74
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Performance questions in a Node.js interview test whether you understand *why* N
 - How do you use several CPU cores?
 - How does a service protect itself when overloaded?
 
-This lesson builds on the [Node.js runtime](lesson:node-runtime#loop), [promises](lesson:js-promises#patterns), [streams](lesson:node-streams#backpressure) and [Redis caching](lesson:redis-caching#patterns). It uses banking examples. Play the four scenes: keep the loop free, parallel I/O, caching layers, and measure first.
+This lesson builds on the [Node.js runtime](lesson:node-runtime#loop), [promises](lesson:js-promises#patterns), [streams](lesson:node-streams#backpressure) and [Redis caching](lesson:redis-caching#patterns). It uses banking examples. More at once is not always faster:
 
 ```demo
-name: node-perf-walk
+name: how-many-at-once
 ```
 
 > **One sentence to remember:** *Measure before you tune, and never block the event loop.*

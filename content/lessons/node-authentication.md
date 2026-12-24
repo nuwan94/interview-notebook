@@ -6,7 +6,7 @@ summary: Implementing authentication in a Node.js and Express API, storing passw
 tags: [Node.js, Authentication, Passwords, Sessions, JWT, Refresh tokens, MFA, TOTP, Security, Backend, Full stack]
 order: 72
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ In backend interviews, authentication tests your judgement, not your syntax. Exp
 - How do you stop brute force?
 - What do you log?
 
-This lesson builds those parts in Node.js and Express. It builds on the ideas in [authentication and authorisation](lesson:authn-authz#basics), [JWT](lesson:jwt#validation) and [OAuth 2.0](lesson:oauth2#tokens). It uses the layers from [Express middleware](lesson:node-express-middleware#auth). The examples use bank accounts. Play the four scenes: passwords and login, session or token, refresh token rotation, and defence in depth.
+This lesson builds those parts in Node.js and Express. It builds on the ideas in [authentication and authorisation](lesson:authn-authz#basics), [JWT](lesson:jwt#validation) and [OAuth 2.0](lesson:oauth2#tokens). It uses the layers from [Express middleware](lesson:node-express-middleware#auth). The examples use bank accounts. A login page can say too much:
 
 ```demo
-name: auth-node-walk
+name: who-is-a-customer
 ```
 
 > **One sentence to remember:** *Store only a slow salted hash, and answer every failed login the same way.*
@@ -164,7 +164,7 @@ Why each detail matters:
 
 ## Server-side sessions {#sessions}
 
-A **session** keeps the login state on the **server**. The browser holds only a random **session id** in a cookie. The second scene shows this.
+A **session** keeps the login state on the **server**. The browser holds only a random **session id** in a cookie.
 
 ```javascript
 import session from 'express-session';
@@ -299,7 +299,11 @@ A common bank setup: the browser talks to a **BFF with a session cookie**, and t
 
 A short access token must be renewed often. So the client also holds a **refresh token**. This is a long, random, **opaque** string, not a JWT. The client exchanges it for a new access token.
 
-Two habits limit the damage if it is stolen. Store only its hash. And **rotate** it on every use. The third scene shows this.
+Two habits limit the damage if it is stolen. Store only its hash. And **rotate** it on every use.
+
+```demo
+name: stolen-token
+```
 
 ```javascript
 import { randomBytes, createHash, randomUUID } from 'node:crypto';

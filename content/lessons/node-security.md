@@ -6,7 +6,7 @@ summary: Securing a Node.js and Express API beyond login, the OWASP Top 10 mappe
 tags: [Node.js, Security, OWASP, Injection, SSRF, XSS, CORS, Validation, Supply chain, Backend, Full stack]
 order: 76
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ Security questions in a Node.js interview are about habits more than tools. Expe
 - What do you never log?
 - How do you handle dependencies you did not write?
 
-Login, sessions and tokens are in [Node.js authentication](lesson:node-authentication#basics). This lesson covers everything around them. It builds on [authorisation layers](lesson:node-express-middleware#auth), [JWT](lesson:jwt#validation), [cryptography](lesson:cryptography#practice) and the [full-stack security checklist](lesson:fullstack-integration#security). The examples use a banking transfer service. Play the four scenes: never trust input, server-side requests and files, protect the browser, and defence in depth.
+Login, sessions and tokens are in [Node.js authentication](lesson:node-authentication#basics). This lesson covers everything around them. It builds on [authorisation layers](lesson:node-express-middleware#auth), [JWT](lesson:jwt#validation), [cryptography](lesson:cryptography#practice) and the [full-stack security checklist](lesson:fullstack-integration#security). The examples use a banking transfer service. Start with a file name from a stranger:
 
 ```demo
-name: node-security-walk
+name: climb-out
 ```
 
 > **One sentence to remember:** *Treat every byte from outside as hostile until a strict schema has checked it.*
@@ -271,6 +271,10 @@ Other defences:
 **Server-side request forgery** makes your server send a request the attacker chooses. The usual way in is a feature that fetches a URL: webhook URLs, "import from URL", image fetchers and PDF renderers.
 
 From inside your network, the attacker can reach services the internet cannot: admin consoles, databases, and above all the **cloud metadata service** (`http://169.254.169.254/...`). That service can hand out the credentials of the machine's role.
+
+```demo
+name: inside-job
+```
 
 Defences, strongest first:
 

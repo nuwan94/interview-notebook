@@ -6,7 +6,7 @@ summary: Building microservices in Node.js, when Node fits and when a modular mo
 tags: [Node.js, Microservices, Messaging, Kafka, Outbox, Saga, Resilience, Circuit breaker, Backend, Full stack]
 order: 77
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Microservice questions for Node.js roles check that you can build the *parts* of
 - How do services agree on contracts, and trust each other?
 - How do you follow one request across them?
 
-The architecture itself is in [microservice patterns](lesson:microservice-patterns#why), [communication](lesson:microservice-communication#kinds), [resilience](lesson:microservice-resilience#cascade), [state](lesson:microservice-state#data), [saga](lesson:saga#idea) and [messaging](lesson:messaging#why). Those lessons use Java and Spring. This lesson shows the same ideas in Node.js, with code that was run. The examples use a banking transfer. Play the four scenes: service shape, calling services, events and the outbox, and run-secure-observe.
+The architecture itself is in [microservice patterns](lesson:microservice-patterns#why), [communication](lesson:microservice-communication#kinds), [resilience](lesson:microservice-resilience#cascade), [state](lesson:microservice-state#data), [saga](lesson:saga#idea) and [messaging](lesson:messaging#why). Those lessons use Java and Spring. This lesson shows the same ideas in Node.js, with code that was run. The examples use a banking transfer. One page often needs many services:
 
 ```demo
-name: node-micro-walk
+name: one-slow-box
 ```
 
 > **One sentence to remember:** *Bound every remote call, make every message idempotent, and publish events through an outbox.*
@@ -93,6 +93,10 @@ A remote call is not a function call. It can be slow, fail, fail halfway, or hap
    - With **exponential backoff and jitter** (growing, randomised waits), and a small limit.
 3. A **circuit breaker**. After repeated failures it opens, and calls fail at once instead of piling up. Later it lets one trial call through, to test whether the dependency has recovered.
 4. **Bounded concurrency** to that dependency: a cap on calls in flight, called a bulkhead (see [concurrency limits](lesson:node-performance#concurrency)).
+
+```demo
+name: nobody-waits
+```
 
 Here is a small resilient client. I ran and tested it against a local server:
 

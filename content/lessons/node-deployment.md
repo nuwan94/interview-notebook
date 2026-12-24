@@ -6,7 +6,7 @@ summary: Taking a Node.js service to production, build once and promote the same
 tags: [Node.js, Deployment, Docker, Kubernetes, CI/CD, Configuration, Graceful shutdown, DevOps, Backend, Full stack]
 order: 75
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ Deployment questions in a Node.js interview check that you can take a service fr
 - How many CPUs and how much memory does a pod need?
 - How do you find out that a release is bad?
 
-This lesson covers those. It builds on [Docker](lesson:docker#multistage), [Kubernetes](lesson:kubernetes#probes), [deployment strategies](lesson:deployment-strategies#rolling), [CI/CD](lesson:cicd-fundamentals#stages) and the [Node.js runtime](lesson:node-runtime#shutdown). The examples use a banking transfer service. Play the four scenes: build the image, config and secrets, zero-downtime rollout, and right-size and watch.
+This lesson covers those. It builds on [Docker](lesson:docker#multistage), [Kubernetes](lesson:kubernetes#probes), [deployment strategies](lesson:deployment-strategies#rolling), [CI/CD](lesson:cicd-fundamentals#stages) and the [Node.js runtime](lesson:node-runtime#shutdown). The examples use a banking transfer service. Each new version stops an old process. What happens to its requests?
 
 ```demo
-name: node-deploy-walk
+name: stop-the-server
 ```
 
 > **One sentence to remember:** *Build one small, non-root image, and run that same image everywhere.*
@@ -219,7 +219,7 @@ A container is a process, and the orchestrator controls its life with signals. T
 
 A service that ignores SIGTERM drops its in-flight requests, and any half-done work.
 
-The graceful sequence, shown in the third scene:
+The graceful sequence:
 
 1. **Fail readiness** at once, so the load balancer stops sending new requests.
 2. **Stop accepting connections** with `server.close()`, and let in-flight requests finish.

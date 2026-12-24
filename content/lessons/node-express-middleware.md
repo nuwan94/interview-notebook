@@ -6,7 +6,7 @@ summary: Express middleware in depth, how Express stores and runs layers, the (r
 tags: [Express, Node.js, Middleware, Routing, Error handling, AsyncLocalStorage, Backend, Full stack]
 order: 71
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ subnav: true
 - How do you keep a request id available in deep code?
 - Could you write the middleware engine yourself?
 
-The examples are JavaScript and TypeScript, with banking APIs. Play the four scenes: the layer stack, the `next()` family, routers and mount paths, and context, hooks and raw bodies.
+The examples are JavaScript and TypeScript, with banking APIs. Most middleware bugs are bugs of order:
 
 ```demo
-name: middleware-walk
+name: stack-the-layers
 ```
 
 > **One sentence to remember:** *Express walks a list of layers in the order you registered them.*
@@ -60,7 +60,7 @@ Inside, an application holds an **ordered array of layers**. Every `Router` hold
 - an optional **HTTP method**, such as `GET`;
 - a **function** to call.
 
-Every `app.use(...)`, `app.get(...)` and `router.use(...)` adds one layer to the array. The first scene shows this.
+Every `app.use(...)`, `app.get(...)` and `router.use(...)` adds one layer to the array.
 
 When a request arrives, Express runs a loop:
 
@@ -90,7 +90,7 @@ app.use((err, req, res, next) => { /* ... */ });                        // layer
 - `app.route('/x').get(a).post(b)` chains several methods on one path.
 - You can pass **several handlers**, or an **array** of them: `app.post('/transfers', authenticate, validate(schema), handler)`.
 
-**Order is a design decision.** The last frame of the first scene shows what goes wrong:
+**Order is a design decision.** This is what goes wrong:
 
 | Problem | Cause |
 | --- | --- |
@@ -103,7 +103,7 @@ app.use((err, req, res, next) => { /* ... */ });                        // layer
 
 ## The next() family {#next}
 
-This is the second scene. There are four ways to pass control on:
+There are four ways to pass control on:
 
 | Call | Meaning |
 | --- | --- |
@@ -147,7 +147,7 @@ Use the **narrowest level** that works. Then a public endpoint does not pay for 
 
 ## Mount paths, routers and req.url {#mount}
 
-This is the third scene. A **`Router`** is a small application. It has its own stack of layers, and you mount it under a prefix.
+A **`Router`** is a small application. It has its own stack of layers, and you mount it under a prefix.
 
 ```javascript
 const accounts = express.Router();
@@ -256,7 +256,6 @@ app.use('/admin', protect, adminRouter);
 
 ## Context, hooks and logging {#context}
 
-This is the fourth scene.
 
 **Per-request data.** There are three places to keep it. Prefer them in this order:
 

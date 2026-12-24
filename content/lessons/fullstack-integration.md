@@ -6,7 +6,7 @@ summary: Putting a React front end, an Express API and a database together, the 
 tags: [Full stack, React, Express, Node.js, PostgreSQL, Authentication, BFF, API contract, Deployment, Architecture]
 order: 78
 topic: Full stack / Integration
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -18,10 +18,10 @@ A full-stack interview often ends with one question that joins everything: *walk
 - How do you deploy the two halves?
 - How do you debug a failure that spans both?
 
-This lesson connects the earlier ones: [React core](lesson:react-core#state), [React hooks](lesson:react-hooks#fetching), [Redux and RTK Query](lesson:react-redux#rtkquery), the [Node.js runtime](lesson:node-runtime#what) and [Express](lesson:node-express#middleware). The examples are TypeScript and use a banking transfer. Play the four scenes: the big picture, login and sessions, one feature end to end, and build and deploy.
+This lesson connects the earlier ones: [React core](lesson:react-core#state), [React hooks](lesson:react-hooks#fetching), [Redux and RTK Query](lesson:react-redux#rtkquery), the [Node.js runtime](lesson:node-runtime#what) and [Express](lesson:node-express#middleware). The examples are TypeScript and use a banking transfer. The browser and the server do not trust each other, and here is why:
 
 ```demo
-name: fullstack-walk
+name: skip-the-form
 ```
 
 > **One sentence to remember:** *The browser is untrusted, so the API is the only place rules are enforced.*
@@ -30,7 +30,7 @@ In more detail: share the contract (types and schemas), keep tokens out of JavaS
 
 ## The architecture {#architecture}
 
-There are three tiers (the first scene):
+There are three tiers:
 
 | Tier | Runs | Responsibility |
 | --- | --- | --- |
@@ -179,7 +179,7 @@ Points to remember:
 
 ## Authentication end to end {#auth}
 
-Background: [OAuth 2.0](lesson:oauth2#grants), [OpenID Connect](lesson:oidc#flow) and [JWT](lesson:jwt#validation). A SPA is a **public client**, which means it cannot keep a secret. So it uses the **authorization code flow with PKCE** (the second scene):
+Background: [OAuth 2.0](lesson:oauth2#grants), [OpenID Connect](lesson:oidc#flow) and [JWT](lesson:jwt#validation). A SPA is a **public client**, which means it cannot keep a secret. So it uses the **authorization code flow with PKCE**:
 
 1. The app creates a random **code verifier**. It sends the hash of the verifier (the **code challenge**) when it redirects the user to the identity provider (IdP).
 2. The user signs in at the IdP (password, MFA). The app never sees the password.
@@ -230,7 +230,7 @@ async function apiWithRefresh<T>(path: string, init?: Parameters<typeof api>[1])
 
 ## One feature end to end: sending a transfer {#transfer}
 
-This is the walk-through question (the third scene). Here are the steps:
+This is the walk-through question. Here are the steps:
 
 1. **Form and validation.** A controlled form uses the shared `CreateTransfer` schema (React Hook Form with a zod resolver) and shows field errors at once. This is only a convenience.
 2. **Idempotency key.** Create one UUID when the form opens (`useRef(crypto.randomUUID())`), and reuse it for every retry of this submission. Disable the button while the mutation is pending.
@@ -335,7 +335,7 @@ The **request id** ties it together. The browser shows "Reference b3f1c2". Suppo
 | contract | OpenAPI diff, Pact | the API did not break its clients |
 | end-to-end | Playwright | login, transfer, history against a real deployment |
 
-**The pipeline** (the fourth scene, [CI/CD](lesson:cicd-fundamentals#stages)). Install with `pnpm install --frozen-lockfile`, lint, type-check all workspaces, test, build, run end-to-end smoke tests on a preview environment, publish artefacts, deploy.
+**The pipeline** ([CI/CD](lesson:cicd-fundamentals#stages)). Install with `pnpm install --frozen-lockfile`, lint, type-check all workspaces, test, build, run end-to-end smoke tests on a preview environment, publish artefacts, deploy.
 
 **The two halves ship separately.**
 

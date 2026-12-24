@@ -6,7 +6,7 @@ summary: Node.js streams for backend interviews, why streams keep memory flat, R
 tags: [Node.js, Streams, Backpressure, Transform, pipeline, Buffers, Performance, Backend, Full stack]
 order: 69
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ Streams separate people who have used the Node.js API from people who understand
 
 This lesson goes deeper than the short [streams section of the Node.js runtime lesson](lesson:node-runtime#streams) and the [Express file endpoints](lesson:node-express#structure). The examples are JavaScript with banking exports.
 
-The demo has four scenes: the stream types, backpressure, `pipe` versus `pipeline`, and a real export.
+One slow phone can bring down a server that sends files:
 
 ```demo
-name: stream-walk
+name: fill-the-memory
 ```
 
 > **One sentence to remember:** *A stream moves data in small chunks, and a slow reader slows the source.*
@@ -52,7 +52,7 @@ Use streams for **large or unbounded data** (files, uploads, exports, logs, medi
 
 ## The four types {#types}
 
-All streams are `EventEmitter`s ([events](lesson:node-runtime#events)). There are four kinds (the first scene):
+All streams are `EventEmitter`s ([events](lesson:node-runtime#events)). There are four kinds:
 
 | Type | Direction | Examples | Core methods |
 | --- | --- | --- | --- |
@@ -185,7 +185,7 @@ async function writeAll(writable, rows) {
 
 ## Backpressure {#backpressure}
 
-The problem (the second scene): the source can produce faster than the destination can consume. A file on an SSD reads at hundreds of MB per second. A mobile client downloads at 1 MB per second. The difference has to go somewhere.
+The problem, as in the demo above: the source can produce faster than the destination can consume. A file on an SSD reads at hundreds of MB per second. A mobile client downloads at 1 MB per second. The difference has to go somewhere.
 
 **Backpressure** lets a slow consumer slow the producer down:
 
@@ -207,7 +207,11 @@ Ignoring backpressure gives the classic bug: "memory grows until the process is 
 createReadStream('a.csv').pipe(createGzip()).pipe(res);
 ```
 
-`pipe` has three problems (the third scene):
+```demo
+name: what-stays-open
+```
+
+`pipe` has three problems:
 
 - **Errors are not forwarded.** An error in `createReadStream` does not close `res`, so the response hangs. You need an `error` listener on every stream.
 - **No cleanup.** If `res` closes early (the client leaves), the source stream and the gzip stream stay open. They leak a file descriptor and memory.
@@ -328,7 +332,7 @@ Rules for custom streams:
 
 ## Real use cases {#usecases}
 
-**1. A large download or export from a database** (the fourth scene). Stream rows from a cursor, format them, compress them and send them. Memory stays constant, and the first bytes go out at once.
+**1. A large download or export from a database**. Stream rows from a cursor, format them, compress them and send them. Memory stays constant, and the first bytes go out at once.
 
 ```javascript
 import { pipeline } from 'node:stream/promises';

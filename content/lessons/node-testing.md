@@ -6,7 +6,7 @@ summary: Testing a Node.js API with the built-in node:test runner (test, describ
 tags: [Node.js, Testing, node:test, Mocking, Integration tests, Testcontainers, Contract tests, Backend, Full stack]
 order: 73
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ Testing questions in a Node.js interview test your judgement. Expect questions l
 
 This lesson uses Node's built-in test runner. Every example runs with `node --test` and no packages. It also shows the Vitest and Jest versions.
 
-It builds on [Express testing](lesson:node-express#testing), [testing middleware](lesson:node-express-middleware#testing) and [testing streams](lesson:node-streams#testing). The front end side is in [React performance and testing](lesson:react-performance#testing). The examples use bank transfers. Play the four scenes: what to test where, test doubles, design for testability, and real database tests.
+It builds on [Express testing](lesson:node-express#testing), [testing middleware](lesson:node-express-middleware#testing) and [testing streams](lesson:node-streams#testing). The front end side is in [React performance and testing](lesson:react-performance#testing). The examples use bank transfers. The worst test is one that is red without a bug:
 
 ```demo
-name: node-test-walk
+name: sleepy-test
 ```
 
 > **One sentence to remember:** *Test behaviour through the public interface, and fake only what you do not control.*

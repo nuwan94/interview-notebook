@@ -6,7 +6,7 @@ summary: The Node.js runtime for backend interviews, V8 and libuv and the thread
 tags: [Node.js, V8, libuv, Event loop, Streams, Modules, Workers, Backend, Full stack]
 order: 68
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ Node.js interviews start from one question: *how can a single-threaded server ha
 
 This lesson builds on [async JavaScript](lesson:js-async#event-loop) and [JavaScript essentials](lesson:js-essentials#modules). The examples are TypeScript-style JavaScript with banking services.
 
-The demo has four scenes: what Node is, the event loop phases, streams and backpressure, and scaling and shutdown.
+“Node has one thread” is only half true:
 
 ```demo
-name: node-walk
+name: fifth-login
 ```
 
 > **One sentence to remember:** *Node runs your JavaScript on one thread, so never keep that thread busy.*
@@ -43,7 +43,7 @@ Node hands I/O to libuv, so it serves many waiting requests cheaply. But anythin
 
 It does not include the browser APIs (`document`, `window`). Newer Node versions do provide web-standard APIs such as `fetch`, `AbortController`, `URL`, `TextEncoder`, `structuredClone` and `crypto.subtle`.
 
-Node uses **non-blocking I/O** and an **event-driven** model. You start an operation and give a callback (or await a promise). The result arrives later (the first scene).
+Node uses **non-blocking I/O** and an **event-driven** model. You start an operation and give a callback (or await a promise). The result arrives later.
 
 - It is a good fit for **I/O-bound** services: APIs, gateways and backends-for-frontend that mostly wait for databases and other services, real-time features (WebSockets), and build tools.
 - It is a weak fit for **CPU-bound** work on the main thread: image processing, heavy encryption, big calculations. Move that work to a worker.
@@ -103,7 +103,7 @@ export const handler = async () => (await readFile('./data.json', 'utf8'));
 
 Recap of the model from [async JavaScript](lesson:js-async#event-loop): one call stack, some queues, and a loop that moves callbacks onto the stack when it is empty.
 
-Node's loop runs in **phases**, in this order, again and again (the second scene):
+Node's loop runs in **phases**, in this order, again and again:
 
 1. **timers**: callbacks of due `setTimeout` and `setInterval`.
 2. **pending callbacks**: some deferred system callbacks, for example certain TCP errors.
@@ -162,7 +162,7 @@ A **stream** processes data **in chunks** over time, instead of all at once. The
 - **Duplex**: both, such as a socket.
 - **Transform**: a Duplex that changes the data, such as gzip.
 
-Why use them? `fs.readFile` loads the whole file into memory. With a 2 GB export and ten requests at once, you need 20 GB. A stream keeps memory flat (the third scene).
+Why use them? `fs.readFile` loads the whole file into memory. With a 2 GB export and ten requests at once, you need 20 GB. A stream keeps memory flat.
 
 ```js
 import { createReadStream } from 'node:fs';
@@ -276,7 +276,7 @@ const env = z.object({
 
 ## Using more than one core {#scaling}
 
-One process runs JavaScript on one core. The options (the fourth scene):
+One process runs JavaScript on one core. The options:
 
 | Option | What it is | Use for |
 | --- | --- | --- |

@@ -6,7 +6,7 @@ summary: Building REST APIs with Express on Node.js, the middleware chain and or
 tags: [Express, Node.js, REST, Middleware, Validation, CORS, JWT, supertest, Backend, Full stack]
 order: 70
 topic: Full stack / Node.js
-updated: 2026-11-26
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ Express questions test whether you can build a real API, not just a hello world.
 
 This lesson builds on the [Node.js runtime](lesson:node-runtime#core) and on [REST API design](lesson:rest-api-design#resources), which covers resource naming, idempotency, pagination and versioning in detail. The examples are TypeScript-style JavaScript with banking endpoints.
 
-The demo has four scenes: the middleware pipeline, validation and errors, CORS and authentication, and layers and testing.
+The most common Express bug is a request that never gets an answer:
 
 ```demo
-name: express-walk
+name: will-it-answer
 ```
 
 > **One sentence to remember:** *An Express app is an ordered chain of middleware, and order is design.*
@@ -79,7 +79,7 @@ Many existing projects still run Express 4, so know both.
 2. **end** the response (`res.status(401).json(...)`),
 3. **pass on** with `next()`, or pass an error with `next(err)`.
 
-The first scene shows the chain. Middleware runs **in the order it was registered**, so order is design.
+Middleware runs **in the order it was registered**, so order is design.
 
 ```js
 app.use(helmet());                       // 1. security headers
@@ -254,7 +254,7 @@ app.get('/accounts/:id', asyncHandler(getAccount));
 
 **CORS** (cross-origin resource sharing) is a **browser** rule. A page from `app.bank.com` may read responses from `api.bank.com` only if the API allows it, with response headers.
 
-For non-simple requests (a JSON body, an `Authorization` header, `PUT`, `PATCH`, `DELETE`), the browser first sends an **`OPTIONS` preflight** (the third scene). The real request goes ahead only if the answer allows it.
+For non-simple requests (a JSON body, an `Authorization` header, `PUT`, `PATCH`, `DELETE`), the browser first sends an **`OPTIONS` preflight**. The real request goes ahead only if the answer allows it.
 
 ```js
 import cors from 'cors';
@@ -321,7 +321,7 @@ Passport.js is a strategy-based library that wraps many login methods. You meet 
 
 ## Structure the project {#structure}
 
-Keep HTTP thin (the fourth scene):
+Keep HTTP thin:
 
 ```text
 src/

@@ -1,0 +1,43 @@
+/* hands-on demos: NodeDemos, NodeServiceDemos */
+.nd-lanes { position: relative; display: grid; gap: 3px; margin: 0.9rem 0; }
+.nd-lanes > div { position: relative; height: 1rem; border-radius: 4px; background: var(--color-paper); }
+.nd-lanes.is-tall > div { height: 1.9rem; }
+.nd-lanes i { position: absolute; inset-block: 0; border-radius: 4px; background: var(--color-pen); }
+.nd-lanes .is-late { background: var(--color-warn); }
+.nd-lanes .is-ok { background: var(--color-ok-soft); box-shadow: inset 0 0 0 2px var(--color-ok); }
+.nd-lanes.is-tall i { background: var(--color-pen-soft); }
+.nd-lanes.is-tall .is-ok { background: var(--color-ok-soft); }
+.nd-lanes.is-tall .is-bad { background: var(--color-bad-soft); box-shadow: inset 0 0 0 2px var(--color-bad); }
+.nd-lanes small { position: absolute; padding-left: 0.4rem; line-height: 1.9rem; white-space: nowrap; }
+.nd-lanes .is-name { left: 0; font-weight: 700; }
+.nd-line { position: absolute; z-index: 1; inset-block: -4px; width: 4px; border-radius: 2px; background: var(--color-ink); }
+.nd-tank { position: relative; height: 9rem; margin: 0.9rem 0; border: 2px solid var(--color-ink); border-top: 3px dashed var(--color-bad); border-radius: 0 0 12px 12px; background: var(--color-paper); overflow: hidden; }
+.nd-tank i { position: absolute; inset: auto 0 0; background: var(--color-pen); transition: height 0.15s ease; }
+.nd-tank .is-bad { background: var(--color-bad); }
+.nd-tank span { position: absolute; top: 4px; right: 8px; padding: 0 0.4rem; border-radius: 4px; background: var(--color-paper); font-size: 0.82rem; }
+.nd-pipe { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0.5rem; margin: 0.9rem 0; }
+.nd-pipe > div { display: grid; justify-items: center; padding: 0.7rem 0.2rem; border: 3px solid var(--color-ok); border-radius: 10px; background: var(--color-ok-soft); }
+.nd-pipe .is-closed { border: 3px dashed var(--color-rule); background: none; color: var(--color-soft); }
+.nd-pipe .is-leak { border-color: var(--color-bad); background: var(--color-bad-soft); color: var(--color-bad); }
+.demo.live .nd-order, .demo.live .nd-reqs { display: grid; gap: 4px; margin: 0.8rem 0; }
+.demo.live .nd-order li { display: flex; align-items: center; gap: 0.7rem; margin: 0; padding: 0.15rem 0; }
+.nd-order .btn { justify-content: center; width: 2.75rem; min-height: 2.75rem; padding: 0; }
+.nd-order code { flex: 1; padding: 0.5rem 0.7rem; border: 1px solid var(--color-rule); border-radius: 8px; background: var(--color-paper); }
+.demo.live .nd-reqs li { display: grid; grid-template-columns: 1fr auto 6rem; align-items: center; gap: 0.7rem; margin: 0; padding: 0.35rem 0.7rem; border-left: 6px solid var(--color-rule); background: var(--color-paper); line-height: 1.4; }
+.demo.live .nd-reqs .is-ok { border-color: var(--color-ok); }
+.demo.live .nd-reqs .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.demo.live .nd-reqs.is-wide li { grid-template-columns: 1fr auto; gap: 0 0.7rem; }
+.nd-reqs.is-wide span { grid-column: 1 / -1; font-size: 0.9rem; }
+.nd-squares { display: grid; grid-template-columns: repeat(auto-fill, minmax(0.7rem, 1fr)); gap: 3px; margin: 0.8rem 0; }
+.nd-squares i { aspect-ratio: 1; border-radius: 2px; background: var(--color-pen); }
+.nd-squares.is-runs { grid-template-columns: repeat(20, minmax(0, 1fr)); }
+.nd-squares.is-runs i { background: var(--color-ok); }
+.nd-squares .is-bad, .nd-squares.is-runs .is-bad { background: var(--color-bad); }
+.nd-two { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.8rem 0; }
+.nd-two > div { display: grid; justify-items: center; gap: 0.3rem; padding: 0.8rem 0.4rem; border: 2px solid var(--color-rule); border-radius: 12px; background: var(--color-paper); }
+.nd-two .is-dead { border: 2px dashed var(--color-bad); }
+.nd-page { display: grid; align-content: start; gap: 6px; min-height: 9.4rem; margin: 0.8rem 0; padding: 0.7rem; border: 2px solid var(--color-ink); border-radius: 12px; }
+.nd-page > div { padding: 0.45rem 0.8rem; border-radius: 8px; background: var(--color-pen-soft); font-weight: 700; }
+.nd-page .is-missing { border: 2px dashed var(--color-rule); background: none; color: var(--color-soft); font-weight: 400; }
+.nd-page .is-bad { background: var(--color-bad-soft); color: var(--color-bad); }
+@media (prefers-reduced-motion: reduce) { .nd-tank i { transition: none; } }
