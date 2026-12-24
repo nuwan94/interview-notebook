@@ -6,7 +6,7 @@ summary: What a garbage collector does, generations, the main collectors (Serial
 tags: [Java, JVM, GC, Performance]
 order: 17
 topic: Java / JVM
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -14,10 +14,10 @@ Java frees objects for you. Interviewers want to know three things: how it does 
 
 This lesson starts with the idea (reachability and generations). Then it walks through each collector in the order they appeared. Last, it shows how to choose a collector, read a GC log and find a leak.
 
-The animation has two scenes. The first shows a young collection copying the objects that survive. The second, *Reachability*, shows how the collector decides what is garbage.
+The whole idea rests on one question: can the program still reach this object?
 
 ```demo
-name: gc-walk
+name: cut-the-reference
 ```
 
 > **One sentence to remember:** *The collector keeps every object a GC root can still reach and frees the rest.*
@@ -63,7 +63,11 @@ An old object can point to a young one. A young collection must find those refer
 
 The JVM tracks them with a **card table**: the heap is divided into small blocks called cards, and a card is marked when a reference in it changes. G1 uses per-region **remembered sets** for the same job. A small piece of code called a **write barrier** runs every time a reference field is written, and keeps this record up to date.
 
-See the [heap layout in the memory lesson](lesson:java-memory-model#heap) and the young-collection animation above.
+```demo
+name: die-young
+```
+
+See also the [heap layout in the memory lesson](lesson:java-memory-model#heap).
 
 ### Pauses, throughput and footprint {#goals}
 

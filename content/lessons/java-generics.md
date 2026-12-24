@@ -2,11 +2,11 @@
 title: Java Generics — type parameters, erasure, wildcards and PECS
 nav: Generics
 slug: java-generics
-summary: Generic classes and methods, bounded types, type erasure and its limits, invariance versus array covariance, wildcards and the PECS rule, raw types and heap pollution, with animations and interview questions and coding tasks.
+summary: Generic classes and methods, bounded types, type erasure and its limits, invariance versus array covariance, wildcards and the PECS rule, raw types and heap pollution, with interactive demos, interview questions and coding tasks.
 tags: [Java, Generics, Types]
 order: 10
 topic: Java / Language
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -18,10 +18,10 @@ Generics questions show whether you only use `List<String>` or also understand i
 
 You use generics in every [collection](lesson:java-collections), in `Optional`, in [streams](lesson:java-streams) and in `CompletableFuture`. The rules also explain many confusing compiler errors.
 
-The animation has four scenes: why generics, type erasure, wildcards and PECS, and bounded type parameters.
+The whole point is *when* you find a mistake:
 
 ```demo
-name: java-generics-walk
+name: wrong-box
 ```
 
 > **One sentence to remember:** *Generics check types when you compile, then disappear, so read with `? extends` and write with `? super`.*
@@ -113,6 +113,10 @@ A **wildcard** `?` stands for "some type I do not know exactly". It makes a para
 | `List<?>` | A list of an unknown type. | Read elements as `Object`, call `size` and `clear`. | Add anything except `null`. |
 | `List<? extends Number>` | A list of some subtype of `Number`. | **Read** elements as `Number`. | Add anything except `null`. |
 | `List<? super Integer>` | A list of `Integer` or a supertype of it. | **Add** `Integer`s. | Read anything except as `Object`. |
+
+```demo
+name: which-list-fits
+```
 
 **PECS means Producer Extends, Consumer Super.**
 

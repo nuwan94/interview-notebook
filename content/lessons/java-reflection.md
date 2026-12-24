@@ -6,7 +6,7 @@ summary: How Java code inspects and uses types at run time: the Class object, fi
 tags: [Java, Reflection, Annotations, Proxies, Spring, Frameworks]
 order: 11
 topic: Java / Language
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -25,10 +25,10 @@ Interviews ask questions such as:
 
 This lesson connects the Java lessons with the [Spring](lesson:spring-core) ones.
 
-The animation has four scenes: reflection, annotations, a dynamic proxy, and how Spring uses all three.
+JUnit, Hibernate and Spring all work like this small test runner:
 
 ```demo
-name: reflection-walk
+name: tiny-runner
 ```
 
 > **One sentence to remember:** *Frameworks read your annotations through reflection and wrap your objects in proxies to add behaviour.*

@@ -1,0 +1,9 @@
+/* code with marked lines */
+.demo.live .live-code { margin: 0.8rem 0; padding: 0.5rem 0; border: 1px solid var(--color-rule); border-radius: 10px; background: var(--color-paper); overflow-x: auto; }
+.demo.live .live-code li { display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0 0.8rem; margin: 0; padding: 0 0.7rem; border-left: 4px solid transparent; line-height: 1.6; }
+.live-code code { padding: 0; border: 0; background: none; color: inherit; font-size: clamp(0.72rem, 3.3cqi, 0.92rem); white-space: pre-wrap; overflow-wrap: anywhere; }
+.live-code b { flex: none; margin-left: auto; font-size: 0.78rem; }
+.demo.live .live-code .is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .live-code .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.demo.live .live-code .is-warn { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.live-code .is-off code { opacity: 0.45; }

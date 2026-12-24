@@ -6,7 +6,7 @@ summary: How Java reports and handles failure: the Throwable hierarchy, checked 
 tags: [Java, Exceptions, Error handling, try-with-resources, Spring, Best practices]
 order: 9
 topic: Java / Language
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -21,10 +21,10 @@ Interviews ask about this often:
 - What should you never catch?
 - How does an exception become an HTTP error or a transaction rollback in Spring?
 
-The animation has four scenes: the exception hierarchy, what runs in `try`, `catch` and `finally`, how try-with-resources closes things, and the path of a failure through a Spring service.
+Follow one method line by line. It starts with a mistake that makes an exception disappear:
 
 ```demo
-name: exception-walk
+name: what-prints
 ```
 
 > **One sentence to remember:** *Catch an exception only where you can deal with it, keep its cause, and close resources with try-with-resources.*
@@ -75,7 +75,7 @@ The rules:
 - You cannot catch a **checked** exception that the `try` body can never throw. That is a compile error. `Exception` and `Throwable` are the exceptions to this rule.
 - A `finally` block runs after the `try` and any `catch`. It runs **even after a `return`, a `break` or a thrown exception**.
 - A `finally` block does **not** run if the JVM stops (`System.exit`, a crash or a power cut), if the thread is killed, or if the `try` never ends (an endless loop or a deadlock).
-- **Do not `return` or `throw` from `finally`.** It replaces whatever the `try` block was doing, so an exception from the `try` simply disappears. This is the classic trap shown in the second scene.
+- **Do not `return` or `throw` from `finally`.** It replaces whatever the `try` block was doing, so an exception from the `try` simply disappears. This is the classic trap from the demo above.
 
 ```java
 static int broken() {
@@ -90,6 +90,10 @@ static int broken() {
 ## try-with-resources {#resources}
 
 A **resource** is anything that holds something outside your program, such as a file, a socket or a JDBC `Connection`. It must be closed, even when something fails.
+
+```demo
+name: leaky-pool
+```
 
 Before [Java 7](lesson:java-version-history#java-7), that meant a clumsy `finally` with a second `try` inside it. Now, a resource that implements `AutoCloseable` can be declared in the `try` header. Java then closes it **automatically, in the reverse order of opening**:
 

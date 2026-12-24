@@ -2,11 +2,11 @@
 title: Java Streams API — pipelines, collectors and parallel streams
 nav: Streams
 slug: java-streams
-summary: How stream pipelines work (lazy, one element at a time), the operations and collectors you need, flatMap, reduce, primitive streams, parallel streams and their pitfalls, with animations and interview questions and coding tasks.
+summary: How stream pipelines work (lazy, one element at a time), the operations and collectors you need, flatMap, reduce, primitive streams, parallel streams and their pitfalls, with interactive demos, interview questions and coding tasks.
 tags: [Java, Streams, Functional]
 order: 13
 topic: Java / Functional programming
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -17,10 +17,10 @@ Streams come up in almost every Java interview, in two ways:
 
 You need [lambdas and functional interfaces](lesson:java-functional) first. Streams read from the [collections](lesson:java-collections), so know those too.
 
-The animation has four scenes: the pipeline, collectors, `map` versus `flatMap`, and parallel streams.
+A stream does only the work that its last step asks for. Watch how much of the source it reads:
 
 ```demo
-name: java-streams-walk
+name: lazy-line
 ```
 
 > **One sentence to remember:** *A stream does nothing until a terminal operation pulls each element through every step, one at a time.*
@@ -114,6 +114,10 @@ Two things to know:
 `map` is **one to one**: each element becomes exactly one new element.
 
 `flatMap` is **one to many**. Its function returns a stream for each element. `flatMap` then **flattens** all those streams into one stream.
+
+```demo
+name: open-the-boxes
+```
 
 ```java
 List<Account> all = customers.stream()

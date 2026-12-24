@@ -2,11 +2,11 @@
 title: Java concurrency — threads, locks, executors and virtual threads
 nav: Concurrency
 slug: java-concurrency
-summary: How threads share data safely: race conditions, deadlocks, synchronized and locks, atomics, thread pools, CompletableFuture, concurrent collections and virtual threads, with animations and interview questions.
+summary: How threads share data safely: race conditions, deadlocks, synchronized and locks, atomics, thread pools, CompletableFuture, concurrent collections and virtual threads, with interactive demos and interview questions.
 tags: [Java, Concurrency, Threads]
 order: 19
 topic: Java / Concurrency
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -23,10 +23,10 @@ This lesson first shows what goes wrong when threads share data. Then it shows t
 
 The [memory lesson](lesson:java-memory-model#jmm) explains the visibility rules (happens-before) that make all of this work. Read it first if "volatile" or "visibility" feels vague.
 
-The animation has four scenes: a lost update, the same code with a lock, a deadlock, and a thread pool. Press play and switch between them.
+Most concurrency bugs are about order. Here you choose the order yourself:
 
 ```demo
-name: concurrency-walk
+name: two-threads
 ```
 
 > **One sentence to remember:** *Data that many threads share and change is the danger, so do not share it, do not change it, or make the threads take turns.*
@@ -114,7 +114,7 @@ A new thread gets the daemon flag of the thread that creates it. A thread pool s
 
 A **race condition** is a bug whose result depends on timing.
 
-The simplest form is the **lost update**. `count++` looks like one step, but it is really three: read, add, write. So two threads can both read 0 and both write 1 (see the first animation).
+The simplest form is the **lost update**. `count++` looks like one step, but it is really three: read, add, write. So two threads can both read 0 and both write 1, as in the demo at the top.
 
 Two common shapes:
 
@@ -125,7 +125,11 @@ A **data race** is the same problem at the memory level. One thread writes a var
 
 ### Deadlock, livelock and starvation {#deadlock}
 
-A **deadlock** happens when each thread holds a lock and waits for a lock that another thread holds (see the third animation). Nobody can continue.
+A **deadlock** happens when each thread holds a lock and waits for a lock that another thread holds. Nobody can continue.
+
+```demo
+name: lock-knot
+```
 
 A deadlock needs all four of these conditions. Removing any one of them prevents it:
 
@@ -242,7 +246,7 @@ When many threads update the same value, many of them fail and retry. `LongAdder
 
 Creating one thread per task is expensive, because a platform thread reserves memory for its stack. It also has no upper limit.
 
-A **thread pool** reuses a fixed set of threads. The threads take tasks from a queue. The last animation shows the rules of `ThreadPoolExecutor`.
+A **thread pool** reuses a fixed set of threads. The threads take tasks from a queue.
 
 ### The ThreadPoolExecutor rules {#pool-rules}
 
@@ -272,6 +276,10 @@ flowchart TD
 ```
 
 Note the order: the pool fills the queue **before** it adds threads above the core size. So with an *unbounded* queue, the maximum size is never used.
+
+```demo
+name: fill-the-pool
+```
 
 ### The Executors factory traps {#executors-traps}
 
@@ -348,7 +356,7 @@ Key points:
 
 ## Concurrent collections and utilities {#collections}
 
-This is a summary. The full lesson on [concurrent collections](lesson:java-concurrent-collections) covers the inside of `ConcurrentHashMap`, `CopyOnWriteArrayList`, `BlockingQueue` and skip lists, with animations and interview questions.
+This is a summary. The full lesson on [concurrent collections](lesson:java-concurrent-collections) covers the inside of `ConcurrentHashMap`, `CopyOnWriteArrayList`, `BlockingQueue` and skip lists, with interactive demos and interview questions.
 
 ### ConcurrentHashMap {#chm}
 

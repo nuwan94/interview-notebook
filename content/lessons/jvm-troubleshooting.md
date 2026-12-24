@@ -6,7 +6,7 @@ summary: How to diagnose a Java service that is slow, hung, out of memory or kil
 tags: [Java, JVM, Troubleshooting, Profiling, Production, Memory]
 order: 18
 topic: Java / JVM
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -14,10 +14,10 @@ A production incident rarely says what is wrong. It says **"the payments API is 
 
 Interviews for experienced roles ask *what you do in the first ten minutes*: which tool you use, what you look for and what it means. The JDK already contains everything you need: `jcmd`, thread dumps, heap dumps and Flight Recorder. The skill is matching the symptom to the right evidence.
 
-The animation has four scenes: from symptom to tool, a memory leak, a busy thread and a deadlock.
+Three incidents are waiting for you:
 
 ```demo
-name: jvm-walk
+name: pick-the-evidence
 ```
 
 > **One sentence to remember:** *Match the symptom to the evidence, and capture that evidence before you restart.*
@@ -79,7 +79,7 @@ A **thread dump** is a snapshot of every thread: its name, its state and its sta
 How to read it:
 
 - **The name** (`http-nio-8080-exec-17`) tells you which pool the thread belongs to. A request handler, a scheduler and a database pool thread each have their own kind of name.
-- **`nid`** is the operating system's id for the thread, **in hexadecimal**. It lets you match a thread with `top -H`; see [High CPU](#cpu).
+- **`nid`** is the operating system's id for the thread. Java 17 prints it **in hexadecimal**, and newer versions such as Java 25 print it in decimal. It lets you match a thread with `top -H`; see [High CPU](#cpu).
 - **The state** is one of the [thread states](lesson:java-concurrency#thread-states):
   - `RUNNABLE` means running, or ready to run.
   - `BLOCKED` means waiting for a `synchronized` monitor.
@@ -106,7 +106,13 @@ Two cautions:
 
 ## High CPU: find the busy thread {#cpu}
 
-When a process is at 100% CPU, one or a few threads are doing the work. Find them in four steps (the "busy thread" scene above shows them):
+When a process is at 100% CPU, one or a few threads are doing the work. Find them in four steps.
+
+```demo
+name: find-the-thread
+```
+
+The commands, for a JVM that prints the `nid` in hexadecimal:
 
 ```bash
 top -H -p 4212                     # -H lists threads; note the thread id with the highest %CPU, say 4377
@@ -115,7 +121,7 @@ jcmd 4212 Thread.print | grep -A 20 'nid=0x1119'
 ```
 
 1. `top -H` lists the threads of the process. Note the id of the busiest one.
-2. `top` shows the id in decimal, but a thread dump shows it in hexadecimal. So convert it with `printf`.
+2. `top` shows the id in decimal. A thread dump from Java 17 shows it in hexadecimal, so convert it with `printf`. Newer versions, such as Java 25, print it in decimal, so you can skip this step.
 3. Take a thread dump and search it for that `nid`.
 4. Read the stack. It names the code.
 
@@ -163,7 +169,11 @@ Then the evidence exists even if nobody was watching. Write the file to a volume
 | **GC root** | Something the collector must treat as alive, such as a static field, a live thread, a local variable on a stack or a JNI reference. |
 | **Path to GC roots** | The chain of references from a root to the object. It shows **who** keeps the object alive. |
 
-The method, as in the "heap dump" scene:
+```demo
+name: sort-the-dump
+```
+
+The method:
 
 1. Open the dump.
 2. Read the **Leak Suspects** report, or the dominator tree.
@@ -351,7 +361,7 @@ Try it in the lab: [Hunting a memory leak from latency spikes](lab:jvm-memory-le
 | Situation | Do this |
 | --- | --- |
 | A hang with low CPU. | Take three thread dumps 10 s apart. Look for the same frame, or a deadlock. |
-| High CPU. | `top -H -p pid`, then `printf '%x'`, then `jcmd pid Thread.print` and find the `nid`. Or take a JFR profile. |
+| High CPU. | `top -H -p pid`, then `printf '%x'` (Java 17), then `jcmd pid Thread.print` and find the `nid`. Or take a JFR profile. |
 | The heap grows. | Check the heap after full GC in the GC log. Then `GC.class_histogram`, `GC.heap_dump`, and the Eclipse MAT dominator tree. |
 | `OutOfMemoryError`. | Read the text after the colon. Always start with `HeapDumpOnOutOfMemoryError`. |
 | `OOMKilled` while the heap looks healthy. | `-XX:NativeMemoryTracking=summary`, then `VM.native_memory summary.diff`. Lower `MaxRAMPercentage`. |
@@ -420,8 +430,8 @@ The cure is to remove the reference: limit or expire caches, unregister listener
 Find the busy **thread**, then read its stack:
 
 1. Run `top -H -p <pid>` to find the busy thread.
-2. Convert its decimal id to hexadecimal with `printf '%x'`.
-3. Take a thread dump with `jcmd <pid> Thread.print`, and find `nid=0x...` to read its stack.
+2. On Java 17, convert its decimal id to hexadecimal with `printf '%x'`. Newer versions, such as Java 25, print decimal ids.
+3. Take a thread dump with `jcmd <pid> Thread.print`, and find that `nid` to read its stack.
 4. Repeat two or three times to confirm.
 
 What the thread tells you:

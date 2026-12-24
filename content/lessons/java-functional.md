@@ -2,11 +2,11 @@
 title: Lambdas, functional interfaces and Optional
 nav: Lambdas and Optional
 slug: java-functional
-summary: Lambda syntax, method references, the core functional interfaces (Predicate, Function, Consumer, Supplier), effectively final variables and Optional, the foundation for streams, with animations and interview questions.
+summary: Lambda syntax, method references, the core functional interfaces (Predicate, Function, Consumer, Supplier), effectively final variables and Optional, the foundation for streams, with interactive demos and interview questions.
 tags: [Java, Lambdas, Functional]
 order: 12
 topic: Java / Functional programming
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -14,10 +14,10 @@ Lambdas and `Optional` came in Java 8. Interviewers still ask about them, becaus
 
 Read this lesson first, then continue with [Streams](lesson:java-streams). The collections that streams work on are in [Collections framework](lesson:java-collections).
 
-The animation has four scenes: from class to lambda, the core functional interfaces, `Optional`, and captured variables.
+A lambda lets you hand a piece of behaviour to a method, like any other value:
 
 ```demo
-name: java-functional-walk
+name: pass-the-rule
 ```
 
 > **One sentence to remember:** *A lambda is a short way to implement an interface that has one method, and `Optional` is a return type for "maybe no result".*
@@ -135,6 +135,10 @@ String email = find(id)
         .map(Account::owner)
         .map(Customer::email)
         .orElse("no-reply@bank.example");
+```
+
+```demo
+name: maybe-empty
 ```
 
 | Method | What it does |

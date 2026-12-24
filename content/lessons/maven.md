@@ -6,7 +6,7 @@ summary: How Apache Maven builds a Java project: the pom.xml, coordinates, the l
 tags: [Java, Maven, Build tools, Dependencies, Spring Boot]
 order: 21
 topic: Java / Build tools
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -29,10 +29,10 @@ Interviews ask:
 
 This lesson covers Maven. [Gradle](lesson:gradle) is the other common build tool.
 
-The animation has three scenes: the lifecycle, how dependencies are found, and the multi-module build order.
+You name one phase, and Maven also runs every phase before it:
 
 ```demo
-name: maven-walk
+name: how-far
 ```
 
 > **One sentence to remember:** *The pom says what the project needs, and Maven runs a fixed list of phases to build it.*
@@ -158,10 +158,14 @@ A **classpath** is the list of jars Java can see. There are separate classpaths 
 The rules:
 
 - **Transitive dependencies come along.** A transitive dependency is a dependency of one of your dependencies. Its scope can become narrower. For example, a `compile` dependency of a `test` dependency becomes `test`.
-- **Nearest wins.** Sometimes the same library appears twice with different versions. Maven then picks the version closest to your project in the tree. If both are at the same depth, the one declared first wins. This rule is called **mediation**. It is not "the newest wins", so a library can quietly get an older version than it needs.
+- **Nearest wins.** Sometimes the same library appears twice with different versions. Maven then picks the version closest to your project in the tree. If both are at the same depth, the one declared first wins. This rule is called **mediation**. It is not "the newest wins", so a library can quietly get an older version than it needs. The demo below shows this.
 - **Exclusions** remove a transitive dependency you do not want: `<exclusions><exclusion>…</exclusion></exclusions>`.
 - **Optional** dependencies are not passed on to projects that depend on yours.
 - **A direct declaration beats a transitive one.** If you need to control a version, declare it yourself or manage it (next section).
+
+```demo
+name: nearest-wins
+```
 
 Try it in the lab: [Two libraries, two Jackson versions](lab:maven-dependency-conflict).
 

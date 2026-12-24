@@ -6,7 +6,7 @@ summary: How Gradle builds a Java project: the Kotlin DSL build files, the three
 tags: [Java, Gradle, Build tools, Dependencies, Spring Boot]
 order: 22
 topic: Java / Build tools
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -24,10 +24,10 @@ Interviews ask:
 - How is a build with several projects organised?
 - How does Gradle compare with Maven?
 
-The animation has three scenes: the build phases, how Gradle skips unchanged work, and the dependency configurations.
+A good build does as little as possible. Change something and see what Gradle still has to do:
 
 ```demo
-name: gradle-walk
+name: skip-the-work
 ```
 
 > **One sentence to remember:** *Gradle runs a graph of tasks and skips every task whose inputs have not changed.*
@@ -185,6 +185,10 @@ A **configuration** is a named group of dependencies with one purpose. It decide
 | `annotationProcessor` | Only on the processor path. | No. | No. | Lombok and MapStruct processors. |
 
 A **consumer** is another module that depends on yours.
+
+```demo
+name: api-or-implementation
+```
 
 - **Use `implementation` by default, and `api` only when needed.** If a library's type appears in your public API (for example, in a method signature), it must be `api`, or consumers fail to compile. The benefit of `implementation` is a smaller compile classpath and **less recompilation**: when an internal library changes, the modules that use yours do not recompile.
 - **Gradle picks the highest version.** When two paths ask for different versions, Gradle chooses the **highest** one requested. Maven does not. To control it, use `constraints { }`, a platform (BOM) or `strictly`.

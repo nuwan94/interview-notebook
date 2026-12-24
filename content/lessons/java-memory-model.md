@@ -6,7 +6,7 @@ summary: Where variables and objects live (stack, heap, Metaspace), how the stri
 tags: [Java, JVM, Memory, Strings, Concurrency]
 order: 16
 topic: Java / JVM
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -15,10 +15,10 @@ subnav: true
 - **Where data lives while the program runs:** the stack, the heap and the string pool.
 - **The Java Memory Model (JMM):** the rules that say when one thread is sure to see what another thread wrote.
 
-This lesson covers both, in that order. The animation shows the first part: it runs the code line by line and draws the stack, the heap and the arrows between them.
+This lesson covers both, in that order. Start with the stack, the heap and a classic question:
 
 ```demo
-name: memory-walk
+name: pass-a-copy
 ```
 
 > **One sentence to remember:** *Variables live on the stack, objects live on the heap, and equal string literals share one object in the string pool.*
@@ -74,7 +74,7 @@ Java always passes arguments **by value**:
 - For a primitive, the value is copied.
 - For an object, the *reference* is copied. The called method gets its own variable that points to the same object.
 
-In the animation, `ship(o, count)` can change `o.qty`, and the caller sees the change. But it cannot change the caller's `count`. Also, if the method writes `o = new Order()`, only its own copy of the reference changes, and the caller's variable stays the same.
+In the demo at the top, `ship(o, count)` can change `o.qty`, and the caller sees the change. But it cannot change the caller's `count`. Also, if the method writes `o = new Order()`, only its own copy of the reference changes, and the caller's variable stays the same.
 
 ### StackOverflowError {#stack-overflow}
 
@@ -140,7 +140,7 @@ The collector keeps an object if a **GC root** can reach it by following referen
 - active threads;
 - JNI references held by native code.
 
-Everything else is garbage. The last step of the animation shows this. When `main()` returns, the stack reference to the `Order` is gone, so nothing can reach the `Order` any more. See [GC roots](lesson:garbage-collector#gc-roots).
+Everything else is garbage. In the demo at the top, `ship` can create a second `Order`. When `ship()` returns, its stack reference is gone, so nothing can reach that `Order` any more. See [GC roots](lesson:garbage-collector#gc-roots).
 
 ## Metaspace and the method area {#metaspace}
 
@@ -323,7 +323,13 @@ class Stopper {
 }
 ```
 
-The JIT is allowed to read `running` only once and keep it in a register. Then `worker()` may loop forever. The JMM states exactly which guarantees you get, and what you must write to get them.
+The JIT is allowed to read `running` only once and keep it in a register. Then `worker()` may loop forever.
+
+```demo
+name: stale-flag
+```
+
+The JMM states exactly which guarantees you get, and what you must write to get them.
 
 ### Three problems it solves {#jmm-problems}
 

@@ -2,11 +2,11 @@
 title: Concurrent collections — ConcurrentHashMap, CopyOnWriteArrayList and BlockingQueue
 nav: Concurrent collections
 slug: java-concurrent-collections
-summary: Why plain collections fail across threads, how ConcurrentHashMap, CopyOnWriteArrayList, ConcurrentLinkedQueue, BlockingQueue and ConcurrentSkipListMap work, weakly consistent iterators and atomic compound operations, with animations and interview questions.
+summary: Why plain collections fail across threads, how ConcurrentHashMap, CopyOnWriteArrayList, ConcurrentLinkedQueue, BlockingQueue and ConcurrentSkipListMap work, weakly consistent iterators and atomic compound operations, with interactive demos and interview questions.
 tags: [Java, Concurrency, Collections]
 order: 20
 topic: Java / Concurrency
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -17,10 +17,10 @@ This lesson builds on two others:
 - [Java concurrency](lesson:java-concurrency) covers threads, locks and atomics.
 - The [collections framework](lesson:java-collections) covers the plain collections. The inside of the plain map is explained in [HashMap](lesson:java-hashmap).
 
-The animation has four scenes: why plain collections fail, `ConcurrentHashMap`, `CopyOnWriteArrayList` and `BlockingQueue`.
+A thread-safe map is not enough if you use it in two steps:
 
 ```demo
-name: java-concurrent-collections-walk
+name: count-together
 ```
 
 > **One sentence to remember:** *Share a `ConcurrentHashMap`, never a `HashMap`, and use one atomic call such as `merge` instead of two safe calls in a row.*
@@ -103,6 +103,10 @@ The `BlockingQueue` methods:
 - `offer(e, timeout, unit)` and `poll(timeout, unit)` wait only up to a time limit.
 
 A bounded queue gives you **backpressure**: when the queue is full, the producer has to wait, so a fast producer is slowed down to the speed of the consumers.
+
+```demo
+name: full-queue
+```
 
 ```java
 BlockingQueue<PaymentRequest> queue = new ArrayBlockingQueue<>(100);

@@ -2,11 +2,11 @@
 title: Java Collections Framework — List, Set, Map, Queue and how to choose
 nav: Collections framework
 slug: java-collections
-summary: The whole collections hierarchy in one lesson: ArrayList and LinkedList, HashSet and TreeSet, Queue and Deque, Comparable and Comparator, fail-fast iterators, immutable collections and complexity, with animations and interview questions.
+summary: The whole collections hierarchy in one lesson: ArrayList and LinkedList, HashSet and TreeSet, Queue and Deque, Comparable and Comparator, fail-fast iterators, immutable collections and complexity, with interactive demos and interview questions.
 tags: [Java, Collections, Data structures]
 order: 14
 topic: Java / Collections
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -18,10 +18,10 @@ This lesson gives you a map of the framework and a simple way to choose. Related
 - [Concurrent collections](lesson:java-concurrent-collections) covers the thread-safe versions.
 - [Streams](lesson:java-streams) shows the functional way to work with collections.
 
-The animation has four scenes: choosing a collection, how an `ArrayList` grows, fail-fast iteration, and sorting with a comparator.
+You choose a collection by what you need from it:
 
 ```demo
-name: java-collections-walk
+name: pick-collection
 ```
 
 > **One sentence to remember:** *Choose the interface by the question you ask, and start with `ArrayList`, `HashSet`, `HashMap` or `ArrayDeque`.*
@@ -176,6 +176,10 @@ A comparator must also be consistent: it must never contradict itself. If it doe
 Every collection is `Iterable`, so you can use it in a for-each loop.
 
 The standard collections have **fail-fast** iterators. Each collection counts its structural changes (adds and removes) in a field called `modCount`. If the collection changes behind the iterator's back, the iterator throws `ConcurrentModificationException`. This happens even with only one thread.
+
+```demo
+name: remove-while-looping
+```
 
 To remove elements while you iterate:
 

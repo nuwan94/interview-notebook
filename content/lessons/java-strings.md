@@ -2,11 +2,11 @@
 title: Java Strings and immutability — the string pool, StringBuilder and immutable classes
 nav: Strings and immutability
 slug: java-strings
-summary: Why String is immutable, the string pool and == versus equals, concatenation and StringBuilder, hashing, Unicode and charsets, and how to design your own immutable classes and records, with animations and interview questions.
+summary: Why String is immutable, the string pool and == versus equals, concatenation and StringBuilder, hashing, Unicode and charsets, and how to design your own immutable classes and records, with interactive demos and interview questions.
 tags: [Java, Strings, Immutability]
 order: 8
 topic: Java / Language
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -20,10 +20,10 @@ The answers lead to bigger topics: immutability, thread safety and how strings w
 
 Related lessons: [HashMap](lesson:java-hashmap) (strings as keys), the [memory model](lesson:java-memory-model) (sharing immutable objects between threads) and [OOP concepts](lesson:oop-concepts).
 
-The animation has four scenes: the string pool, concatenation, why strings are immutable, and characters and encoding.
+Start with the question that catches most people:
 
 ```demo
-name: java-strings-walk
+name: same-or-equal
 ```
 
 > **One sentence to remember:** *A `String` never changes, so compare it with `equals` and build long text with `StringBuilder`.*
@@ -97,7 +97,11 @@ for (String part : parts) s = s + part;      // slow for many parts
 
 Each pass creates a new string and copies all the text built so far. With 1 000 parts, Java copies the text about 1 000 times, and the copies get longer each time. The work grows with the **square** of the number of parts (O(n²)).
 
-A `StringBuilder` keeps one growing buffer and adds to the end of it, so there is no copying on every step:
+A `StringBuilder` keeps one growing buffer and adds to the end of it, so there is no copying on every step.
+
+```demo
+name: copy-cost
+```
 
 ```java
 StringBuilder sb = new StringBuilder();
