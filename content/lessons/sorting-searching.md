@@ -6,7 +6,7 @@ summary: Searching and sorting for interviews: linear and binary search, binary 
 tags: [Algorithms, Sorting, Searching, Binary search, Merge sort, Quicksort, Complexity, Java]
 order: 5
 topic: Fundamentals / Data structures and algorithms
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ This lesson explains the ideas, shows them step by step and gives the Java code.
 
 Related lessons: it builds on [data structures and Big-O](lesson:data-structures) and leads into [coding patterns](lesson:coding-patterns). The Java details link to the [collections](lesson:java-collections), [HashMap](lesson:java-hashmap) and [streams](lesson:java-streams) lessons.
 
-The animation has five scenes: binary search, a search that finds nothing, insertion sort, merge sort and quicksort.
+You already know binary search, if you have ever played this game:
 
 ```demo
-name: sort-search-walk
+name: guess-the-number
 ```
 
 > **One sentence to remember:** *Binary search halves sorted data each step, and in Java you call the library sort and write a correct `Comparator`.*
@@ -85,11 +85,19 @@ Two facts to know:
 
 **Stable** means that equal elements keep their original order. It matters when you sort by several keys in turn. Example: sort transactions by amount, then sort them stably by date. Within each date, the amounts stay in order.
 
+```demo
+name: keep-the-order
+```
+
 **In place** means the sort needs only O(1) or O(log n) extra memory, not a full copy of the data.
 
 ## Divide and conquer {#divide}
 
 Merge sort and quicksort are **divide and conquer** algorithms. They split the problem, solve the parts and combine the results.
+
+```demo
+name: race-the-sorts
+```
 
 **Merge sort:**
 

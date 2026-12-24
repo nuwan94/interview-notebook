@@ -22,10 +22,10 @@ This lesson first gives a method that works for any problem. Then it explains ea
 
 Related lessons: it builds on [data structures and Big-O](lesson:data-structures) and [sorting and searching](lesson:sorting-searching), and uses the Java [collections](lesson:java-collections) and [streams](lesson:java-streams).
 
-The animation has four scenes: two pointers, a sliding window, prefix sums and dynamic programming.
+A pattern is a way to skip work. This one uses the fact that the numbers are sorted:
 
 ```demo
-name: coding-pattern-walk
+name: find-the-pair
 ```
 
 > **One sentence to remember:** *Start with the brute force, then pick the pattern that removes its repeated work.*
@@ -103,6 +103,10 @@ A **window** is a contiguous range `[left, right]` of an array or string. You sl
 
 Each element enters the window once and leaves it at most once. So even with the inner `while` loop, the total is O(n).
 
+```demo
+name: stretch-window
+```
+
 ## Prefix sums {#prefix}
 
 Compute `prefix[i] = a[0] + ... + a[i-1]` once, in O(n). Then the sum of any range `[i, j]` is `prefix[j+1] - prefix[i]`, in O(1).
@@ -148,6 +152,10 @@ Dynamic programming (DP) solves problems with two properties:
 - **Optimal substructure.** The best answer is built from the best answers to smaller problems.
 
 Plain recursion repeats the same work and is often exponential. DP computes each smaller answer once and stores it.
+
+```demo
+name: fewest-coins
+```
 
 Steps:
 

@@ -1,0 +1,58 @@
+/* hands-on demos: AlgorithmDemos, StructureDemos */
+.al-row { display: flex; gap: 3px; margin: 0.9rem 0; }
+.al-row span { flex: 1; display: grid; place-items: center; min-width: 0; height: 2.8rem; border: 2px solid var(--color-rule); border-radius: 6px; background: var(--color-paper); font-size: clamp(0.8rem, 3.6cqi, 1.05rem); font-weight: 700; }
+.al-row .is-at { border-color: var(--color-pen); background: var(--color-pen); color: var(--color-paper); }
+.al-row .is-out { opacity: 0.35; }
+.al-word .is-at { background: var(--color-pen-soft); color: var(--color-ink); }
+.al-word.is-bad .is-at { border-color: var(--color-bad); background: var(--color-bad-soft); }
+
+.al-coins { display: grid; grid-template-columns: 1fr 1fr; gap: 0.7rem; margin: 0.8rem 0; }
+.al-coins p { display: flex; flex-wrap: wrap; align-content: flex-start; gap: 0.35rem; min-height: 5.4rem; margin-top: 0.3rem; }
+.al-coins span { display: grid; place-items: center; width: 2.4rem; height: 2.4rem; border: 2px solid var(--color-warn); border-radius: 50%; background: var(--color-warn-soft); font-weight: 700; }
+.al-coins .is-best span { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.al-table { display: grid; grid-template-columns: repeat(auto-fill, minmax(2.1rem, 1fr)); gap: 3px; margin: 0.8rem 0; }
+.al-table span { display: grid; justify-items: center; align-self: start; padding: 0.2rem 0; border-radius: 4px; background: var(--color-paper); font-weight: 700; line-height: 1.2; }
+.al-table small { font-weight: 400; font-size: 0.72rem; }
+.al-table .is-at { background: var(--color-pen); color: var(--color-paper); }
+.al-table .is-at small { color: inherit; }
+
+.al-range { position: relative; height: 2.2rem; margin: 0.9rem 0; border-radius: 6px; background: var(--color-paper); }
+.al-range i { position: absolute; inset-block: 0; border-radius: 6px; background: var(--color-pen); transition: left 0.3s ease, width 0.3s ease; }
+.al-race { display: grid; gap: 0.7rem; margin: 0.9rem 0; }
+.al-race > div { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 0.1rem 0.7rem; font-size: 0.92rem; }
+.al-race i { grid-row: 2; grid-column: 1 / -1; height: 1rem; border-radius: 0 4px 4px 0; background: var(--color-soft); transition: width 0.25s ease; }
+.al-race .is-ok i { background: var(--color-ok); }
+.al-race b { font-variant-numeric: tabular-nums; }
+.demo.live .al-rows { display: grid; gap: 3px; margin: 0.8rem 0; }
+.demo.live .al-rows li { display: flex; justify-content: space-between; margin: 0; padding: 0.3rem 0.8rem; border-left: 6px solid var(--color-pen); border-radius: 4px; background: var(--color-paper); line-height: 1.5; }
+.demo.live .al-rows .is-d2 { border-color: var(--color-warn); }
+.demo.live .al-rows .is-d3 { border-color: var(--color-ok); }
+.demo.live .al-rows .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); color: var(--color-bad); }
+
+/* structures */
+.demo.live .al-times { margin: 0.8rem 0; }
+.demo.live .al-times li { display: grid; grid-template-columns: minmax(0, 1fr) 5.6rem 6.4rem; gap: 0.5rem; align-items: baseline; margin: 0; padding: 0.35rem 0.5rem; border-top: 1px solid var(--color-rule); line-height: 1.45; }
+.al-times code { padding: 0; border: 0; background: none; font-size: 0.85rem; }
+.al-times b { text-align: right; }
+.demo.live .al-times .is-warn b { color: var(--color-warn); }
+.demo.live .al-times .is-bad { background: var(--color-bad-soft); }
+.demo.live .al-times .is-bad b { color: var(--color-bad); }
+.al-input { display: flex; align-items: center; gap: 0.7rem; margin: 0.8rem 0; }
+.al-input input { width: 9rem; min-height: 2.75rem; padding: 0 0.7rem; border: 1px solid var(--color-soft); border-radius: 8px; background: var(--color-paper); color: var(--color-ink); font: inherit; font-size: 1rem; }
+.al-buckets { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+.al-buckets > div { display: flex; flex-direction: column; gap: 3px; min-height: 5.6rem; padding: 2px; border: 1px solid var(--color-rule); border-radius: 6px; background: var(--color-paper); text-align: center; }
+.al-buckets .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.al-buckets span { border-radius: 4px; background: var(--color-pen); color: var(--color-paper); font-size: 0.75rem; font-weight: 700; line-height: 1.6; overflow: hidden; }
+.al-buckets .is-new { background: var(--color-warn); }
+.al-tree { display: block; width: 100%; max-width: 28rem; margin: 0.6rem auto; }
+.al-tree line { stroke: var(--color-soft); stroke-width: 2; }
+.al-tree circle { fill: var(--color-pen); }
+.al-tree text { fill: var(--color-paper); font-size: 14px; font-weight: 700; text-anchor: middle; }
+.al-maze { display: grid; gap: 2px; max-width: 28rem; margin: 0.8rem auto; }
+.al-maze i { display: grid; place-items: center; aspect-ratio: 1; border-radius: 4px; background: var(--color-paper); font-style: normal; font-weight: 700; }
+.al-maze .is-wall { background: var(--color-ink); opacity: 0.75; }
+.al-maze .is-seen { background: var(--color-pen-soft); }
+.al-maze .is-now { background: var(--color-warn); }
+.al-maze .is-path { background: var(--color-pen); color: var(--color-paper); }
+@container (max-width: 26rem) { .demo.live .al-times li { grid-template-columns: minmax(0, 1fr) auto; } .al-times code { grid-row: 2; } .al-times b { grid-row: 1 / 3; grid-column: 2; align-self: center; } .al-buckets { grid-template-columns: repeat(4, minmax(0, 1fr)); } .al-buckets > div { min-height: 4.4rem; } }
+@media (prefers-reduced-motion: reduce) { .al-range i, .al-race i { transition: none; } }

@@ -6,7 +6,7 @@ summary: The data structures every interview assumes: Big-O and amortised cost, 
 tags: [Data structures, Big-O, Algorithms, Arrays, Linked list, Hash table, Tree, Heap, Graph, Java]
 order: 4
 topic: Fundamentals / Data structures and algorithms
-updated: 2026-11-24
+updated: 2026-12-24
 subnav: true
 ---
 
@@ -22,10 +22,10 @@ This lesson explains each structure, shows how it behaves and names the Java cla
 
 Related lessons: it leads into [sorting and searching](lesson:sorting-searching) and [coding patterns](lesson:coding-patterns). The Java API lessons on [collections](lesson:java-collections), [HashMap](lesson:java-hashmap) and [concurrent collections](lesson:java-concurrent-collections) go deeper into the Java classes.
 
-The animation has five scenes: a linked list, a hash table, a binary search tree, breadth-first search and depth-first search.
+Why does the choice of structure matter? Give your program more data and see:
 
 ```demo
-name: data-structure-walk
+name: grow-the-data
 ```
 
 > **One sentence to remember:** *Pick the structure that makes your most frequent operation cheap.*
@@ -111,6 +111,10 @@ A **hash table** maps keys to values. Get, put and remove are **O(1) on average*
 2. That integer picks a **bucket**, a slot in an internal array.
 3. The entry is stored in that bucket.
 
+```demo
+name: fill-the-buckets
+```
+
 Two different keys can land in the same bucket. This is called a **collision**. Java's `HashMap` keeps a short list of entries in each bucket. When a list gets long, it turns it into a balanced tree, so the worst case is O(log n) instead of O(n).
 
 The **load factor** says how full the table may get, 0.75 by default. When the number of entries passes load factor × capacity, the table **resizes**: it creates a bigger array and puts every entry into its new bucket (rehashing).
@@ -139,6 +143,10 @@ Typical uses:
 A **tree** is a connected structure with no cycles. It has one **root**, and every node can have **children**. A **binary tree** has at most two children per node.
 
 **Binary search tree (BST).** Smaller values go to the left of a node and larger values to the right. Search, insert and delete follow one path down from the root, so they cost O(height).
+
+```demo
+name: shape-the-tree
+```
 
 - In a balanced tree, the height is about log n.
 - If values arrive already sorted, the tree becomes a chain, and the cost becomes O(n).
@@ -177,6 +185,10 @@ Graphs model networks, maps, dependencies and relationships. Examples: accounts 
 
 - **Breadth-first search (BFS)** uses a **queue** and visits the graph level by level. It finds the **shortest path in an unweighted graph**, meaning the path with the fewest edges.
 - **Depth-first search (DFS)** uses a **stack or recursion** and goes as deep as it can before it backs up. It suits cycle detection, finding connected components, topological sort and exploring all paths.
+
+```demo
+name: queue-or-stack
+```
 
 Always keep a **visited** set. Without it, a cycle makes the search loop forever.
 
