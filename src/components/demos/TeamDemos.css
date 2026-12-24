@@ -1,0 +1,26 @@
+/* hands-on demos: TeamDemos */
+.tm-lanes { position: relative; display: grid; align-content: start; gap: 4px; min-height: 11rem; margin: 0.8rem 0; }
+.tm-lanes > div { position: relative; height: 1.15rem; border-radius: 4px; background: var(--color-paper); }
+.tm-lanes i { position: absolute; inset-block: 0; border: 1px solid var(--color-paper); border-radius: 4px; background: var(--color-pen); }
+.tm-lanes > span { position: absolute; inset-block: 0; width: 3px; background: var(--color-warn); }
+.tm-meters { display: grid; gap: 0.6rem; margin: 0.8rem 0; }
+.tm-meters > div { display: grid; grid-template-columns: 1fr 3.4rem; align-items: center; column-gap: 0.6rem; }
+.tm-meters small { grid-column: 1 / -1; }
+.tm-meters span { position: relative; height: 1.3rem; border-radius: 5px; background: var(--color-paper); }
+.tm-meters i { position: absolute; inset: 0 auto 0 0; border-radius: 5px; }
+.tm-meters .is-ok { background: var(--color-ok); }
+.tm-meters .is-bad { background: var(--color-bad); }
+.tm-meters u { position: absolute; inset-block: -4px; width: 3px; background: var(--color-ink); }
+.tm-meters b { text-align: right; font-size: 1.1rem; }
+.tm-mail { display: grid; grid-template-columns: repeat(auto-fill, minmax(8.6rem, 1fr)); gap: 5px; margin: 0.8rem 0; }
+.tm-mail span { display: grid; align-items: center; min-height: 2.7rem; padding: 0.25rem 0.55rem; border: 2px solid var(--color-rule); border-radius: 8px; font-size: 0.85rem; line-height: 1.25; }
+.tm-mail .is-large { border-color: var(--color-pen); background: var(--color-pen-soft); }
+.tm-mail .is-wrong { border-color: var(--color-bad); background: var(--color-bad-soft); }
+.tm-brief { display: grid; justify-items: start; gap: 0.4rem; margin: 0.8rem 0; }
+.tm-brief > * { margin-block: 0; }
+.demo.live .tm-report { display: grid; gap: 4px; margin: 0.8rem 0; padding: 0; list-style: none; }
+.demo.live .tm-report li { margin: 0; padding: 0.35rem 0.7rem; border-left: 4px solid; border-radius: 4px; line-height: 1.4; }
+.demo.live .tm-report li::before { content: none; }
+.demo.live .tm-report .is-ok { border-color: var(--color-ok); background: var(--color-ok-soft); }
+.demo.live .tm-report .is-warn { border-color: var(--color-warn); background: var(--color-warn-soft); }
+.demo.live .tm-report .is-bad { border-color: var(--color-bad); background: var(--color-bad-soft); }

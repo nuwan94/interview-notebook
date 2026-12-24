@@ -1665,5 +1665,10 @@
   {"term":"context compaction","aliases":["server-side compaction"],"short":"Replacing the old part of a conversation with a short summary, so the rest fits.","more":"","in":["context-memory"]},
   {"term":"just-in-time loading","aliases":[],"short":"Keeping only names, paths and IDs in the context, and loading the content with a tool when it is needed.","more":"","in":["context-memory"]},
   {"term":"long-term memory","aliases":[],"short":"Facts that an application stores and sends to the model again in later conversations.","more":"","in":["context-memory"]},
-  {"term":"sub-agent","aliases":["sub-agents"],"short":"A second agent that does one part of a job in its own context and returns a short result.","more":"","in":["context-memory"]}
+  {"term":"sub-agent","aliases":["sub-agents"],"short":"A second agent that does one part of a job in its own context and returns a short result.","more":"","in":["context-memory"]},
+  {"term":"prompt chaining","aliases":["prompt chain"],"short":"Several model calls in a row, where each one uses the result before it.","more":"","in":["ai-workflows"]},
+  {"term":"model router","aliases":["model routing"],"short":"A first step that sends each request to the right prompt, model or person.","more":"","in":["ai-workflows"]},
+  {"term":"orchestrator-workers","aliases":["lead agent"],"short":"A model splits a job into parts, and other calls or agents do them.","more":"","in":["ai-workflows"]},
+  {"term":"evaluator-optimizer","aliases":[],"short":"One model call writes, and another one checks it against clear rules, for a few rounds.","more":"","in":["ai-workflows"]},
+  {"term":"multi-agent system","aliases":["multi-agent"],"short":"A lead agent gives jobs to other agents, each with its own context and tools.","more":"","in":["ai-workflows"]}
 ]

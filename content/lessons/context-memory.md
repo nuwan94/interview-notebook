@@ -115,7 +115,7 @@ NEXT      Change Invoice.total(), then run InvoiceTest.
 
 After a summary or a restart, it reads the file and continues. This works for a second reason too: writing the goal and the next step down again puts them at the end of the context, where the model pays most attention.
 
-A **sub-agent** is another way to keep a context small. It gets one question, reads 50 files in a context of its own and returns ten lines. The main agent sees only these lines. The next lesson of this series is about that.
+A **sub-agent** is another way to keep a context small. It gets one question, reads 50 files in a context of its own and returns ten lines. The main agent sees only these lines. See [workflows and multi-agent systems](lesson:ai-workflows#agents).
 
 ## Memory between conversations {#long-term}
 

@@ -1,0 +1,34 @@
+{
+ "questions": [
+  {"t": "Patterns", "v": [
+    {"q":"What should you put between two steps of a chain?","o":["A check in code","A second model provider","A longer prompt","A person for every request"],"w":"It stops a mistake before other calls build on it."}
+  ]},
+  {"t": "Patterns", "v": [
+    {"q":"Which pattern sends easy requests to a cheap model?","o":["Router","Chain","Votes","Writer and checker"],"w":"It chooses the path before the real work starts."}
+  ]},
+  {"t": "Patterns", "v": [
+    {"q":"Three parallel calls take 4, 6 and 9 seconds. How long do you wait?","o":["About 9 seconds","About 19 seconds","About 4 seconds","About 6 seconds"],"w":"As long as the slowest call."}
+  ]},
+  {"t": "Patterns", "v": [
+    {"q":"When do votes from several calls not help?","o":["When all calls make the same mistake","When mistakes are random","When the answer is yes or no","When the calls run at the same time"],"w":"An unclear prompt misleads every call in the same way."}
+  ]},
+  {"t": "Teams", "v": [
+    {"q":"Which job suits several agents best?","o":["Read eight separate reports","Rename a method used in eight files","Write one short letter","Book one payment"],"w":"The parts do not need each other."}
+  ]},
+  {"t": "Teams", "v": [
+    {"q":"What is a good reason for a sub-agent?","o":["It reads a lot and returns a little","Every department needs its own agent","It makes the answer sound more human","It costs fewer tokens"],"w":"The context of the lead stays small."}
+  ]},
+  {"t": "Teams", "v": [
+    {"q":"What does a sub-agent know about your conversation?","o":["Only what the order says","Everything","The last five messages","The summary that the provider makes"],"w":"So the order needs the goal, the limits and what is known."}
+  ]},
+  {"t": "Failures", "v": [
+    {"q":"One of five sources could not be read. What is the honest answer?","o":["Continue, and say which source is missing","Continue without a word","Guess what it says","Always start again from the beginning"],"w":"Hidden gaps look like complete results."}
+  ]},
+  {"t": "Failures", "v": [
+    {"q":"Why limit the number of parallel calls?","o":["The provider has a rate limit","Java cannot start more than ten threads","Parallel calls share one context","The answers get mixed up"],"w":"A semaphore is enough."}
+  ]},
+  {"t": "Failures", "v": [
+    {"q":"The router returns a word that you did not expect. What should happen?","o":["It takes a safe path, such as a person","It uses the cheapest model","It throws the request away","It asks the user to write shorter"],"w":"Every router needs a default."}
+  ]}
+ ]
+}
